@@ -1,6 +1,5 @@
 # 2024 Steven Chiacchira
 from pathlib import Path
-
 from typing import Final
 
 DATA_PATH: Final[Path] = Path("data")

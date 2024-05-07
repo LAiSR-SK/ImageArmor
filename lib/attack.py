@@ -1,13 +1,11 @@
 # 2024 Madrylab
-import numpy as np
+from typing import Final
 
+import numpy as np
 import torch
 from torch import Tensor
 from torch.nn import Module
-
 from tqdm import tqdm
-
-from typing import Final
 
 
 def latent_pgd(
