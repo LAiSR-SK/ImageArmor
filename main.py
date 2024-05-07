@@ -1,20 +1,19 @@
 # 2024 Steven Chiacchira
-from diffusers import StableDiffusionImg2ImgPipeline
+from typing import Final
 
 import numpy as np
-
-from PIL import Image
-
 import torch
-from torch import Tensor
-from torch.nn import Module
 import torchvision.models as models
 import torchvision.transforms as transforms
+from diffusers import StableDiffusionImg2ImgPipeline
+from PIL import Image
+from torch import Tensor
+from torch.nn import Module
 
 from lib.attack import latent_pgd
 from lib.directories import DATA_X_PATH
-from lib.utils import crop_tensor, array_to_pillow, pillow_to_array
 from lib.MaskGenerator import MaskGenerator
+from lib.utils import array_to_pillow, crop_tensor, pillow_to_array
 
 
 def main() -> None:
