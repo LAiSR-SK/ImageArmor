@@ -14,6 +14,7 @@ from lib.utils import array_to_pillow
 
 class MaskGenerator(object):
     """Object for generating masks from saliency maps."""
+
     @staticmethod
     def call_model_function(
         images: Tensor, call_model_args=None, expected_keys=None
