@@ -21,8 +21,7 @@ def latent_pgd(
     mask: Tensor = None,
     device: str = "cuda",
 ) -> Tensor:
-    """
-    Creates an adversarial example within `eps` of `X` which maximizes the loss of the latent diffusion model `model`.
+    """Creates an adversarial example within `eps` of `X` which maximizes the loss of the latent diffusion model `model`.
 
     :param X: the example to start with.
     :param model: the model to maximize the loss of.
@@ -67,7 +66,7 @@ def latent_pgd(
 
         if mask is not None:
             X_adv = (X_adv * mask) + antimask
-        
+
         X_adv.grad = None
         mask.grad = None
         antimask.grad = None

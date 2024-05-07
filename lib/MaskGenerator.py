@@ -83,7 +83,11 @@ class MaskGenerator(object):
         self._model: Module = model
 
     def grad(
-        self, x: Union[array, Tensor], y: int, percentile: float, smooth: bool = True
+        self,
+        x: Union[array, Tensor],
+        y: int,
+        percentile: float,
+        smooth: bool = True,
     ) -> Tuple[array, array]:
         _image: Final[array] = MaskGenerator.preprocess(x)
 
@@ -104,11 +108,17 @@ class MaskGenerator(object):
         return MaskGenerator.postprocess(attrs, percentile)
 
     def integrated(
-        self, x: Union[array, Tensor], y: int, percentile: float, smooth: bool = True
+        self,
+        x: Union[array, Tensor],
+        y: int,
+        percentile: float,
+        smooth: bool = True,
     ) -> Tuple[array, array]:
         _image: Final[array] = MaskGenerator.preprocess(x)
 
-        saliency_map: saliency.GradientSaliency = saliency.IntegratedGradients()
+        saliency_map: saliency.GradientSaliency = (
+            saliency.IntegratedGradients()
+        )
         if smooth:
             attrs: array = saliency_map.GetSmoothedMask(
                 _image,
@@ -124,9 +134,12 @@ class MaskGenerator(object):
 
         return MaskGenerator.postprocess(attrs, percentile)
 
-
     def xrai(
-        self, x: Union[array, Tensor], y: int, percentile: float, smooth: bool = True
+        self,
+        x: Union[array, Tensor],
+        y: int,
+        percentile: float,
+        smooth: bool = True,
     ) -> Tuple[array, array]:
         _image: Final[array] = MaskGenerator.preprocess(x)
 

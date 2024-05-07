@@ -57,7 +57,7 @@ def main() -> None:
                 eps=0.06,
                 step_size=0.02,  # Set smaller than eps
                 iters=50,
-                mask=mask
+                mask=mask,
             )
             .squeeze(0)
             .detach()
