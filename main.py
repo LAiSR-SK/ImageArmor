@@ -2,13 +2,12 @@
 from itertools import product
 from typing import Final, Iterable
 
-
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import torchvision.models as models
 import torchvision.transforms as transforms
-from diffusers import StableDiffusionImg2ImgPipeline, DiffusionPipeline
+from diffusers import DiffusionPipeline, StableDiffusionImg2ImgPipeline
 from numpy import array
 from PIL import Image
 from torch import Tensor
@@ -17,8 +16,8 @@ from torch.nn import Module
 from lib.attack import latent_pgd
 from lib.directories import DATA_X_ADV_PATH, DATA_X_PATH
 from lib.MaskGenerator import MaskGenerator
-from lib.utils import crop_tensor, pillow_to_array
 from lib.plot import three_point_plane, three_point_plane_shape
+from lib.utils import crop_tensor, pillow_to_array
 
 
 def main() -> None:
@@ -90,7 +89,9 @@ if __name__ == "__main__":
     x_3 = pillow_to_array(Image.open(DATA_X_ADV_PATH / "Penguin_75_XRAI.jpg"))
 
     plane: Iterable[array] = three_point_plane(x_1, x_2, x_3, 1, 2)
-    losses: array = np.zeros(np.prod(three_point_plane_shape(x_1, x_2, x_3, 1, 2)))
+    losses: array = np.zeros(
+        np.prod(three_point_plane_shape(x_1, x_2, x_3, 1, 2))
+    )
 
     with torch.autocast("cuda"):
         pipe_img2img = StableDiffusionImg2ImgPipeline.from_pretrained(
@@ -103,12 +104,19 @@ if __name__ == "__main__":
 
         for i, point in enumerate(plane):
             point: Tensor = torch.from_numpy(point)
-            point = point.to('cuda', dtype=torch.float16)
+            point = point.to("cuda", dtype=torch.float16)
             point = point.unsqueeze(0)
 
-            loss: float = (pipe_img2img.vae.encode(point).latent_dist.mean).norm().detach().cpu()
+            loss: float = (
+                (pipe_img2img.vae.encode(point).latent_dist.mean)
+                .norm()
+                .detach()
+                .cpu()
+            )
             losses[i] = loss.numpy()
 
-    losses: array = np.reshape(losses, three_point_plane_shape(x_1, x_2, x_3, 1, 2))
+    losses: array = np.reshape(
+        losses, three_point_plane_shape(x_1, x_2, x_3, 1, 2)
+    )
     plt.imshow(losses)
     plt.show()
