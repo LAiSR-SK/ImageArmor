@@ -1,15 +1,13 @@
 # 2024 Steven Chiacchira
+from typing import Dict, Final, Tuple, Union
+
 import numpy as np
-from numpy import array
-
 import saliency.core as saliency
-
 import torch
+import torchvision.transforms as transforms
+from numpy import array
 from torch import Tensor
 from torch.nn import Module
-import torchvision.transforms as transforms
-
-from typing import Dict, Final, Tuple, Union
 
 from lib.utils import array_to_pillow
 
@@ -157,4 +155,29 @@ class MaskGenerator(object):
                 {"class_idx_str": y, "model": self._model},
             )
 
-        return MaskGenerator.postprocess(attrs, percentile)
+        return MaskGenerator._postprocess(attrs, percentile)
+
+    def random(
+        self,
+        x: Union[array, Tensor],
+        percent: float,
+    ) -> Tuple[array, array]:
+        _image: Final[array] = MaskGenerator._preprocess(x)
+
+        n: int = int(np.ceil((1 - percent) * _image.size))
+
+        mask = np.zeros(_image.shape)
+        chosen: array = np.unravel_index(np.random.choice(np.indices(_image.shape).ravel(), n, replace=False), _image.shape)
+        mask[chosen] = 1
+        print(mask.shape)
+
+        return mask, np.abs(mask - 1)
+    
+        mask_idxs: array = np.unravel_index(
+        np.random.choice(
+            DIFFUSER_SIZE * DIFFUSER_SIZE,
+            int(DIFFUSER_SIZE * DIFFUSER_SIZE * (1 - PERCENTILE)),
+            replace=False,
+        ),
+        (DIFFUSER_SIZE, DIFFUSER_SIZE),
+    )

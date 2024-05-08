@@ -1,14 +1,12 @@
 # 2024 Steven Chiacchira
-from PIL import Image
+from typing import Final
 
 import numpy as np
+import torchvision.transforms as transforms
 from numpy import array
-
+from PIL import Image
 from torch import Tensor
 from torch.nn import Module, Sequential
-import torchvision.transforms as transforms
-
-from typing import Final
 
 
 def pillow_to_array(img: Image.Image, batched: bool = False) -> array:

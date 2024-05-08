@@ -4,3 +4,8 @@ target-version = ['py38']
 include = '\.pyi?$'
 unstable = false
 extend-exclude = '''photoguard/*'''
+
+[tool.isort]
+py_version = '38'
+profile = 'black'
+skip = ['.conda', 'photoguard']
