@@ -1,2 +1,35 @@
 # Adversarial Diffusion
 We seek to discover methods for immunizing images as discussed in [photoguard](https://arxiv.org/abs/2302.06588).
+
+## Setup
+### Cloning the Project
+To clone the project to your machine run `git clone` in the directory you want to clone the repository to:
+```bash
+git clone https://github.com/Ezuharad/AdversarialDiffusion.git
+```
+
+If you want to pull the [photoguard submodule](https://github.com/MadryLab/photoguard) in this repository, run `git submodule update` from inside the repository:
+```bash
+git submodule update --init --recursive
+```
+
+### Creating an Environment
+To build the environment used for this project, first create a new [conda environment](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#activating-an-environment) and activate it with:
+```bash
+conda create --prefix .conda python=3.10
+conda activate --prefix /full/path/to/env/.conda
+```
+Note that although you are free to use any name for the environment, `.conda` is recommended for environments stored in the repository as they will automatically ignored by `isort` (see [pyproject.toml](pyproject.toml)).
+
+Other environment managers such as [virtualenv](https://virtualenv.pypa.io/en/latest/) will probably work but have not been tested.
+
+Then install the requirements with:
+```bash
+pip install --requirement requirements.txt
+```
+
+### Huggingface API Access
+To run the diffusion models in this repository on your own machine you will need an API key from a [HuggingFace account](https://huggingface.co/login). Once you have your API key, run `huggingface-cli login`:
+```bash
+huggingface-cli login <YOUR_API_KEY>
+```
