@@ -19,13 +19,13 @@ To build the environment used for this project, first create a new [conda enviro
 conda create --prefix .conda python=3.10
 conda activate --prefix /full/path/to/env/.conda
 ```
-Note that although you are free to use any name for the environment, `.conda` is recommended for environments stored in the repository as they will automatically ignored by `isort` (see [pyproject.toml](pyproject.toml)).
+Note that although you are free to use any name for the environment, `.conda` is strongly recommended for environments stored in the repository as they will automatically ignored by `isort` (see [pyproject.toml](pyproject.toml)).
 
-Other environment managers such as [virtualenv](https://virtualenv.pypa.io/en/latest/) will probably work but have not been tested.
+Other environment managers such as [virtualenv](https://virtualenv.pypa.io/en/latest/) may work but have not been tested.
 
 Then install the requirements with:
 ```bash
-pip install --requirement requirements.txt
+conda install -f environment.yml
 ```
 
 ### Huggingface API Access
