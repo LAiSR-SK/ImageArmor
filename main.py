@@ -1,7 +1,7 @@
 # 2024 Steven Chiacchira
+import math
 from typing import Final, Iterable, Optional, Tuple
 
-import math
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
@@ -28,7 +28,7 @@ def main() -> None:
     generator: SaliencyMaskGenerator = SaliencyMaskGenerator(
         models.resnet34(weights=models.ResNet34_Weights.DEFAULT).to(
             "cuda", dtype=torch.float64
-       )
+        )
     )
 
     (mask, _) = generator.blur_integrated(X_small, 145, 0, True)
@@ -41,7 +41,9 @@ def main() -> None:
 
     # mask: Final[Tensor] = torch.from_numpy(random_mask((512, 512), 0.75)).to('cuda', dtype=torch.float16)
 
-    X_large: Final[Tensor] = crop_tensor(X, 512).to("cuda", dtype=torch.float16)
+    X_large: Final[Tensor] = crop_tensor(X, 512).to(
+        "cuda", dtype=torch.float16
+    )
 
     pipe_img2img = StableDiffusionImg2ImgPipeline.from_pretrained(
         "runwayml/stable-diffusion-v1-5",
@@ -61,11 +63,10 @@ def main() -> None:
         "Dog in the rain 4k ultrarealistic HD", X_adv, pipe_img2img
     )
 
-
     mask = transforms.ToPILImage()(mask)
     X_large = transforms.ToPILImage()(X_large)
     X_adv = transforms.ToPILImage()(X_adv)
-    
+
     X_large.show()
     X_adv.show()
     Y.show()
@@ -76,15 +77,14 @@ def main() -> None:
     X_adv.save(DATA_X_ADV_PATH / "corgi_75_rand.jpg")
 
 
-def random_mask(
-    shape: Tuple[int, int],
-    percentile: float
-) -> array:
+def random_mask(shape: Tuple[int, int], percentile: float) -> array:
     mask: array = np.ones(shape)
     n_elements: Final[int] = np.prod(shape)
     n_changed: Final[int] = math.ceil(mask.size * percentile)
 
-    mask.ravel()[np.random.choice(np.arange(n_elements), n_changed, replace=False)] = 0
+    mask.ravel()[
+        np.random.choice(np.arange(n_elements), n_changed, replace=False)
+    ] = 0
 
     return mask
 

@@ -170,11 +170,11 @@ class SaliencyMaskGenerator(object):
         return SaliencyMaskGenerator._postprocess(attrs, percentile)
 
     def blur_integrated(
-            self,
-            x: Union[array, Tensor],
-            y: int,
-            percentile: float,
-            smooth: bool = True,
+        self,
+        x: Union[array, Tensor],
+        y: int,
+        percentile: float,
+        smooth: bool = True,
     ) -> Tuple[array, array]:
         _image: Final[array] = SaliencyMaskGenerator._preprocess(x)
 
