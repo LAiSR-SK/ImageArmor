@@ -62,8 +62,8 @@ def latent_pgd(
         X_adv: Tensor = torch.minimum(torch.maximum(X_adv, X - eps), X + eps)
         X_adv.data = torch.clamp(X_adv, min=clamp_min, max=clamp_max)
 
-        # if mask is not None:
-        #     X_adv = (X_adv * mask) + antimask
+        if mask is not None:
+            X_adv = (X_adv * mask) + antimask
 
         X_adv.grad = None
         mask.grad = None

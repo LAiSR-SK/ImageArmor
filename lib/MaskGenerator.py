@@ -52,7 +52,7 @@ class MaskGenerator(object):
         else:
             _img: array = np.copy(image)
 
-        _img = np.array(array_to_pillow(_img))
+        _img: array = 255 - np.array(array_to_pillow(_img))
 
         return _img
 
