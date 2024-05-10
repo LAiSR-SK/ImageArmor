@@ -16,17 +16,14 @@ git submodule update --init --recursive
 ### Creating an Environment
 To build the environment used for this project, first create a new [conda environment](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#activating-an-environment) and activate it with:
 ```bash
-conda create --prefix .conda python=3.10
-conda activate --prefix /full/path/to/env/.conda
+conda env create --prefix .conda --file environment.yml
+```
+```bash
+conda activate --prefix ./.conda
 ```
 Note that although you are free to use any name for the environment, `.conda` is strongly recommended for environments stored in the repository as they will automatically ignored by `isort` (see [pyproject.toml](pyproject.toml)).
 
 Other environment managers such as [virtualenv](https://virtualenv.pypa.io/en/latest/) may work but have not been tested.
-
-Then install the requirements with:
-```bash
-conda install -f environment.yml
-```
 
 ### Huggingface API Access
 To run the diffusion models in this repository on your own machine you will need an API key from a [HuggingFace account](https://huggingface.co/login). Once you have your API key, run `huggingface-cli login`:
