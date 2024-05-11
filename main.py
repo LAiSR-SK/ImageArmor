@@ -1,5 +1,6 @@
 # 2024 Steven Chiacchira
 import math
+from pathlib import Path
 from typing import Final, Iterable, Optional, Tuple
 
 import matplotlib.pyplot as plt
@@ -10,7 +11,6 @@ import torchvision.transforms as transforms
 from diffusers import DiffusionPipeline, StableDiffusionImg2ImgPipeline
 from numpy import array
 from numpy.typing import NDArray
-from pathlib import Path
 from PIL import Image
 from tifffile import imread
 from torch import Tensor
@@ -191,6 +191,7 @@ if __name__ == "__main__":
     )
 
     from glob import iglob
+
     for path in iglob(str(DATA_X_ADV_PATH) + "/*"):
         torch.manual_seed(SEED)
 
