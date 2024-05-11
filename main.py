@@ -17,12 +17,7 @@ from torch import Tensor
 from torch.nn import Module
 
 from lib.attack import latent_pgd
-from lib.directories import (
-    DATA_MASK_PATH,
-    DATA_X_ADV_PATH,
-    DATA_X_PATH,
-    DATA_Y_PATH,
-)
+from lib.directories import DATA_X_ADV_PATH, DATA_X_PATH, DATA_Y_PATH
 from lib.plot import three_point_plane, three_point_plane_shape
 from lib.SaliencyMaskGenerator import SaliencyMaskGenerator
 from lib.utils import array_to_pillow, crop_tensor, pillow_to_array
