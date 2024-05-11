@@ -3,15 +3,15 @@ from typing import Final
 
 import numpy as np
 import torchvision.transforms as transforms
-from numpy import array
+from numpy.typing import NDArray
 from PIL import Image
 from torch import Tensor
 from torch.nn import Module, Sequential
 
 
-def pillow_to_array(img: Image.Image, batched: bool = False) -> array:
+def pillow_to_array(img: Image.Image, batched: bool = False) -> NDArray:
     _img: Image.Image = img.convert("RGB")
-    arr: array = np.array(_img) / 255
+    arr: NDArray = np.array(_img) / 255
     arr = np.transpose(arr, (2, 0, 1))
 
     if batched:
@@ -20,9 +20,9 @@ def pillow_to_array(img: Image.Image, batched: bool = False) -> array:
     return arr
 
 
-def array_to_pillow(arr: array) -> Image.Image:
+def array_to_pillow(arr: NDArray) -> Image.Image:
     if len(arr) == 4:
-        _arr: array = np.squeeze(arr, 0)
+        _arr: NDArray = np.squeeze(arr, 0)
     else:
         _arr = arr
     _arr = np.transpose(_arr, (1, 2, 0))
