@@ -1,3 +1,7 @@
 __pycache__
+
 .conda
-data
+
+data/*
+notebooks/data/*
+!data/imagenet_labels.json
