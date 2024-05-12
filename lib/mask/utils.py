@@ -1,0 +1,41 @@
+# 2024 Steven Chiacchira
+import math
+from typing import Final, Tuple
+
+import numpy as np
+from numpy.typing import NDArray
+
+
+def mask_from_percentile(image: NDArray, percentile: float) -> NDArray:
+    """Generates a mask keeping the top `percentile` percent of the array.
+
+    :param image: an image to generate a top percentile intensity mask from.
+    :param percentile: the top percent of the image to keep in the mask. Should be in the range [0, 1].
+
+    :returns: a numpy array of the same shape as `sal` with `percentile` percent of the array 1s and the rest 0s.
+    """
+    _percentile: Final[float] = np.percentile(image, int(percentile * 100))
+
+    mask: NDArray = np.zeros(image.shape)
+    mask[(image >= _percentile).nonzero()] = 1
+
+    return mask
+
+
+def random_mask(shape: Tuple[int, ...], percent: float) -> NDArray:
+    """Generates a mask with `percent`% 1s and everything else 0.
+
+    :param shape: the shape of the mask to make.
+    :param percent: the percent of the saliency map to keep in the mask. Should be in the range [0, 1].
+
+    :returns: a numpy array of shape `shape` and `percent`% 1s with everything else 0.
+    """
+    mask: NDArray = np.ones(shape)
+    n_elements: Final[int] = np.prod(shape)
+    n_changed: Final[int] = math.ceil(mask.size * percent)
+
+    mask.ravel()[
+        np.random.choice(np.arange(n_elements), n_changed, replace=False)
+    ] = 0
+
+    return mask

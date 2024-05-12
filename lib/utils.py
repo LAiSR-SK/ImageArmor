@@ -1,7 +1,8 @@
 # 2024 Steven Chiacchira
-from typing import Final
+from typing import Final, Union
 
 import numpy as np
+import torch
 import torchvision.transforms as transforms
 from numpy.typing import NDArray
 from PIL import Image
@@ -9,32 +10,127 @@ from torch import Tensor
 from torch.nn import Module, Sequential
 
 
-def pillow_to_array(img: Image.Image, batched: bool = False) -> NDArray:
-    _img: Image.Image = img.convert("RGB")
-    arr: NDArray = np.array(_img) / 255
-    arr = np.transpose(arr, (2, 0, 1))
+def as_ndarray(
+    image: Union[NDArray, Tensor, Image.Image],
+    batched: bool = False,
+    dtype: np.dtype = np.float64,
+) -> NDArray:
+    """Converts `image` to an ndarray in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W).
+
+    Converts `image` (an NDArray, Tensor, or PIL Image) to an NDArray in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W). Allocates new memory for the output.
+
+    :param image: the image to convert to an NDArray.
+    :param batched: `True` for (B, C, H, W) or (B, H, W) dimensions and `False` for (C, H, W) or (H, W) dimensions. Defaults to `False`.
+    :param dtype: the dtype to use for the new array. Defaults to `np.float64`.
+
+    :returns: a new numpy array representing `image`.
+
+    :raises TypeError: `image` must be an NDArray, torch Tensor, or Pillow Image.
+    """
+    if isinstance(image, Image.Image):
+        _image: Image.Image = image.copy().convert("RGB")
+        _image: NDArray = np.array(_image)
+    elif isinstance(image, np.ndarray):
+        _image: NDArray = np.copy(image)
+    elif isinstance(image, Tensor):
+        _image: NDArray = image.clone().to("cpu").numpy()
+    else:
+        raise TypeError(
+            f"utils::as_ndarray received image of invalid type {type(image)}"
+        )
+
+    _image = _image.astype(dtype)
+
+    if _image.max() >= 1.1:  # if in [0, 1], move to [0, 255]
+        _image /= 255
+
+    if _image.shape[0] == 1:  # if batched, make unbatched
+        _image = np.squeeze(_image, 0)
+
+    # if channels are not in (C, W, )
+    if len(_image.shape) == 3 and _image.shape[0] not in {1, 3}:
+        _image = np.transpose(_image, (2, 0, 1))
 
     if batched:
-        arr = np.expand_dims(arr, 0)
+        _image = np.expand_dims(_image, 0)
 
-    return arr
-
-
-def array_to_pillow(arr: NDArray) -> Image.Image:
-    if len(arr) == 4:
-        _arr: NDArray = np.squeeze(arr, 0)
-    else:
-        _arr = arr
-    _arr = np.transpose(_arr, (1, 2, 0))
-    _arr *= 255
-    _arr = np.uint8(_arr)
-
-    return Image.fromarray(_arr)
+    return _image
 
 
-def crop_tensor(tensor: Tensor, size: int) -> Tensor:
+def as_tensor(
+    image: Union[NDArray, Tensor, Image.Image],
+    batched: bool = False,
+    dtype: torch.dtype = torch.float64,
+    device: str = "cpu",
+) -> Tensor:
+    """Converts `image` to a Tensor in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W).
+
+    Converts `image` (an NDArray, Tensor, or PIL Image) to a Tensor in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W). Allocates new memory for the output and attaches it to `device`.
+
+    :param image: the image to convert to a Tensor.
+    :param batched: `True` for (B, C, H, W) or (B, H, W) dimensions and `False` for (C, H, W) or (H, W) dimensions. Defaults to `False`.
+    :param dtype: the dtype to use for the new array. Defaults to `torch.float64`.
+
+    :returns: a new torch Tensor representing `image`.
+
+    :raises TypeError: `image` must be an NDArray, torch Tensor, or Pillow Image.
+    """
+    if not isinstance(image, (Image.Image, np.ndarray, Tensor)):
+        raise TypeError(
+            f"utils::as_tensor() received invalid input type {type(image)}"
+        )
+
+    _image: NDArray = as_ndarray(image, batched=batched)
+    _image: Tensor = torch.from_numpy(_image).to(device=device, dtype=dtype)
+
+    return _image
+
+
+def as_pillow(image: Union[NDArray, Tensor, Image.Image]) -> Image.Image:
+    """Converts `image` to a Pillow RGB image.
+
+    :param image: the image to convert to a Pillow image.
+
+    :returns: a new pillow image representing `iamge`.
+
+    :raises TypeError: `image` must be an NDArray, torch Tensor, or Pillow Image.
+    """
+    if not isinstance(image, (Image.Image, np.ndarray, Tensor)):
+        raise TypeError(
+            f"utils::as_pillow() received invalid input type {type(image)}"
+        )
+
+    _image: NDArray = as_ndarray(image)
+    _image *= 255
+
+    _image = np.uint8(_image)
+
+    if len(_image.shape) == 3:  # if non-greyscale, reorder channels
+        _image = np.transpose(_image, (1, 2, 0))
+
+    return Image.fromarray(_image)
+
+
+def square_crop(image: Union[Image.Image, NDArray, Tensor], size: int) -> Union[Image.Image, NDArray, Tensor]:
+    """Centers and crops `image` to shape `size x size`.
+
+    :param image: the image to crop as a Pillow image, NDArray, or Tensor.
+    :param size: the size to crop `image` to.
+
+    :returns: the cropped image. Has same type as input.
+    """
+    # TODO(Ezuharad): fix inconsistencies between input and output (range, batching, etc.)
+    _image: Tensor = as_tensor(image, batched=True)
+
     transform: Final[Module] = Sequential(
         transforms.Resize(size), transforms.CenterCrop(size)
     )
 
-    return transform(tensor)
+    _image = transform(_image)
+
+    if isinstance(image, Image.Image):
+        return as_pillow(_image)
+    elif isinstance(image, np.ndarray):
+        return as_ndarray(_image, len(image.shape) == 4, image.dtype)
+    elif isinstance(image, Tensor):
+        return as_tensor(_image, len(image.shape) == 4, image.dtype, image.device)
