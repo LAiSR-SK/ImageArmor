@@ -111,7 +111,9 @@ def as_pillow(image: Union[NDArray, Tensor, Image.Image]) -> Image.Image:
     return Image.fromarray(_image)
 
 
-def square_crop(image: Union[Image.Image, NDArray, Tensor], size: int) -> Union[Image.Image, NDArray, Tensor]:
+def square_crop(
+    image: Union[Image.Image, NDArray, Tensor], size: int
+) -> Union[Image.Image, NDArray, Tensor]:
     """Centers and crops `image` to shape `size x size`.
 
     :param image: the image to crop as a Pillow image, NDArray, or Tensor.
@@ -133,4 +135,6 @@ def square_crop(image: Union[Image.Image, NDArray, Tensor], size: int) -> Union[
     elif isinstance(image, np.ndarray):
         return as_ndarray(_image, len(image.shape) == 4, image.dtype)
     elif isinstance(image, Tensor):
-        return as_tensor(_image, len(image.shape) == 4, image.dtype, image.device)
+        return as_tensor(
+            _image, len(image.shape) == 4, image.dtype, image.device
+        )
