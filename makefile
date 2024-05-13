@@ -2,12 +2,19 @@
 help:     ## Show this help. See README.md for more details.
 	@sed -ne '/@sed/!s/## //p' $(MAKEFILE_LIST)
 
-format:  ## Format the project.
+format:  ## Format the project using isort then Black.
 	isort .
 	black .
 
-clear_outputs:  ## Clear outputs in the data/ directory. Removes all files in data/mask, data/saliency_maps, data/X_adv, and data/Y.
+check-format:  # Check the project formatting using isort and Black.
+	isort --check .
+	black --check .
+
+clear-output:  ## Clear outputs in the data/ directory. Removes all files in data/mask, data/saliency_maps, data/X_adv, and data/Y.
 	rm data/mask*
 	rm data/saliency_maps/*
 	rm data/X_adv/*
 	rm data/Y/*
+
+init_hooks:  ## Initialize repository git hooks. Need only run once if you want to contribute.
+	git config --local core.hooksPath .githooks/

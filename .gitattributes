@@ -1,3 +1,10 @@
-*.ipynb filter=strip-notebook-output
+# git lfs settings
 *.pdf filter=lfs diff=lfs merge=lfs -text
+*.jpg filter=lfs diff=lfs merge=lfs -text
+*.png filter=lfs diff=lfs merge=lfs -text
+
+# strip Jupyter notebook outputs
+*.ipynb filter=strip-notebook-output
+
+# use proper operating system line endings
 * text=auto
