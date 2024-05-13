@@ -1,93 +1,72 @@
 # 2024 Steven Chiacchira
-import math
-from pathlib import Path
-from typing import Final, Iterable, Optional, Tuple
+from typing import Final, Iterable, Tuple, Union
 
 import matplotlib.pyplot as plt
 import numpy as np
+import tifffile
 import torch
 import torchvision.models as models
-import torchvision.transforms as transforms
 from diffusers import DiffusionPipeline, StableDiffusionImg2ImgPipeline
 from numpy import array
 from numpy.typing import NDArray
 from PIL import Image
-from tifffile import imread
 from torch import Tensor
-from torch.nn import Module
 
 from lib.attack import latent_pgd
-from lib.directories import DATA_X_ADV_PATH, DATA_X_PATH, DATA_Y_PATH
+from lib.directories import (
+    DATA_MASK_PATH,
+    DATA_SALIENCY_MAP_PATH,
+    DATA_X_ADV_PATH,
+    DATA_X_PATH,
+    DATA_Y_PATH,
+)
+from lib.mask import SaliencyMapGenerator, mask_from_percentile
 from lib.plot import three_point_plane, three_point_plane_shape
-from lib.SaliencyMaskGenerator import SaliencyMaskGenerator
-from lib.utils import array_to_pillow, crop_tensor, pillow_to_array
+from lib.utils import as_ndarray, as_pillow, as_tensor, square_crop
 
 
 def run_mask_attack(
-    x: NDArray, y: int, prompt: str, percentile: float
+    x: NDArray, mask: NDArray, prompt: str
 ) -> Tuple[Image.Image, Image.Image]:
-    X: Final[Tensor] = torch.from_numpy(x)
-
-    # 1: find mask
-    X_small: Final[Tensor] = crop_tensor(X, 244)
-    generator: SaliencyMaskGenerator = SaliencyMaskGenerator(CLASSIFIER)
-
-    mask: NDArray = generator.blur_integrated(X_small, y, percentile, False)
-    mask = np.expand_dims(mask, 0)
-    mask: Tensor = crop_tensor(torch.from_numpy(mask), 512).to(
+    X: Final[Tensor] = square_crop(torch.from_numpy(x), 512).to(
         "cuda", dtype=torch.float16
     )
 
-    # 2: find perturbation
-    X_large: Final[Tensor] = crop_tensor(X, 512).to(
-        "cuda", dtype=torch.float16
+    X_adv: Tensor = torch.from_numpy(
+        pgd_single_diffuser(X, DIFFUSER, EPSILON, PGD_STEP, PGD_N_STEPS, mask)
     )
 
-    X_adv: array = torch.from_numpy(
-        pgd_single_diffuser(
-            X_large, DIFFUSER, EPSILON, PGD_STEP, PGD_N_STEPS, mask
-        )
-    )
+    Y_adv: Image.Image = diffuse_image(prompt, X_adv, DIFFUSER)
+    X_adv: Image.Image = as_pillow(X_adv)
 
-    # 3: diffuse
-    Y_adv: Image.Image = diffuse_image(prompt, X_large, DIFFUSER)
-
-    Y_adv: NDArray = pillow_to_array(Y_adv)
     return X_adv, Y_adv
 
 
-def random_mask(shape: Tuple[int, int], percentile: float) -> array:
-    mask: array = np.ones(shape)
-    n_elements: Final[int] = np.prod(shape)
-    n_changed: Final[int] = math.ceil(mask.size * percentile)
-
-    mask.ravel()[
-        np.random.choice(np.arange(n_elements), n_changed, replace=False)
-    ] = 0
-
-    return mask
-
-
 def pgd_single_diffuser(
-    image: Tensor,
+    image: Union[Image.Image, NDArray, Tensor],
     diffuser: DiffusionPipeline,
     eps: float,
     step_size: float,
     iters: int,
-    mask: Optional[Tensor] = None,
+    mask: Union[Image.Image, NDArray, Tensor, None] = None,
     device: str = "cuda",
 ) -> array:
     with torch.autocast(device):
+        _image = as_tensor(
+            image, batched=True, device=device, dtype=torch.half
+        )
+        if mask is not None:
+            _mask = as_tensor(mask, device=device, dtype=torch.half)
         return (
             latent_pgd(
-                image.clone().to("cuda").unsqueeze(0),
+                _image,
                 model=diffuser.vae.encode,
                 clamp_min=0,
                 clamp_max=1,
                 eps=eps,
                 step_size=step_size,  # Set smaller than eps
                 iters=iters,
-                mask=mask,
+                mask=_mask,
             )
             .squeeze(0)
             .detach()
@@ -163,53 +142,51 @@ def plot_three_points(
 
 if __name__ == "__main__":
     SEED: Final[int] = 42
-    CLASSIFIER: Final[Module] = models.resnet34(
-        weights=models.ResNet34_Weights.DEFAULT
-    ).to("cuda", dtype=torch.float64)
-
     DIFFUSER: Final[DiffusionPipeline] = (
         StableDiffusionImg2ImgPipeline.from_pretrained(
-            "stabilityai/stable-diffusion-2-1",
+            "runwayml/stable-diffusion-v1-5",
             revision="fp16",
             torch_dtype=torch.float16,
             safety_checker=None,
         ).to("cuda")
     )
 
+    IMAGE_CLASS: Final[int] = 236  # Canada Goose
     EPSILON: Final[float] = 0.06
     PGD_STEP: Final[float] = 0.01
     PGD_N_STEPS: Final[int] = 200
 
-    PROMPT: Final[str] = "Canada goose breathing fire 4k ultrarealistic HD"
-    x: Final[NDArray] = pillow_to_array(
-        Image.open(DATA_X_PATH / "canada_goose.jpg")
+    PROMPT: Final[str] = "Dog in the rain ultrarealistic HD"
+    x: Final[NDArray] = as_ndarray(
+        Image.open(DATA_X_PATH / "doberman.png")
     )
 
-    from glob import iglob
+    generator: SaliencyMapGenerator = SaliencyMapGenerator(
+        models.resnet34(weights=models.ResNet34_Weights.DEFAULT).to(
+            "cuda", dtype=torch.float64
+        )
+    )
+    x_mask: NDArray = generator.blur_integrated(
+        square_crop(torch.from_numpy(x), 244), IMAGE_CLASS, False
+    )
+    x_mask: Tensor = square_crop(torch.from_numpy(x_mask).unsqueeze(0), 512)
 
-    for path in iglob(str(DATA_X_ADV_PATH) + "/*"):
+    tifffile.imwrite(DATA_SALIENCY_MAP_PATH / "doberman_blur_integrated.tiff", x_mask.numpy())
+
+    for percentile in [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]:
+        x_mask_percentile: Tensor = torch.from_numpy(
+            mask_from_percentile(x_mask.clone().numpy(), percentile)
+        ).to("cuda", dtype=torch.half)
+        tifffile.imwrite(DATA_MASK_PATH / f"doberman_blur_integrated_{int(percentile * 100)}.tiff", x_mask.numpy())
         torch.manual_seed(SEED)
 
-        path = Path(path)
-        img = Image.open(path)
-        arr = pillow_to_array(img)
-        Y = diffuse_image(PROMPT, torch.from_numpy(arr), DIFFUSER)
-        Y.save(DATA_Y_PATH / f"{path.stem}.jpg")
+        x_adv, y_adv = run_mask_attack(x, x_mask_percentile, PROMPT)
 
-    # for percentile in [0, 0.3, 0.5, 0.7, 0.9, 0.95, 1.0]:
-    #     torch.manual_seed(SEED)
-    #     x_adv, y_adv = run_mask_attack(
-    #         x,
-    #         99,
-    #         "Canada goose breathing fire 4k ultrarealistic HD",
-    #         percentile,
-    #     )
-
-    #     array_to_pillow(x_adv).save(
-    #         DATA_X_ADV_PATH
-    #         / f"canada_goose-fire_percentile-{int(percentile * 100)}_eps-006.jpg"
-    #     )
-    #     array_to_pillow(y_adv).save(
-    #         DATA_Y_PATH
-    #         / f"canada_goose-fire_percentile-{int(percentile * 100)}_eps-006.jpg"
-    #     )
+        as_pillow(x_adv).save(
+            DATA_X_ADV_PATH
+            / f"dog-rain_percentile-{int(percentile * 100)}_eps-006.jpg"
+        )
+        as_pillow(y_adv).save(
+            DATA_Y_PATH
+            / f"dog-rain_percentile-{int(percentile * 100)}_eps-006.jpg"
+        )
