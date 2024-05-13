@@ -9,7 +9,7 @@ from PIL import Image
 from torch import Tensor
 from torch.nn import Module
 
-from lib.utils import as_ndarray
+from lib.utils import as_ndarray, as_pillow, as_tensor
 
 
 class SaliencyMapGenerator(object):
@@ -88,9 +88,11 @@ class SaliencyMapGenerator(object):
 
         :returns: an NDArray representing the computed saliency map with dimensions (H, W) if greyscale or (C, H, W) otherwise.
         """
-        _image: NDArray = as_ndarray(x, dtype=np.float64)
+        _image: NDArray = as_ndarray(x)
         if y is None:
-            y = self._predict_class(torch.from_numpy(_image).unsqueeze(0))
+            y = self._predict_class(
+                as_tensor(x, batched=True, dtype=torch.float64, device="cuda")
+            )
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -133,9 +135,11 @@ class SaliencyMapGenerator(object):
 
         :returns: an NDArray representing the computed saliency map with dimensions (H, W) if greyscale or (C, H, W) otherwise.
         """
-        _image: NDArray = as_ndarray(x, dtype=np.float64)
+        _image: NDArray = as_ndarray(x)
         if y is None:
-            y = self._predict_class(torch.from_numpy(_image).unsqueeze(0))
+            y = self._predict_class(
+                as_tensor(x, batched=True, dtype=torch.float64, device="cuda")
+            )
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -179,9 +183,11 @@ class SaliencyMapGenerator(object):
 
         :returns: an NDArray representing the computed saliency map with dimensions (W H).
         """
-        _image: NDArray = as_ndarray(x, dtype=np.float64)
+        _image: NDArray = as_ndarray(x)
         if y is None:
-            y = self._predict_class(torch.from_numpy(_image).unsqueeze(0))
+            y = self._predict_class(
+                as_tensor(x, batched=True, dtype=torch.float64, device="cuda")
+            )
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -221,23 +227,25 @@ class SaliencyMapGenerator(object):
 
         :returns: an NDArray representing the computed saliency map with dimensions (H, W) if greyscale or (C, H, W) otherwise.
         """
-        _image: NDArray = as_ndarray(x, dtype=np.float64)
+        _image: NDArray = as_ndarray(x)
         if y is None:
-            y = self._predict_class(torch.from_numpy(_image).unsqueeze(0))
+            y = self._predict_class(
+                as_tensor(x, batched=True, dtype=torch.float64, device="cuda")
+            )
 
         _image = np.transpose(_image, (1, 2, 0))
 
         saliency_map: saliency.CoreSaliency = saliency.BlurIG()
         if smooth:
             attrs: NDArray = saliency_map.GetSmoothedMask(
-                _image,
+                _image.copy(),
                 SaliencyMapGenerator.call_model_function,
                 {"class_idx": y, "model": self._model},
                 batch_size=batch_size,
             )
         else:
             attrs: NDArray = saliency_map.GetMask(
-                _image,
+                _image.copy(),
                 SaliencyMapGenerator.call_model_function,
                 {"class_idx": y, "model": self._model},
                 batch_size=batch_size,

@@ -122,13 +122,13 @@ def square_crop(
     :returns: the cropped image. Has same type as input.
     """
     # TODO(Ezuharad): fix inconsistencies between input and output (range, batching, etc.)
-    _image: Tensor = as_tensor(image, batched=True)
+    # _image: Tensor = as_tensor(image, batched=True)
 
     transform: Final[Module] = Sequential(
         transforms.Resize(size), transforms.CenterCrop(size)
     )
 
-    _image = transform(_image)
+    return transform(image)
 
     if isinstance(image, Image.Image):
         return as_pillow(_image)

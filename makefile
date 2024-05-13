@@ -6,9 +6,8 @@ format:  ## Format the project.
 	isort .
 	black .
 
-clear_outputs:  ## Clear outputs in the data/ directory. Removes all files in data/mask, data/saliency_maps, data/X, data/X_adv, and data/Y.
+clear_outputs:  ## Clear outputs in the data/ directory. Removes all files in data/mask, data/saliency_maps, data/X_adv, and data/Y.
 	rm data/mask*
 	rm data/saliency_maps/*
-	rm data/X/*
 	rm data/X_adv/*
 	rm data/Y/*
