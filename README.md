@@ -30,3 +30,6 @@ To run the diffusion models in this repository on your own machine you will need
 ```bash
 huggingface-cli login <YOUR_API_KEY>
 ```
+
+## Contributing
+If you are interested in contributing, see [Contributing.md](CONTRIBUTING.md).
