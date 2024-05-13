@@ -13,13 +13,7 @@ from PIL import Image
 from torch import Tensor
 
 from lib.attack import latent_pgd
-from lib.directories import (
-    DATA_MASK_PATH,
-    DATA_SALIENCY_MAP_PATH,
-    DATA_X_ADV_PATH,
-    DATA_X_PATH,
-    DATA_Y_PATH,
-)
+from lib.directories import *
 from lib.mask import SaliencyMapGenerator, mask_from_percentile
 from lib.plot import three_point_plane, three_point_plane_shape
 from lib.utils import as_ndarray, as_pillow, as_tensor, square_crop
