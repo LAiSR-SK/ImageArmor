@@ -136,15 +136,13 @@ def plot_three_points(
 
 if __name__ == "__main__":
     SEED: Final[int] = 42
-    DIFFUSER: Final[
-        DiffusionPipeline
-    ] = StableDiffusionImg2ImgPipeline.from_pretrained(
-        "runwayml/stable-diffusion-v1-5",
-        revision="fp16",
-        torch_dtype=torch.float16,
-        safety_checker=None,
-    ).to(
-        "cuda"
+    DIFFUSER: Final[DiffusionPipeline] = (
+        StableDiffusionImg2ImgPipeline.from_pretrained(
+            "runwayml/stable-diffusion-v1-5",
+            revision="fp16",
+            torch_dtype=torch.float16,
+            safety_checker=None,
+        ).to("cuda")
     )
 
     IMAGE_CLASS: Final[int] = 236  # Canada Goose
