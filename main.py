@@ -167,13 +167,15 @@ if __name__ == "__main__":
         weights=models.ResNet34_Weights.DEFAULT
     ).to("cuda", dtype=torch.float64)
 
-    DIFFUSER: Final[DiffusionPipeline] = (
-        StableDiffusionImg2ImgPipeline.from_pretrained(
-            "stabilityai/stable-diffusion-2-1",
-            revision="fp16",
-            torch_dtype=torch.float16,
-            safety_checker=None,
-        ).to("cuda")
+    DIFFUSER: Final[
+        DiffusionPipeline
+    ] = StableDiffusionImg2ImgPipeline.from_pretrained(
+        "stabilityai/stable-diffusion-2-1",
+        revision="fp16",
+        torch_dtype=torch.float16,
+        safety_checker=None,
+    ).to(
+        "cuda"
     )
 
     EPSILON: Final[float] = 0.06
