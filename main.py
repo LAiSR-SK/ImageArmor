@@ -142,13 +142,15 @@ def plot_three_points(
 
 if __name__ == "__main__":
     SEED: Final[int] = 42
-    DIFFUSER: Final[DiffusionPipeline] = (
-        StableDiffusionImg2ImgPipeline.from_pretrained(
-            "runwayml/stable-diffusion-v1-5",
-            revision="fp16",
-            torch_dtype=torch.float16,
-            safety_checker=None,
-        ).to("cuda")
+    DIFFUSER: Final[
+        DiffusionPipeline
+    ] = StableDiffusionImg2ImgPipeline.from_pretrained(
+        "runwayml/stable-diffusion-v1-5",
+        revision="fp16",
+        torch_dtype=torch.float16,
+        safety_checker=None,
+    ).to(
+        "cuda"
     )
 
     IMAGE_CLASS: Final[int] = 236  # Canada Goose
@@ -157,9 +159,7 @@ if __name__ == "__main__":
     PGD_N_STEPS: Final[int] = 200
 
     PROMPT: Final[str] = "Dog in the rain ultrarealistic HD"
-    x: Final[NDArray] = as_ndarray(
-        Image.open(DATA_X_PATH / "doberman.png")
-    )
+    x: Final[NDArray] = as_ndarray(Image.open(DATA_X_PATH / "doberman.png"))
 
     generator: SaliencyMapGenerator = SaliencyMapGenerator(
         models.resnet34(weights=models.ResNet34_Weights.DEFAULT).to(
@@ -171,13 +171,20 @@ if __name__ == "__main__":
     )
     x_mask: Tensor = square_crop(torch.from_numpy(x_mask).unsqueeze(0), 512)
 
-    tifffile.imwrite(DATA_SALIENCY_MAP_PATH / "doberman_blur_integrated.tiff", x_mask.numpy())
+    tifffile.imwrite(
+        DATA_SALIENCY_MAP_PATH / "doberman_blur_integrated.tiff",
+        x_mask.numpy(),
+    )
 
     for percentile in [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]:
         x_mask_percentile: Tensor = torch.from_numpy(
             mask_from_percentile(x_mask.clone().numpy(), percentile)
         ).to("cuda", dtype=torch.half)
-        tifffile.imwrite(DATA_MASK_PATH / f"doberman_blur_integrated_{int(percentile * 100)}.tiff", x_mask.numpy())
+        tifffile.imwrite(
+            DATA_MASK_PATH
+            / f"doberman_blur_integrated_{int(percentile * 100)}.tiff",
+            x_mask.numpy(),
+        )
         torch.manual_seed(SEED)
 
         x_adv, y_adv = run_mask_attack(x, x_mask_percentile, PROMPT)
