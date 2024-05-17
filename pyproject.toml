@@ -8,4 +8,5 @@ extend-exclude = '''photoguard/*'''
 [tool.isort]
 py_version = '38'
 profile = 'black'
+line_length = 79
 skip = ['.conda', 'photoguard']
