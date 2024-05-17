@@ -1,3 +1,6 @@
+# use proper operating system line endings
+  * text=auto
+
 # git lfs settings
 *.pdf filter=lfs diff=lfs merge=lfs -text
 *.jpg filter=lfs diff=lfs merge=lfs -text
@@ -13,5 +16,5 @@ papers/Diffusion[[:space:]]Models.pdf filter=lfs diff=lfs merge=lfs -text
 papers/Glaze.pdf filter=lfs diff=lfs merge=lfs -text
 papers/saliency filter=lfs diff=lfs merge=lfs -text
 
-# use proper operating system line endings
-* text=auto
+# strip outputs from Jupyter notebooks
+*.ipynb filter=strip-notebook-output

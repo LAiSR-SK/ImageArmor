@@ -17,7 +17,10 @@ clear-output:  ## Clear outputs in the data/ directory. Removes all files in dat
 	rm data/Y/*
 
 init_hooks:  ## Initialize repository git hooks. Need only run once if you want to contribute.
-	git config --local core.hooksPath .githooks/
+	git config --local core.hooksPath ./.githooks/
+
+init_git_config:  ## Initialize repository git configuration. Need only run once if you want to contribute.
+	git config --local include.path ./.gitconfig
 
 init_links:  ## Initialize repository softlinks. Need only run once if you want to contribute.
 	ln -s data notebooks/data
@@ -25,4 +28,5 @@ init_links:  ## Initialize repository softlinks. Need only run once if you want 
 
 init:  ## Run once if you want to contribute.
 	init_hooks
+	init_git_config
 	init_links

@@ -2,6 +2,8 @@
 ## Making Commits
 The `main` branch is under protection which prevents code from being pushed to it directly. To commit new code, first create your own branch then submit a pull request.
 
+Jupyter notebooks should be cleared of outputs before being committed. This will be done automatically by the filter included in [.gitconfig](.gitconfig), which can automatically be added as a local configuration using the [project makefile](makefile).
+
 ## Coding Style
 ### Formatting
 All committed python code (including Jupyter notebooks) should be formatted with `isort` then `black`. The [project makefile](makefile) contains a recipe for formatting code before committing. An additional pre-commit git hook is provided in the `.githooks` directory, which can either be added with `make init-hooks` or:
