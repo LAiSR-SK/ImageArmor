@@ -1,4 +1,9 @@
 # 2024 Madrylab
+"""Includes methods for adversarial attack on images with masks.
+
+Currently included methods are:
+- Projected gradient descent
+"""
 from typing import Final
 
 import numpy as np

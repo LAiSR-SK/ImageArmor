@@ -1,4 +1,6 @@
 # 2024 Steven Chiacchira
+"""Includes paths used by the project.
+"""
 from pathlib import Path
 from typing import Final
 

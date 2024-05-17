@@ -1,4 +1,6 @@
 # 2024 Steven Chiacchira
+"""Miscellaneous utilities for manipulating Tensors, NDArrays, and Pillow Images.
+"""
 from typing import Final, Union
 
 import numpy as np
