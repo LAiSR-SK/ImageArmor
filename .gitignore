@@ -9,3 +9,7 @@ data/**/*.jpeg
 data/**/*.jpg
 data/**/*.png
 data/**/*.tiff
+
+# softlinks
+notebooks/data
+notebooks/lib
