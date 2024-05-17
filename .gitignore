@@ -1,7 +1,11 @@
+# pycache
 __pycache__
 
+# conda environment
 .conda
 
-data/*
-notebooks/data/*
-!data/imagenet_labels.json
+# data files
+data/**/*.jpeg
+data/**/*.jpg
+data/**/*.png
+data/**/*.tiff

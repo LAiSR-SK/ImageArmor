@@ -7,3 +7,4 @@ This project was developed at Miami University of Ohio under the guidance of Dr.
 ## Project Developers
 - Deirdre Jost
 - Steven Chiacchira
+- Aibak Aljadayah

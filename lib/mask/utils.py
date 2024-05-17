@@ -14,10 +14,15 @@ def mask_from_percentile(image: NDArray, percentile: float) -> NDArray:
 
     :returns: a numpy array of the same shape as `sal` with `percentile` percent of the array 1s and the rest 0s.
     """
-    _percentile: Final[float] = np.percentile(image, int(percentile * 100))
+    if image.shape[0] == 1:  # TODO: better logic for multiple inputs
+        _image: NDArray = image.squeeze(0)
+    else:
+        _image: NDArray = image
 
-    mask: NDArray = np.zeros(image.shape)
-    mask[(image >= _percentile).nonzero()] = 1
+    _percentile: Final[float] = np.percentile(_image, int(percentile * 100))
+
+    mask: NDArray = np.zeros(_image.shape)
+    mask[(_image >= _percentile).nonzero()] = 1
 
     return mask
 

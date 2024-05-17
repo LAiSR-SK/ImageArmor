@@ -47,7 +47,7 @@ def as_ndarray(
     if _image.shape[0] == 1:  # if batched, make unbatched
         _image = np.squeeze(_image, 0)
 
-    # if channels are not in (C, W, )
+    # if channels are not in (C, W, H)
     if len(_image.shape) == 3 and _image.shape[0] not in {1, 3}:
         _image = np.transpose(_image, (2, 0, 1))
 
@@ -111,30 +111,17 @@ def as_pillow(image: Union[NDArray, Tensor, Image.Image]) -> Image.Image:
     return Image.fromarray(_image)
 
 
-def square_crop(
-    image: Union[Image.Image, NDArray, Tensor], size: int
-) -> Union[Image.Image, NDArray, Tensor]:
+def square_crop(image: Tensor, size: int) -> Tensor:
     """Centers and crops `image` to shape `size x size`.
 
-    :param image: the image to crop as a Pillow image, NDArray, or Tensor.
+    :param image: the image to crop as a Tensor.
     :param size: the size to crop `image` to.
 
-    :returns: the cropped image. Has same type as input.
+    :returns: the cropped image.
     """
-    # TODO(Ezuharad): fix inconsistencies between input and output (range, batching, etc.)
-    _image: Tensor = as_tensor(image, batched=True)
 
     transform: Final[Module] = Sequential(
         transforms.Resize(size), transforms.CenterCrop(size)
     )
 
-    _image = transform(_image)
-
-    if isinstance(image, Image.Image):
-        return as_pillow(_image)
-    elif isinstance(image, np.ndarray):
-        return as_ndarray(_image, len(image.shape) == 4, image.dtype)
-    elif isinstance(image, Tensor):
-        return as_tensor(
-            _image, len(image.shape) == 4, image.dtype, image.device
-        )
+    return transform(image)
