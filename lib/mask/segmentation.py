@@ -1,6 +1,8 @@
 # 2024 Steven Chiacchira
 from typing import Final, List, Tuple, Union
 
+import numpy as np
+import torch
 import torchvision
 from numpy.typing import NDArray
 from PIL import Image
@@ -103,29 +105,42 @@ _coco_instance_category_names: Final[List[str]] = [
     "toothbrush",
 ]
 
-_model: Module = torchvision.models.detection.maskrcnn_resnet50_fpn(
-    pretrained=True, progress=True, num_classes=91
+_model: Module = (
+    torchvision.models.detection.maskrcnn_resnet50_fpn(
+        pretrained=True, progress=True, num_classes=91
+    )
+    .to("cuda")
+    .eval()
 )
 
 
 def segmentation_masks(
-    image: Union[Image.Image, NDArray, Tensor], threshold: float = 0.5
-) -> Tuple[List[str], NDArray]:  # TODO(Ezuharad): test, add documentation
-    _image: Final[Tensor] = as_tensor(image, batched=True, device="cuda")
+    image: Union[Image.Image, NDArray, Tensor],
+    threshold: float = 0.5,
+) -> Tuple[List[str], NDArray]:
+    """Generates a set of segmentation masks and their respective labels using `maskrcnn_resnet50_fpn`.
+
+    Generates segmentation masks and their labels in `image` using `maskrcnn_resnet50_fpn` from `torchvision.models`. `threshold` indicates the minimum certainty value needed for keeping the mask (defaults to 0.5).
+
+    See the `Mask R-CNN <https://arxiv.org/abs/1703.06870>`_ paper for details on the model and `coco dataset <https://cocodataset.org/>`_ for details on the training data.
+
+    :param image: the image to segment using the model. Should be an NDArray, Tensor, or Pillow image.
+    :param threshold: minimum certainty needed for identifying a mask. Should be in the range [0, 1].
+
+    :returns: a tuple containg a list of string labels and an NDArray containing the masks batched along the first dimension.
+    """
+    _image: Final[Tensor] = as_tensor(
+        image, batched=True, dtype=torch.float, device="cuda"
+    )
     with torch.no_grad():
-        outputs: Final[Tensor] = _model(image)
-
-    scores: Final[NDArray] = outputs[0]["scores"].detach().cpu().numpy()
-
-    thresholded_preds_indices: Final[Tuple] = (scores > threshold).nonzero()[0]
-    thresholded_preds_count: Final[int] = thresholded_preds_indices.shape[0]
+        outputs: Final[Tensor] = _model(_image)
 
     masks: NDArray = (
-        (outputs[0]["masks"] > 0.5).squeeze().detach().cpu().numpy()
+        (outputs[0]["masks"] > threshold).squeeze().detach().cpu().numpy()
     )
 
     labels: Final[List[str]] = [
         _coco_instance_category_names[i] for i in outputs[0]["labels"]
     ]
 
-    return labels, masks
+    return labels, masks.astype(np.float64)
