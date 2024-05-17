@@ -23,10 +23,11 @@ init_git_config:  ## Initialize repository git configuration. Need only run once
 	git config --local include.path ./.gitconfig
 
 init_links:  ## Initialize repository softlinks. Need only run once if you want to contribute.
-	ln -s data notebooks/data
-	ln -s lib notebooks/lib
+	cd '$(CURDIR)/notebooks' &&\
+	if [ ! -e data ]; then ln -s ../data data; fi &&\
+	if [ ! -e lib ]; then ln -s ../lib lib; fi
 
 init:  ## Run once if you want to contribute.
-	init_hooks
-	init_git_config
-	init_links
+	$(MAKE) init_hooks
+	$(MAKE) init_git_config
+	$(MAKE) init_links
