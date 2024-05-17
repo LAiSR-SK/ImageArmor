@@ -2,6 +2,13 @@
 We seek to discover methods for immunizing images as discussed in [photoguard](https://arxiv.org/abs/2302.06588).
 
 ## Setup
+We recommend running this project in a Linux environment, as all of the dependencies specified in [environment.yml](environment.yml) as well as all the makefile commands are written for a Linux system.
+
+Additional software dependencies for this project include:
+- [Git LFS](https://git-lfs.com/) for cloning large binary files.
+- [Conda](https://conda.io/projects/conda/en/latest/user-guide/getting-started.html) for constructing and managing the Python environment.
+- [GNU make](https://www.gnu.org/software/make/) for running recipes in the [makefile](makefile)
+
 ### Cloning the Project
 To clone the project to your machine run `git clone` in the directory you want to clone the repository to:
 ```bash

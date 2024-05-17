@@ -10,5 +10,10 @@ data/**/*.jpg
 data/**/*.png
 data/**/*.tiff
 
+
 # testing file
 notebooks/test.ipynb
+
+# softlinks
+notebooks/data
+notebooks/lib
