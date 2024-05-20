@@ -13,11 +13,18 @@ def mask_from_percentile(image: NDArray, percentile: float) -> NDArray:
     :param percentile: the top percent of the image to keep in the mask. Should be in the range [0, 1].
 
     :returns: a numpy array of the same shape as `sal` with `percentile` percent of the array 1s and the rest 0s.
+
+    :raises ValueError: `percentile` must be a float in the range [0, 1].
     """
-    if image.shape[0] == 1:  # TODO: better logic for multiple inputs
+    if image.shape[0] == 1:  # TODO(Ezuharad): better logic for multiple inputs
         _image: NDArray = image.squeeze(0)
     else:
         _image: NDArray = image
+
+    if percentile < 0 or percentile > 1.000001:
+        raise ValueError(
+            f"mask::mask_from_percentile received percentile of invalid value {percentile} (should be in [0, 1])"
+        )
 
     _percentile: Final[float] = np.percentile(_image, int(percentile * 100))
 

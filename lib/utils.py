@@ -19,7 +19,7 @@ def as_ndarray(
 ) -> NDArray:
     """Converts `image` to an ndarray in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W).
 
-    Converts `image` (an NDArray, Tensor, or PIL Image) to an NDArray in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W). Allocates new memory for the output.
+    Converts `image` (an NDArray, Tensor, or PIL Image) to an NDArray in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W). Allocates new memory for the output with datatype `dtype`.
 
     :param image: the image to convert to an NDArray.
     :param batched: `True` for (B, C, H, W) or (B, H, W) dimensions and `False` for (C, H, W) or (H, W) dimensions. Defaults to `False`.
@@ -44,7 +44,7 @@ def as_ndarray(
     _image = _image.astype(dtype)
 
     if _image.max() >= 1.1:  # if in [0, 1], move to [0, 255]
-        _image /= 255
+        _image /= 255  #! is it best to heuristically assume this is the range?
 
     if _image.shape[0] == 1:  # if batched, make unbatched
         _image = np.squeeze(_image, 0)
@@ -67,7 +67,7 @@ def as_tensor(
 ) -> Tensor:
     """Converts `image` to a Tensor in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W).
 
-    Converts `image` (an NDArray, Tensor, or PIL Image) to a Tensor in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W). Allocates new memory for the output and attaches it to `device`.
+    Converts `image` (an NDArray, Tensor, or PIL Image) to a Tensor in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W). Allocates new memory for the output and attaches it to `device` with datatype `dtype`.
 
     :param image: the image to convert to a Tensor.
     :param batched: `True` for (B, C, H, W) or (B, H, W) dimensions and `False` for (C, H, W) or (H, W) dimensions. Defaults to `False`.
@@ -79,7 +79,7 @@ def as_tensor(
     """
     if not isinstance(image, (Image.Image, np.ndarray, Tensor)):
         raise TypeError(
-            f"utils::as_tensor() received invalid input type {type(image)}"
+            f"utils::as_tensor() received image of invalid type {type(image)}"
         )
 
     _image: NDArray = as_ndarray(image, batched=batched)
@@ -99,7 +99,7 @@ def as_pillow(image: Union[NDArray, Tensor, Image.Image]) -> Image.Image:
     """
     if not isinstance(image, (Image.Image, np.ndarray, Tensor)):
         raise TypeError(
-            f"utils::as_pillow() received invalid input type {type(image)}"
+            f"utils::as_pillow() received image of invalid type {type(image)}"
         )
 
     _image: NDArray = as_ndarray(image)
@@ -120,7 +120,13 @@ def square_crop(image: Tensor, size: int) -> Tensor:
     :param size: the size to crop `image` to.
 
     :returns: the cropped image.
+
+    :raises TypeError: `image` must be a torch Tensor.
     """
+    if not isinstance(image, Tensor):
+        raise TypeError(
+            f"utils::square_crop() received image of invalid type {type(image)}"
+        )
 
     transform: Final[Module] = Sequential(
         transforms.Resize(size), transforms.CenterCrop(size)

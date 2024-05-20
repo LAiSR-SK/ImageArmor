@@ -125,7 +125,7 @@ class SaliencyMapGenerator(object):
     ) -> NDArray:
         """Implements the Integrated method for saliency.
 
-        Implements the `Integrated <https://arxiv.org/abs/1703.01365>`_ method for saliency maps using the `saliency` library. Returns an NDArray with dimensions (W H) if greyscale or (C W H) otherwise.
+        Implements the `Integrated Gradients <https://arxiv.org/abs/1703.01365>`_ method for saliency maps using the `saliency` library. Returns an NDArray with dimensions (W H) if greyscale or (C W H) otherwise.
 
         :param x: a Pillow Image, NDArray, or torch Tensor representing the input. Should be in either (C, H, W) or (H, W, C) format if an NDArray or Tensor.
         :param y: optionally the class index of the image. If `None`, the generator's model will make a prediction and use its output as the class.
