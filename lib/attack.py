@@ -1,4 +1,4 @@
-# 2024 Madrylab
+# 2023 Madrylab. Modified by Steven Chiacchira
 """Includes methods for adversarial attack on images with masks.
 
 Currently included methods are:
@@ -48,9 +48,9 @@ def latent_pgd(
 
     progress: tqdm = tqdm(range(iters))
 
-    for i in progress:
+    for iter in progress:
         actual_step_size: Final[float] = (
-            step_size - (step_size - step_size / 100) / iters * i
+            step_size - (step_size - step_size / 100) / iters * iter
         )
 
         X_adv.requires_grad_(True)

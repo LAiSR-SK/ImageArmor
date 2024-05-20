@@ -2,6 +2,16 @@
 """Module including a set of functions and objects for computing masks from images.
 
 Implements methods for computing masks from images using saliency maps and object segmentation methods.
+
+Currently supported saliency maps include:
+- `Vanilla <https://scholar.google.com/scholar?q=Visualizing+higher-layer+features+of+a+deep+network&btnG=&hl=en&as_sdt=0%2C22>` gradients.
+- `SmoothGrad <https://arxiv.org/abs/1706.03825>`.
+- `Integrated Gradients <https://arxiv.org/abs/1703.01365>`_.
+- `XRAI <https://arxiv.org/abs/1906.02825>`_.
+- `Blur Integrated Gradients <https://arxiv.org/abs/2004.03383>`_
+and are implemented by the PAIR code `saliency` module.
+
+Object segmentation is supported by `Mask-R CNN`.
 """
 from lib.mask.SaliencyMapGenerator import SaliencyMapGenerator
 from lib.mask.segmentation import segmentation_masks
