@@ -9,7 +9,7 @@ from PIL import Image
 from torch import Tensor
 from torch.nn import Module
 
-from lib.utils import as_tensor
+from lib.util import as_tensor
 
 _coco_instance_category_names: Final[List[str]] = [
     "__background__",

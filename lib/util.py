@@ -38,7 +38,7 @@ def as_ndarray(
         _image: NDArray = image.clone().to("cpu").numpy()
     else:
         raise TypeError(
-            f"utils::as_ndarray received image of invalid type {type(image)}"
+            f"util::as_ndarray received image of invalid type {type(image)}"
         )
 
     _image = _image.astype(dtype)
@@ -79,7 +79,7 @@ def as_tensor(
     """
     if not isinstance(image, (Image.Image, np.ndarray, Tensor)):
         raise TypeError(
-            f"utils::as_tensor() received image of invalid type {type(image)}"
+            f"util::as_tensor() received image of invalid type {type(image)}"
         )
 
     _image: NDArray = as_ndarray(image, batched=batched)
@@ -99,7 +99,7 @@ def as_pillow(image: Union[NDArray, Tensor, Image.Image]) -> Image.Image:
     """
     if not isinstance(image, (Image.Image, np.ndarray, Tensor)):
         raise TypeError(
-            f"utils::as_pillow() received image of invalid type {type(image)}"
+            f"util::as_pillow() received image of invalid type {type(image)}"
         )
 
     _image: NDArray = as_ndarray(image)
@@ -125,7 +125,7 @@ def square_crop(image: Tensor, size: int) -> Tensor:
     """
     if not isinstance(image, Tensor):
         raise TypeError(
-            f"utils::square_crop() received image of invalid type {type(image)}"
+            f"util::square_crop() received image of invalid type {type(image)}"
         )
 
     transform: Final[Module] = Sequential(

@@ -9,7 +9,7 @@ from PIL import Image
 from torch import Tensor
 from torch.nn import Module
 
-from lib.utils import as_ndarray, as_pillow, as_tensor
+from lib.util import as_ndarray, as_tensor
 
 
 class SaliencyMapGenerator(object):

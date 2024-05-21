@@ -4,18 +4,16 @@
 Currently included methods are:
 - Projected gradient descent
 """
-from typing import Final
+from typing import Callable, Final
 
-import numpy as np
 import torch
 from torch import Tensor
-from torch.nn import Module
 from tqdm import tqdm
 
 
-def latent_pgd(
+def pgd(
     X: Tensor,
-    model: Module,
+    grad_calc: Callable,
     eps: float = 0.1,
     step_size: float = 0.015,
     iters: int = 40,
@@ -23,11 +21,12 @@ def latent_pgd(
     clamp_max: float = 1,
     mask: Tensor = None,
     device: str = "cuda",
+    minimize: bool = True,
 ) -> Tensor:
-    """Creates an adversarial example within `eps` of `X` which maximizes the loss of the latent diffusion model `model`.
+    """Creates an adversarial example within `eps` of `X` by iteratively subtracting (minimize=True) or adding (minimize=False) the gradients obtained by `grad_calc` from `X`.
 
     :param X: the example to start with.
-    :param model: the model to maximize the loss of.
+    :param grad_calc: a Callable which takes `X` and returns a tuple containing the gradient of an objective to be minimized with respect to `X` and the objective as Tensors.
     :param eps: the maximum l_infinity distance from `X` allowed.
     :param step_size: the size of steps to take during projected gradient descent.
     :param iters: the number of steps to take during projected gradient descent:
@@ -35,6 +34,7 @@ def latent_pgd(
     :param clamp_max: the maximum value for elements of the adversarial example.
     :param mask: a mask with '1' where pixels can be edited and '0' otherwise.
     :param device: the device to use ('cuda' or 'cpu').
+    :param minimize: `True` to minimize the objective expressed by `grad_calc`, and `False` to maximize.
 
     :returns: an adversarial example within `eps` of `X` clamped to [`clamp_min`, `clamp_max`].
     """
@@ -55,15 +55,17 @@ def latent_pgd(
 
         X_adv.requires_grad_(True)
 
-        loss: Final[Tensor] = (model(X_adv).latent_dist.mean).norm()
+        grad, loss = grad_calc(X_adv)
 
         progress.set_description(
-            f"[Running latent PGD]: Loss {loss.item():.5f} | step size: {actual_step_size:.4}"
+            f"[Running PGD]: Loss {loss.item():.5f} | step size: {actual_step_size:.4}"
         )
 
-        (grad,) = torch.autograd.grad(loss, [X_adv])
+        if minimize:
+            X_adv: Tensor = X_adv - grad.sign() * actual_step_size
+        else:
+            X_adv: Tensor = X_adv + grad.sign() * actual_step_size
 
-        X_adv: Tensor = X_adv - grad.detach().sign() * actual_step_size
         X_adv: Tensor = torch.minimum(torch.maximum(X_adv, X - eps), X + eps)
         X_adv.data = torch.clamp(X_adv, min=clamp_min, max=clamp_max)
 

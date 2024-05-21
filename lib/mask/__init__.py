@@ -15,4 +15,4 @@ Object segmentation is supported by `Mask-R CNN`.
 """
 from lib.mask.SaliencyMapGenerator import SaliencyMapGenerator
 from lib.mask.segmentation import segmentation_masks
-from lib.mask.utils import mask_from_percentile, random_mask
+from lib.mask.util import mask_from_percentile, random_mask
