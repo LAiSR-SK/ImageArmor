@@ -63,7 +63,9 @@ class SaliencyMapGenerator(object):
     ) -> None:
         """Creates a new `SaliencyMapGenerator` based on `model`'s saliency maps.
 
-        :param model: the model to use to generate saliency maps. The `device` and `dtype` of the model will be used for casting inputs.
+        :param model: the model to use to generate saliency maps.
+        :param dtype: the dtype to use for the model and inputs. Defaults to `torch.float32`.
+        :param device: the device to use for the model and inputs. Defaults to `cuda` if available, and `cpu` otherwise.
         """
         if device is None:
             device: Final[str] = "cuda" if torch.cuda.is_available else "cpu"
