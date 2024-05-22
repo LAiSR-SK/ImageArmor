@@ -64,6 +64,7 @@ def as_tensor(
     batched: bool = False,
     dtype: torch.dtype = torch.float64,
     device: str = "cpu",
+    requires_grad: bool = False,
 ) -> Tensor:
     """Converts `image` to a Tensor in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W).
 
@@ -72,7 +73,8 @@ def as_tensor(
     :param image: the image to convert to a Tensor.
     :param batched: `True` for (B, C, H, W) or (B, H, W) dimensions and `False` for (C, H, W) or (H, W) dimensions. Defaults to `False`.
     :param dtype: the dtype to use for the new array. Defaults to `torch.float64`.
-
+    :param requires_grad: `True` to make the resulting Tensor require gradient, `False` otherwise. Defaults to `False`.
+    
     :returns: a new torch Tensor representing `image`.
 
     :raises TypeError: `image` must be an NDArray, torch Tensor, or Pillow Image.
@@ -84,6 +86,7 @@ def as_tensor(
 
     _image: NDArray = as_ndarray(image, batched=batched)
     _image: Tensor = torch.from_numpy(_image).to(device=device, dtype=dtype)
+    _image = _image.requires_grad_(requires_grad)
 
     return _image
 
