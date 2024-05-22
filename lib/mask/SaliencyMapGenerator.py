@@ -4,6 +4,7 @@ from typing import Final, Optional, Union
 import numpy as np
 import saliency.core as saliency
 import torch
+import torchvision
 from numpy.typing import NDArray
 from PIL import Image
 from torch import Tensor
@@ -57,13 +58,15 @@ class SaliencyMapGenerator(object):
 
     def __init__(
         self,
-        model: Module,
+        model: Module = torchvision.models.resnet34(
+            weights=torchvision.models.ResNet34_Weights
+        ),
         dtype: torch.dtype = torch.float32,
         device: Union[str, torch.device, None] = None,
     ) -> None:
         """Creates a new `SaliencyMapGenerator` based on `model`'s saliency maps.
 
-        :param model: the model to use to generate saliency maps.
+        :param model: the model to use to generate saliency maps. Defaults to resnet34. See information on the `Resnet architecture <https://arxiv.org/abs/1512.03385>`_ and the `dataset <https://ieeexplore.ieee.org/document/5206848>`_ used to train it.
         :param dtype: the dtype to use for the model and inputs. Defaults to `torch.float32`.
         :param device: the device to use for the model and inputs. Defaults to `cuda` if available, and `cpu` otherwise.
         """
