@@ -15,17 +15,17 @@ from lib.util import as_ndarray, as_tensor
 class SaliencyMapGenerator(object):
     """Object for generating saliency maps."""
 
-    @staticmethod
     def call_model_function(
-        images: Tensor, call_model_args=None, expected_keys=None
+        self, images: Tensor, call_model_args=None, expected_keys=None
     ):
         """Method used by the `saliency` module to run a model."""
         images: NDArray = np.array(images)
         images = images / 255
         images = np.transpose(images, (0, 3, 1, 2))
 
-        images: Tensor = torch.tensor(images, dtype=torch.float64).to("cuda")
-        images = images.requires_grad_(True)
+        images: Final[Tensor] = torch.tensor(
+            images, dtype=self._dtype, device=self._device, requires_grad=True
+        )
 
         target_class_idx: Final[int] = call_model_args["class_idx"]
 
@@ -42,11 +42,11 @@ class SaliencyMapGenerator(object):
             return {saliency.base.INPUT_OUTPUT_GRADIENTS: gradients}
         else:
             raise ValueError(
-                f"SaliencyMapGenerator::call_model_function received unexpected keys {expected_keys}"
+                f"{self.__class__.__name__}::call_model_function received unexpected keys {expected_keys}"
             )
 
     @staticmethod
-    def _to_greyscale(image: NDArray) -> NDArray:
+    def _as_greyscale(image: NDArray) -> NDArray:
         """Makes `image` greyscale if it is not already."""
         if len(image.shape) > 2:
             attrs: NDArray = saliency.VisualizeImageGrayscale(image)
@@ -55,12 +55,22 @@ class SaliencyMapGenerator(object):
 
         return attrs
 
-    def __init__(self, model: Module) -> None:
+    def __init__(
+        self,
+        model: Module,
+        dtype: torch.dtype = torch.float32,
+        device: Union[str, torch.device, None] = None,
+    ) -> None:
         """Creates a new `SaliencyMapGenerator` based on `model`'s saliency maps.
 
-        :param model: the model to use to generate saliency maps.
+        :param model: the model to use to generate saliency maps. The `device` and `dtype` of the model will be used for casting inputs.
         """
-        self._model: Module = model
+        if device is None:
+            device: Final[str] = "cuda" if torch.cuda.is_available else "cpu"
+        self._model: Module = model.to(device=device, dtype=dtype)
+
+        self._dtype: torch.dtype = dtype
+        self._device: Union[str, torch.device] = device
 
     def _predict_class(self, x: Tensor) -> int:
         """Predicts the class of `x` using the `SaliencyMapGenerator`'s model.
@@ -68,7 +78,10 @@ class SaliencyMapGenerator(object):
         :param x: the image to predict the class of.
         :returns: the class of the image as predicted by the `SaliencyMapGenerator`'s model.
         """
-        return torch.argmax(self._model(x.to("cuda")))
+        _x: Final[Tensor] = as_tensor(
+            x, batched=True, dtype=self._dtype, device=self._device
+        )
+        return torch.argmax(self._model(_x))
 
     def gradient(
         self,
@@ -90,9 +103,7 @@ class SaliencyMapGenerator(object):
         """
         _image: NDArray = as_ndarray(x)
         if y is None:
-            y = self._predict_class(
-                as_tensor(x, batched=True, dtype=torch.float64, device="cuda")
-            )
+            y = self._predict_class(x)
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -100,18 +111,18 @@ class SaliencyMapGenerator(object):
         if smooth:
             attrs: NDArray = saliency_map.GetSmoothedMask(
                 _image,
-                SaliencyMapGenerator.call_model_function,
+                self.call_model_function,
                 {"class_idx": y, "model": self._model},
             )
         else:
             attrs: NDArray = saliency_map.GetMask(
                 _image,
-                SaliencyMapGenerator.call_model_function,
+                self.call_model_function,
                 {"class_idx": y, "model": self._model},
             )
 
         if greyscale:
-            return SaliencyMapGenerator._to_greyscale(attrs)
+            return SaliencyMapGenerator._as_greyscale(attrs)
         else:
             return np.transpose(attrs, (2, 0, 1))
 
@@ -137,9 +148,7 @@ class SaliencyMapGenerator(object):
         """
         _image: NDArray = as_ndarray(x)
         if y is None:
-            y = self._predict_class(
-                as_tensor(x, batched=True, dtype=torch.float64, device="cuda")
-            )
+            y = self._predict_class(x)
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -148,7 +157,7 @@ class SaliencyMapGenerator(object):
         if smooth:
             attrs: NDArray = saliency_map.GetSmoothedMask(
                 _image,
-                SaliencyMapGenerator.call_model_function,
+                self.call_model_function,
                 {"class_idx": y, "model": self._model},
                 x_baseline=baseline,
                 x_steps=x_steps,
@@ -156,14 +165,14 @@ class SaliencyMapGenerator(object):
         else:
             attrs: NDArray = saliency_map.GetMask(
                 _image,
-                SaliencyMapGenerator.call_model_function,
+                self.call_model_function,
                 {"class_idx": y, "model": self._model},
                 x_baseline=baseline,
                 x_steps=x_steps,
             )
 
         if greyscale:
-            return SaliencyMapGenerator._to_greyscale(attrs)
+            return SaliencyMapGenerator._as_greyscale(attrs)
         else:
             return np.transpose(attrs, (2, 0, 1))
 
@@ -171,7 +180,7 @@ class SaliencyMapGenerator(object):
         self,
         x: Union[Image.Image, NDArray, Tensor],
         y: Optional[int] = None,
-        smooth: bool = True,
+        smooth: bool = False,  # TODO(Ezuharad): set back to `True` when `smooth=True` is fixed.
     ) -> NDArray:
         """Implements the XRAI method for saliency.
 
@@ -185,23 +194,23 @@ class SaliencyMapGenerator(object):
         """
         _image: NDArray = as_ndarray(x)
         if y is None:
-            y = self._predict_class(
-                as_tensor(x, batched=True, dtype=torch.float64, device="cuda")
-            )
+            y = self._predict_class(x)
 
         _image = np.transpose(_image, (1, 2, 0))
 
         saliency_map: saliency.CoreSaliency = saliency.XRAI()
-        if smooth:
+        if (
+            smooth
+        ):  # TODO(Ezuharad): something is wrong here; continues to crash if `smooth` is `True`.
             attrs: NDArray = saliency_map.GetSmoothedMask(
                 _image,
-                SaliencyMapGenerator.call_model_function,
+                self.call_model_function,
                 {"class_idx": y, "model": self._model},
             )
         else:
             attrs: NDArray = saliency_map.GetMask(
                 _image,
-                SaliencyMapGenerator.call_model_function,
+                self.call_model_function,
                 {"class_idx": y, "model": self._model},
             )
 
@@ -229,9 +238,7 @@ class SaliencyMapGenerator(object):
         """
         _image: NDArray = as_ndarray(x)
         if y is None:
-            y = self._predict_class(
-                as_tensor(x, batched=True, dtype=torch.float64, device="cuda")
-            )
+            y = self._predict_class(x)
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -239,19 +246,19 @@ class SaliencyMapGenerator(object):
         if smooth:
             attrs: NDArray = saliency_map.GetSmoothedMask(
                 _image.copy(),
-                SaliencyMapGenerator.call_model_function,
+                self.call_model_function,
                 {"class_idx": y, "model": self._model},
                 batch_size=batch_size,
             )
         else:
             attrs: NDArray = saliency_map.GetMask(
                 _image.copy(),
-                SaliencyMapGenerator.call_model_function,
+                self.call_model_function,
                 {"class_idx": y, "model": self._model},
                 batch_size=batch_size,
             )
 
         if greyscale:
-            return SaliencyMapGenerator._to_greyscale(attrs)
+            return SaliencyMapGenerator._as_greyscale(attrs)
         else:
             return np.transpose(attrs, (2, 0, 1))
