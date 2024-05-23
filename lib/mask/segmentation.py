@@ -1,5 +1,5 @@
 # 2024 Steven Chiacchira
-from typing import Final, List, Tuple, Union
+from typing import Dict, Final, Union
 
 import numpy as np
 import torch
@@ -11,136 +11,76 @@ from torch.nn import Module
 
 from lib.util import as_tensor
 
-_coco_instance_category_names: Final[List[str]] = [
-    "__background__",
-    "person",
-    "bicycle",
-    "car",
-    "motorcycle",
-    "airplane",
-    "bus",
-    "train",
-    "truck",
-    "boat",
-    "traffic light",
-    "fire hydrant",
-    "N/A",
-    "stop sign",
-    "parking meter",
-    "bench",
-    "bird",
-    "cat",
-    "dog",
-    "horse",
-    "sheep",
-    "cow",
-    "elephant",
-    "bear",
-    "zebra",
-    "giraffe",
-    "N/A",
-    "backpack",
-    "umbrella",
-    "N/A",
-    "N/A",
-    "handbag",
-    "tie",
-    "suitcase",
-    "frisbee",
-    "skis",
-    "snowboard",
-    "sports ball",
-    "kite",
-    "baseball bat",
-    "baseball glove",
-    "skateboard",
-    "surfboard",
-    "tennis racket",
-    "bottle",
-    "N/A",
-    "wine glass",
-    "cup",
-    "fork",
-    "knife",
-    "spoon",
-    "bowl",
-    "banana",
-    "apple",
-    "sandwich",
-    "orange",
-    "broccoli",
-    "carrot",
-    "hot dog",
-    "pizza",
-    "donut",
-    "cake",
-    "chair",
-    "couch",
-    "potted plant",
-    "bed",
-    "N/A",
-    "dining table",
-    "N/A",
-    "N/A",
-    "toilet",
-    "N/A",
-    "tv",
-    "laptop",
-    "mouse",
-    "remote",
-    "keyboard",
-    "cell phone",
-    "microwave",
-    "oven",
-    "toaster",
-    "sink",
-    "refrigerator",
-    "N/A",
-    "book",
-    "clock",
-    "vase",
-    "scissors",
-    "teddy bear",
-    "hair drier",
-    "toothbrush",
-]
-
-_model: Module = (
-    torchvision.models.detection.maskrcnn_resnet50_fpn(
-        pretrained=True, progress=True, num_classes=91
-    )
-    .to("cuda")
-    .eval()
-)
-
 
 def segmentation_masks(
     image: Union[Image.Image, NDArray, Tensor],
     threshold: float = 0.5,
-) -> Tuple[List[str], NDArray]:
+    model: Module = (
+        torchvision.models.detection.maskrcnn_resnet50_fpn(
+            weights=torchvision.models.detection.MaskRCNN_ResNet50_FPN_Weights,
+            progress=True,
+            num_classes=91,
+        )
+    ),
+    device: Union[str, torch.device, None] = None,
+    dtype: torch.dtype = torch.float32,
+) -> Dict[str, Tensor]:
     """Generates a set of segmentation masks and their respective labels using `maskrcnn_resnet50_fpn`.
 
-    Generates segmentation masks and their labels in `image` using `maskrcnn_resnet50_fpn` from `torchvision.models`. `threshold` indicates the minimum certainty value needed for keeping the mask (defaults to 0.5).
-
-    See the `Mask R-CNN <https://arxiv.org/abs/1703.06870>`_ paper for details on the model and `coco dataset <https://cocodataset.org/>`_ for details on the training data.
+    Generates segmentation masks and their labels in `image` using `model`. `threshold` indicates the minimum certainty value needed for keeping the mask (defaults to 0.5).
 
     :param image: the image to segment using the model. Should be an NDArray, Tensor, or Pillow image.
-    :param threshold: minimum certainty needed for identifying a mask. Should be in the range [0, 1].
+    :param threshold: minimum certainty needed for identifying a mask. Defaults to `0.5`. Should be in the range [0, 1].
+    :param model: the RCNN model to use for predicting the masks. Ensure that predictions are given as a dictionary. Defaults to 'torchvision.models.detection.maskrcnn_resnet50_fpn`. See the `Mask R-CNN <https://arxiv.org/abs/1703.06870>`_ paper for details on the model and `coco dataset <https://cocodataset.org/>`_ for details on the training data.
+    :param device: the device to use for running `model`. The output will be returned as type `dtype`.
+    :param dtype: the dtype to use for running `model`. The output will be returned on device `device`.
 
-    :returns: a tuple containg a list of string labels and an NDArray containing the masks batched along the first dimension.
+    :returns: a dictionary with the following key value pairs:
+        - "boxes": a tensor of the shape (B, 4), representing bounding boxes. The elements along the 0th axis are the four coordinates defining the top left and bottom right box corners respectively:
+
+        __Diagram__
+        ([0][0], [0][1])-+
+        | BOUNDING BOX   |
+        |                |
+        |                |
+        |                |
+        |                |
+        +-([1][0], [1][1])
+
+        - "labels": the predicted label of each object instance batched along the 0th axis.
+        - "scores": the prediction confidence of each object instance batched along the 0th axis. Will be greater than or equal to `threshold`.
+        - "masks" : the masks for each object instance batched along the 0th axis.
     """
+    if device is None:
+        device = "cuda" if torch.cuda.is_available else "cpu"
+
+    model = model.to(device=device, dtype=dtype).eval()
+
     _image: Final[Tensor] = as_tensor(
-        image, batched=True, dtype=torch.float, device="cuda"
+        image,
+        batched=True,
+        dtype=dtype,
+        device=device,
     )
     with torch.no_grad():
-        outputs: Final[Tensor] = _model(_image)
+        outputs: Final[Tensor] = model(_image)[0]
 
-    masks: NDArray = (
-        (outputs[0]["masks"] > threshold).squeeze().detach().cpu().numpy()
+    kept_indices: Final[int] = (
+        (outputs["scores"] >= threshold).nonzero().shape[0]
     )
 
-    labels: Final[List[str]] = [
-        _coco_instance_category_names[i] for i in outputs[0]["labels"]
-    ]
+    for key in outputs.keys():
+        outputs[key] = outputs[key][0:kept_indices]
 
-    return labels, masks.astype(np.float64)
+    boxes: Final[Tensor] = outputs["boxes"]
+    new_boxes: Final[Tensor] = torch.zeros((boxes.shape[0], 2, 2))
+
+    for idx, box in enumerate(boxes):
+        new_boxes[idx][0][0] = box[0]
+        new_boxes[idx][0][1] = box[1]
+        new_boxes[idx][1][0] = box[2]
+        new_boxes[idx][1][1] = box[3]
+
+    outputs["boxes"] = new_boxes
+
+    return outputs

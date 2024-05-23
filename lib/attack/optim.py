@@ -20,7 +20,7 @@ def pgd(
     clamp_min: float = 0,
     clamp_max: float = 1,
     mask: Tensor = None,
-    device: str = "cuda",
+    device: str = "cuda" if torch.cuda.is_available else "cpu",
     minimize: bool = True,
 ) -> Tensor:
     """Creates an adversarial example within `eps` of `X` by iteratively subtracting (minimize=True) or adding (minimize=False) the gradients obtained by `grad_calc` from `X`.
@@ -38,42 +38,47 @@ def pgd(
 
     :returns: an adversarial example within `eps` of `X` clamped to [`clamp_min`, `clamp_max`].
     """
-    X_adv: Tensor = X.clone().detach() + (
-        torch.rand(*X.shape) * 2 * eps - eps
-    ).to(device)
+    # something is wrong with the model and the autocast fixes it
+    with torch.autocast(device):
+        X_adv: Tensor = X.clone().detach() + (
+            torch.rand(*X.shape) * 2 * eps - eps
+        ).to(device)
 
-    antimask: Tensor = X.clone().detach()
-    antimask.requires_grad_ = False
-    antimask *= torch.abs(mask - 1)
+        if mask:
+            antimask: Tensor = 1 - X
 
-    progress: tqdm = tqdm(range(iters))
+        progress: tqdm = tqdm(range(iters))
 
-    for iter in progress:
-        actual_step_size: Final[float] = (
-            step_size - (step_size - step_size / 100) / iters * iter
-        )
+        for iter in progress:
+            actual_step_size: Final[float] = (
+                step_size - (step_size - step_size / 100) / iters * iter
+            )
 
-        X_adv.requires_grad_(True)
+            X_adv.requires_grad_(True)
 
-        grad, loss = grad_calc(X_adv)
+            grad, loss = grad_calc(X_adv)
 
-        progress.set_description(
-            f"[Running PGD]: Loss {loss.item():.5f} | step size: {actual_step_size:.4}"
-        )
+            progress.set_description(
+                f"[Running PGD]: Loss {loss.item():.5f} | step size: {actual_step_size:.4}"
+            )
 
-        if minimize:
-            X_adv: Tensor = X_adv - grad.sign() * actual_step_size
-        else:
-            X_adv: Tensor = X_adv + grad.sign() * actual_step_size
+            if minimize:
+                X_adv: Tensor = X_adv - grad.sign() * actual_step_size
+            else:
+                X_adv: Tensor = X_adv + grad.sign() * actual_step_size
 
-        X_adv: Tensor = torch.minimum(torch.maximum(X_adv, X - eps), X + eps)
-        X_adv.data = torch.clamp(X_adv, min=clamp_min, max=clamp_max)
+            X_adv: Tensor = torch.minimum(
+                torch.maximum(X_adv, X - eps), X + eps
+            )
+            X_adv.data = torch.clamp(X_adv, min=clamp_min, max=clamp_max)
 
-        if mask is not None:
-            X_adv = (X_adv * mask) + antimask
+            X_adv.grad = None
 
-        X_adv.grad = None
-        mask.grad = None
-        antimask.grad = None
+            if mask is not None:
+                X_adv = (X_adv * mask) + antimask
 
-    return X_adv
+                X_adv.grad = None
+                mask.grad = None
+                antimask.grad = None
+
+        return X_adv

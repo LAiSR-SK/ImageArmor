@@ -11,6 +11,8 @@ def EncodedTargetDist(
 ) -> Callable:
     """Generates a new Callable from latent diffusion model `model` which takes an input `X` and returns the gradient of encoded `X`'s mean's distance from `target` with respect to `X`.
 
+    Given latent diffusion model `model`, this objective function gives the distance between
+
     :param model: a latent diffusion model. The distance of its encoder's mean to `target` is the objective function which is differentiated to find the gradient.
     :param target: an encoded vector of the same shape as `X`'s encoding. Defaults to the zero vector.
     :param p: the p-norm to use to measure the distance between encoded `X`'s mean and `target`.
