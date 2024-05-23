@@ -35,7 +35,7 @@ def as_ndarray(
     elif isinstance(image, np.ndarray):
         _image: NDArray = np.copy(image)
     elif isinstance(image, Tensor):
-        _image: NDArray = image.clone().to("cpu").numpy()
+        _image: NDArray = image.detach().clone().to("cpu").numpy()
     else:
         raise TypeError(
             f"util::as_ndarray received image of invalid type {type(image)}"
@@ -74,7 +74,7 @@ def as_tensor(
     :param batched: `True` for (B, C, H, W) or (B, H, W) dimensions and `False` for (C, H, W) or (H, W) dimensions. Defaults to `False`.
     :param dtype: the dtype to use for the new array. Defaults to `torch.float64`.
     :param requires_grad: `True` to make the resulting Tensor require gradient, `False` otherwise. Defaults to `False`.
-    
+
     :returns: a new torch Tensor representing `image`.
 
     :raises TypeError: `image` must be an NDArray, torch Tensor, or Pillow Image.
