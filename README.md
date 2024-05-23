@@ -8,6 +8,7 @@ Additional software dependencies for this project include:
 - [Git LFS](https://git-lfs.com/) for cloning large binary files.
 - [Conda](https://conda.io/projects/conda/en/latest/user-guide/getting-started.html) for constructing and managing the Python environment.
 - [GNU make](https://www.gnu.org/software/make/) for running recipes in the [makefile](makefile).
+- [Sphinx](https://www.sphinx-doc.org/en/master/) for building the documentaiton.
 
 ### Cloning the Project
 To clone the project to your machine run `git clone` in the directory you want to clone the repository to:
@@ -19,6 +20,7 @@ If you want to pull the [photoguard submodule](https://github.com/MadryLab/photo
 ```bash
 git submodule update --init --recursive
 ```
+or use the `init_submodules` recipe in the [makefile](makefile).
 
 ### Creating an Environment
 To build the environment used for this project, first create a new [conda environment](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#activating-an-environment) and activate it with:
