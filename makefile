@@ -22,10 +22,10 @@ check-format:  ## Check the project formatting using isort and Black. References
 	black --check .
 
 clear-output:  ## Clear outputs in the data/ directory. Removes all files in data/mask, data/saliency_maps, data/X_adv, and data/Y.
-	rm $(DATA_MASK_PATH)*
-	rm $(DATA_SALIENCY_MAP_PATH)*
-	rm $(DATA_X_ADV_PATH)*
-	rm $(DATA_Y_PATH)*
+	rm $(DATA_MASK_PATH)* || true
+	rm $(DATA_SALIENCY_MAP_PATH)* || true
+	rm $(DATA_X_ADV_PATH)* || true
+	rm $(DATA_Y_PATH)* || true
 
 init_hooks:  ## Initialize repository git hooks. Need only run once if you want to contribute.
 	git config --local core.hooksPath ./.githooks/
