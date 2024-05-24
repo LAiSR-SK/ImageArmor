@@ -36,6 +36,7 @@ clear-output:  ## Clear outputs in the data/ directory. Removes all files in dat
 	rm $(DATA_SALIENCY_MAP_PATH)* || true
 	rm $(DATA_X_ADV_PATH)* || true
 	rm $(DATA_Y_PATH)* || true
+	rm $(DATABASE_PATH)* || true
 
 init_hooks:  ## Initialize repository git hooks. Need only run once if you want to contribute.
 	git config --local core.hooksPath ./.githooks/
