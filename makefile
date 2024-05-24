@@ -38,6 +38,9 @@ clear-output:  ## Clear outputs in the data/ directory. Removes all files in dat
 	rm $(DATA_Y_PATH)* || true
 	rm $(DATABASE_PATH)* || true
 
+init_dirs:  ## Initialize project directories not kept in the repositoru. Need only run once if you want to contribute.
+	# TODO
+
 init_hooks:  ## Initialize repository git hooks. Need only run once if you want to contribute.
 	git config --local core.hooksPath ./.githooks/
 
@@ -50,12 +53,14 @@ init_links:  ## Initialize repository softlinks in notebooks/ and tests/. Need o
 	if [ ! -e lib ]; then ln -s ../lib lib; fi &&\
 	cd .. &&\
 	cd '$(CURDIR)/tests' &&\
+	if [ ! -e data ]; then ln -s ../data data; fi &&\
 	if [ ! -e lib ]; then ln -s ../lib lib; fi
 
 init_submodules:  ## Initialize submodules of the repository. Need only run once if you want to contribute.
 	git submodule update --init --recursive
 
 init:  ## Run once if you want to contribute.
+	$(MAKE) init_dirs
 	$(MAKE) init_hooks
 	$(MAKE) init_git_config
 	$(MAKE) init_links

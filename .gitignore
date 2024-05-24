@@ -14,6 +14,9 @@ data/**/*.jpeg
 data/**/*.jpg
 data/**/*.png
 data/**/*.tiff
+
+data/**/*.pt
+
 data/images.db
 
 # testing file
@@ -23,4 +26,5 @@ notebooks/test.ipynb
 notebooks/data
 notebooks/lib
 
+tests/data
 tests/lib
