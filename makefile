@@ -13,11 +13,15 @@ DOCS_PATH=docs/
 help:  ## Show this help. See README.md for more details.
 	@sed -ne '/@sed/!s/## //p' $(MAKEFILE_LIST)
 
-format:  ## Format the project using isort then Black.
+format:  ## Format the project using isort then Black. References the pyproject.toml file in the project directory. Will require both isort and Black to run (see CONTRIBUTING.md).
 	isort .
 	black .
 
-documentation:  ## Build the project documentation and place it in docs/html and docs/rst. Requires the Sphinx package to run.
+check-format:  ## Check the project formatting using isort and Black. References the pyproject.toml file in the project directory. Will require both isort and Black to run (see CONTRIBUTING.md).
+	isort --check .
+	black --check .
+
+documentation:  ## Build the project documentation and place it in docs/html and docs/rst. Requires the Sphinx package to run (see CONTRIBUTING.md).
 	if [ ! -e $(DOCS_PATH) ]; then mkdir $(DOCS_PATH); fi &&\
 	if [ ! -e $(DOCS_PATH)html ]; then mkdir $(DOCS_PATH)html; fi &&\
 	if [ ! -e $(DOCS_PATH)rst ]; then mkdir $(DOCS_PATH)rst; fi &&\
@@ -26,10 +30,6 @@ documentation:  ## Build the project documentation and place it in docs/html and
 	sphinx-apidoc lib -o $(DOCS_PATH)rst &&\
 	sphinx-apidoc . -o $(DOCS_PATH)rst &&\
 	sphinx-build -c $(DOCS_PATH) $(DOCS_PATH)rst $(DOCS_PATH)html
-
-check-format:  ## Check the project formatting using isort and Black. References the pyproject.toml file in the project directory.
-	isort --check .
-	black --check .
 
 clear-output:  ## Clear outputs in the data/ directory. Removes all files in data/mask, data/saliency_maps, data/X_adv, and data/Y.
 	rm $(DATA_MASK_PATH)* || true
