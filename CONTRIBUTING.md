@@ -28,7 +28,7 @@ def as_ndarray(
     elif isinstance(image, np.ndarray):
         _image = np.copy(image)
     elif isinstance(image, Tensor):
-        _image = image.clone().to("cpu").numpy()
+        _image = image.detach().clone().to("cpu").numpy()
     else:
         raise TypeError(
             f"utils::as_ndarray received image of invalid type {type(image)}"
@@ -74,7 +74,7 @@ def as_ndarray(
     elif isinstance(image, np.ndarray):
         _image: NDArray = np.copy(image)
     elif isinstance(image, Tensor):
-        _image: NDArray = image.clone().to("cpu").numpy()
+        _image: NDArray = image.detach().clone().to("cpu").numpy()
     else:
         raise TypeError(
             f"utils::as_ndarray received image of invalid type {type(image)}"
@@ -122,7 +122,7 @@ def as_ndarray(
     elif isinstance(image, np.ndarray):
         _image: NDArray = np.copy(image)
     elif isinstance(image, Tensor):
-        _image: NDArray = image.clone().to("cpu").numpy()
+        _image: NDArray = image.detach().clone().to("cpu").numpy()
     else:
         raise TypeError(
             f"utils::as_ndarray received image of invalid type {type(image)}"
