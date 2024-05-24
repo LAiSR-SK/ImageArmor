@@ -4,10 +4,12 @@ We seek to discover methods for immunizing images as discussed in [photoguard](h
 ## Setup
 We recommend running this project in a Linux environment, as all of the dependencies specified in [environment.yml](environment.yml) as well as all the makefile commands are written for a Linux system.
 
-Additional software dependencies for this project include:
-- [Git LFS](https://git-lfs.com/) for cloning large binary files.
-- [Conda](https://conda.io/projects/conda/en/latest/user-guide/getting-started.html) for constructing and managing the Python environment.
-- [GNU make](https://www.gnu.org/software/make/) for running recipes in the [makefile](makefile).
+### Software Dependencies
+To *clone* any large binary files (most of which are stored in the [papers](papers) and [assets](assets) directories) you will need [Git LFS](https://git-lfs.com/).
+
+To *run* the project you will need [Conda](https://conda.io/projects/conda/en/latest/user-guide/getting-started.html) for constructing and managing the Python environment.
+
+Additional software dependencies for contributers are listed in [CONTIRIBUTING.md](CONTRIBUTING.md).
 
 ### Cloning the Project
 To clone the project to your machine run `git clone` in the directory you want to clone the repository to:
@@ -19,6 +21,7 @@ If you want to pull the [photoguard submodule](https://github.com/MadryLab/photo
 ```bash
 git submodule update --init --recursive
 ```
+or use the `init_submodules` recipe in the [makefile](makefile).
 
 ### Creating an Environment
 To build the environment used for this project, first create a new [conda environment](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#activating-an-environment) and activate it with:

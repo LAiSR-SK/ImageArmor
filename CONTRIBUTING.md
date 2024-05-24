@@ -1,4 +1,14 @@
 # Contributing Guidelines
+## Software Dependencies
+The following software packages are necessary for contributers in addition to the ones specified in the [README](README.md):
+- [Black](https://pypi.org/project/black/) and [isort](https://pypi.org/project/isort/) for formatting code before committing.
+- [GNU make](https://www.gnu.org/software/make/) for running recipes in the [makefile](makefile).
+- [nbconvert](https://pypi.org/project/nbconvert/) for clearing jupyter notebooks before committing.
+- [Sphinx](https://www.sphinx-doc.org/en/master/) for building the documentaiton.
+
+
+This project is principally developed on Ubuntu Linux; all packages are available from the [Ubuntu repositories](https://packages.ubuntu.com/).
+
 ## Making Commits
 The `main` branch is under protection which prevents code from being pushed to it directly. To commit new code, first create your own branch then submit a pull request.
 
@@ -28,7 +38,7 @@ def as_ndarray(
     elif isinstance(image, np.ndarray):
         _image = np.copy(image)
     elif isinstance(image, Tensor):
-        _image = image.clone().to("cpu").numpy()
+        _image = image.detach().clone().to("cpu").numpy()
     else:
         raise TypeError(
             f"utils::as_ndarray received image of invalid type {type(image)}"
@@ -74,7 +84,7 @@ def as_ndarray(
     elif isinstance(image, np.ndarray):
         _image: NDArray = np.copy(image)
     elif isinstance(image, Tensor):
-        _image: NDArray = image.clone().to("cpu").numpy()
+        _image: NDArray = image.detach().clone().to("cpu").numpy()
     else:
         raise TypeError(
             f"utils::as_ndarray received image of invalid type {type(image)}"
@@ -122,7 +132,7 @@ def as_ndarray(
     elif isinstance(image, np.ndarray):
         _image: NDArray = np.copy(image)
     elif isinstance(image, Tensor):
-        _image: NDArray = image.clone().to("cpu").numpy()
+        _image: NDArray = image.detach().clone().to("cpu").numpy()
     else:
         raise TypeError(
             f"utils::as_ndarray received image of invalid type {type(image)}"

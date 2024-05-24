@@ -4,12 +4,20 @@ __pycache__
 # conda environment
 .conda
 
+# documentation
+docs/.doctrees
+docs/html/
+docs/rst/
+
 # data files
 data/**/*.jpeg
 data/**/*.jpg
 data/**/*.png
 data/**/*.tiff
 
+data/**/*.pt
+
+data/images.db
 
 # testing file
 notebooks/test.ipynb
@@ -17,3 +25,6 @@ notebooks/test.ipynb
 # softlinks
 notebooks/data
 notebooks/lib
+
+tests/data
+tests/lib

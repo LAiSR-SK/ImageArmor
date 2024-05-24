@@ -3,7 +3,7 @@ name = "AdversarialDiffusion"
 description = "Methods for minimally perturbing images to fool diffusion models"
 readme = "README.md"
 # license
-requires-python= "=3.10"
+requires-python= "==3.10"
 
 [tool.black]
 target-version = ['py38']
