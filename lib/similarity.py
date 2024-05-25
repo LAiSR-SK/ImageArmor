@@ -15,7 +15,7 @@ from skimage.metrics import structural_similarity
 
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
-    """Gives the `Structural Similarity https://ieeexplore.ieee.org/document/6678238/`_ between two images.
+    """Gives the `Structural Similarity https://ieeexplore.ieee.org/document/1284395/`_ between two images.
 
     :param image1: the first image to compare. Can be a Pillow image, torch Tensor, or NDArray.
     :param image2: the second image to compare. Can be a Pillow image, torch Tensor, or NDArray.
