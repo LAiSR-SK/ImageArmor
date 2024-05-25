@@ -1,6 +1,6 @@
 # Contributing Guidelines
 ## Software Dependencies
-The following software packages are necessary for contributers in addition to the ones specified in the [README](README.md):
+The following software packages are necessary for contributors in addition to the ones specified in the [README](README.md):
 - [Ruff](https://docs.astral.sh/ruff/) for formatting and linting code before committing.
 - [GNU make](https://www.gnu.org/software/make/) for running recipes in the [makefile](makefile).
 - [nbconvert](https://pypi.org/project/nbconvert/) for clearing jupyter notebooks before committing.

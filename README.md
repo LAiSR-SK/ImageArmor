@@ -9,7 +9,7 @@ To *clone* any large binary files (most of which are stored in the [papers](pape
 
 To *run* the project you will need [Conda](https://conda.io/projects/conda/en/latest/user-guide/getting-started.html) for constructing and managing the Python environment.
 
-Additional software dependencies for contributers are listed in [CONTIRIBUTING.md](CONTRIBUTING.md).
+Additional software dependencies for contributors are listed in [CONTIRIBUTING.md](CONTRIBUTING.md).
 
 ### Cloning the Project
 To clone the project to your machine run `git clone` in the directory you want to clone the repository to:
