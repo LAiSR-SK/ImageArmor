@@ -59,7 +59,7 @@ def as_ndarray(
 🟡 Has type annotation and docstrings. No comments and does not document error condition.
 ```Python
 def as_ndarray(
-    image: Union[NDArray, Tensor, Image.Image],
+    image: ImageType,
     batched: bool = False,
     dtype: np.dtype = np.float64,
 ) -> NDArray:
@@ -105,7 +105,7 @@ def as_ndarray(
 🟢 Everything looks good!
 ```Python
 def as_ndarray(
-    image: Union[NDArray, Tensor, Image.Image],
+    image: ImageType,
     batched: bool = False,
     dtype: np.dtype = np.float64,
 ) -> NDArray:

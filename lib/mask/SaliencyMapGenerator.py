@@ -10,6 +10,7 @@ from PIL import Image
 from torch import Tensor
 from torch.nn import Module
 
+from lib.typing import DeviceLike, ImageLike
 from lib.util import as_ndarray, as_tensor
 
 
@@ -61,7 +62,7 @@ class SaliencyMapGenerator(object):
         model: Module = torchvision.models.resnet34(
             weights=torchvision.models.ResNet34_Weights
         ),
-        device: Union[str, torch.device, None] = None,
+        device: Optional[DeviceLike] = None,
         dtype: Optional[torch.dtype] = None,
     ) -> None:
         """Creates a new `SaliencyMapGenerator` based on `model`'s saliency maps.
@@ -78,7 +79,7 @@ class SaliencyMapGenerator(object):
         self._model: Module = model.to(device=device, dtype=dtype)
 
         self._dtype: torch.dtype = dtype
-        self._device: Union[str, torch.device] = device
+        self._device: DeviceLike = device
 
     def _predict_class(self, x: Tensor) -> int:
         """Predicts the class of `x` using the `SaliencyMapGenerator`'s model.
@@ -93,7 +94,7 @@ class SaliencyMapGenerator(object):
 
     def gradient(
         self,
-        x: Union[Image.Image, NDArray, Tensor],
+        x: ImageLike,
         y: Optional[int] = None,
         smooth: bool = True,
         greyscale: bool = True,
@@ -136,7 +137,7 @@ class SaliencyMapGenerator(object):
 
     def integrated(
         self,
-        x: Union[Image.Image, NDArray, Tensor],
+        x: ImageLike,
         y: Optional[int] = None,
         smooth: bool = True,
         greyscale: bool = True,
@@ -186,7 +187,7 @@ class SaliencyMapGenerator(object):
 
     def xrai(
         self,
-        x: Union[Image.Image, NDArray, Tensor],
+        x: ImageLike,
         y: Optional[int] = None,
         smooth: bool = False,  # TODO(Ezuharad): set back to `True` when `smooth=True` is fixed.
     ) -> NDArray:
@@ -224,7 +225,7 @@ class SaliencyMapGenerator(object):
 
     def blur_integrated(
         self,
-        x: Union[Image.Image, NDArray, Tensor],
+        x: ImageLike,
         y: Optional[int] = None,
         smooth: bool = True,
         greyscale: bool = True,

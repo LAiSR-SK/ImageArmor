@@ -5,11 +5,13 @@ Currently included methods are:
 - Projected gradient descent
 """
 
-from typing import Callable, Final, Union
+from typing import Callable, Final, Optional, Union
 
 import torch
 from torch import Tensor
 from tqdm import tqdm
+
+from lib.typing import DeviceLike
 
 
 def pgd(
@@ -21,7 +23,7 @@ def pgd(
     clamp_min: float = 0,
     clamp_max: float = 1,
     mask: Tensor = None,
-    device: Union[torch.device, str, None] = None,
+    device: Optional[DeviceLike] = None,
     minimize: bool = True,
 ) -> Tensor:
     """Creates an adversarial example within `eps` of `X` by iteratively subtracting (minimize=True) or adding (minimize=False) the gradients obtained by `grad_calc` from `X`.

@@ -11,12 +11,13 @@ from PIL import Image
 from torch import Tensor
 from torchvision.utils import draw_bounding_boxes
 
+from lib.typing import DeviceLike, ImageLike
 from lib.util import as_pillow
 
 
 def face_bounding_box_mask(
-    image: Union[Image.Image, NDArray, Tensor],
-    device: Union[str, torch.device, None] = None,
+    image: ImageLike,
+    device: Optional[DeviceLike] = None,
     dtype: Optional[torch.dtype] = None,
 ) -> Tensor:
     """Creates masks allowing operation on regions containing human faces in `image`.
