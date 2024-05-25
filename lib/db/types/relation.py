@@ -5,6 +5,7 @@ Currently defines the following relation tables:
 - diffused_by
 - perturbed_by
 """
+
 from typing import Optional
 
 from sqlalchemy import ForeignKey

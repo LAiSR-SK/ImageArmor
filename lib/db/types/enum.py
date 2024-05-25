@@ -1,6 +1,6 @@
 # 2024 Steven Chiacchira
-"""Enumerations used as types in the images database.
-"""
+"""Enumerations used as types in the images database."""
+
 import enum
 from typing import Final
 

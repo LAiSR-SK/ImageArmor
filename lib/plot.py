@@ -1,6 +1,6 @@
 # 2024 Steven Chiacchira
-"""Utilities for plotting.
-"""
+"""Utilities for plotting."""
+
 import math
 from itertools import product
 from typing import Final, Iterator, Tuple

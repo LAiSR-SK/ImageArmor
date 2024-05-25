@@ -13,13 +13,11 @@ DOCS_PATH=docs/
 help:  ## Show this help. See README.md for more details.
 	@sed -ne '/@sed/!s/## //p' $(MAKEFILE_LIST)
 
-format:  ## Format the project using isort then Black. References the pyproject.toml file in the project directory. Will require both isort and Black to run (see CONTRIBUTING.md).
-	isort .
-	black .
+format:  ## Format the project using ruff. References the pyproject.toml file in the project directory. Will require ruff run (see CONTRIBUTING.md).
+	ruff format .
 
-check-format:  ## Check the project formatting using isort and Black. References the pyproject.toml file in the project directory. Will require both isort and Black to run (see CONTRIBUTING.md).
-	isort --check .
-	black --check .
+check-format:  ## Check the project formatting ruffk. References the pyproject.toml file in the project directory. Will require ruff to run (see CONTRIBUTING.md).
+	ruff format --check .
 
 documentation:  ## Build the project documentation and place it in docs/html and docs/rst. Requires the Sphinx package to run (see CONTRIBUTING.md).
 	if [ ! -e $(DOCS_PATH) ]; then mkdir $(DOCS_PATH); fi &&\
@@ -39,7 +37,11 @@ clear-output:  ## Clear outputs in the data/ directory. Removes all files in dat
 	rm $(DATABASE_PATH)* || true
 
 init_dirs:  ## Initialize project directories not kept in the repositoru. Need only run once if you want to contribute.
-	# TODO
+	mkdir $(DATA_PATH) || true
+	mkdir $(DATA_MASK_PATH) || true
+	mkdir $(DATA_SALIENCY_MAP_PATH) || true
+	mkdir $(DATA_X_ADV_PATH) || true
+	mkdir $(DATA_Y_PATH) || true
 
 init_hooks:  ## Initialize repository git hooks. Need only run once if you want to contribute.
 	git config --local core.hooksPath ./.githooks/

@@ -1,6 +1,6 @@
 # 2024 Steven Chiacchira
-"""Base class for tables in the image database..
-"""
+"""Base class for tables in the image database.."""
+
 from sqlalchemy.orm import DeclarativeBase
 
 

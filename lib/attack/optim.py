@@ -4,6 +4,7 @@
 Currently included methods are:
 - Projected gradient descent
 """
+
 from typing import Callable, Final, Union
 
 import torch

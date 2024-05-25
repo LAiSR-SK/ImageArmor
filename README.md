@@ -31,7 +31,7 @@ conda env create --prefix .conda --file environment.yml
 ```bash
 conda activate --prefix ./.conda
 ```
-Note that although you are free to use any name for the environment, `.conda` is strongly recommended for environments stored in the repository as they will automatically ignored by `isort` (see [pyproject.toml](pyproject.toml)).
+Note that although you are free to use any name for the environment, `.conda` is strongly recommended for environments stored in the repository as they will automatically ignored by `ruff` (see [pyproject.toml](pyproject.toml)).
 
 Other environment managers such as [virtualenv](https://virtualenv.pypa.io/en/latest/) may work but have not been tested.
 

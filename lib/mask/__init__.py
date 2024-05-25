@@ -13,7 +13,16 @@ and are implemented by the PAIR code `saliency` module.
 
 Object segmentation is supported by `Mask-R CNN`.
 """
+
 from lib.mask.face import face_bounding_box_mask
 from lib.mask.SaliencyMapGenerator import SaliencyMapGenerator
 from lib.mask.segmentation import segmentation_masks
 from lib.mask.util import mask_from_percentile, random_mask
+
+__all__ = [
+    "face_bounding_box_mask",
+    "SaliencyMapGenerator",
+    "segmentation_masks",
+    "mask_from_percentile",
+    "random_mask",
+]

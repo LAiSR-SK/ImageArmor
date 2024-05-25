@@ -1,7 +1,6 @@
 # 2024 Steven Chiacchira
 from typing import Dict, Final, Optional, Union
 
-import numpy as np
 import torch
 import torchvision
 from numpy.typing import NDArray

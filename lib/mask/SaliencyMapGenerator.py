@@ -207,9 +207,7 @@ class SaliencyMapGenerator(object):
         _image = np.transpose(_image, (1, 2, 0))
 
         saliency_map: saliency.CoreSaliency = saliency.XRAI()
-        if (
-            smooth
-        ):  # TODO(Ezuharad): something is wrong here; continues to crash if `smooth` is `True`.
+        if smooth:  # TODO(Ezuharad): something is wrong here; continues to crash if `smooth` is `True`.
             attrs: NDArray = saliency_map.GetSmoothedMask(
                 _image,
                 self.call_model_function,

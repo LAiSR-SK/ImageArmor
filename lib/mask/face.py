@@ -1,6 +1,6 @@
 # 2024 Steven Chiacchira
-"""Functions for drawing masks from bounding boxes of detected faces in images. Uses the `face_recognition` module.
-"""
+"""Functions for drawing masks from bounding boxes of detected faces in images. Uses the `face_recognition` module."""
+
 from typing import Final, List, Optional, Tuple, Union
 
 import face_recognition
@@ -35,9 +35,9 @@ def face_bounding_box_mask(
     _image: NDArray = np.array(  # face_recognition does this weird
         as_pillow(image)
     )
-    face_locations: List[
-        Tuple[int, int, int, int]
-    ] = face_recognition.face_locations(_image)
+    face_locations: List[Tuple[int, int, int, int]] = (
+        face_recognition.face_locations(_image)
+    )
 
     image_result: Tensor = torch.zeros(
         torch.Size([1]) + image.shape[-2:], dtype=torch.uint8

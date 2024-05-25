@@ -10,6 +10,7 @@ Currently defines the following entity tables:
 - optimizer
   - pgd_optimizer
 """
+
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 

@@ -1,6 +1,6 @@
 # 2024 Steven Chiacchira
-"""Utilities for initializing a database connection.
-"""
+"""Utilities for initializing a database connection."""
+
 from os import PathLike
 from pathlib import Path
 from typing import Final
