@@ -5,7 +5,7 @@ Currently included methods are:
 - Projected gradient descent
 """
 
-from typing import Callable, Final, Optional, Union
+from typing import Callable, Final, Optional
 
 import torch
 from torch import Tensor

@@ -1,7 +1,7 @@
 # 2024 Steven Chiacchira
 """Miscellaneous utilities for manipulating Tensors, NDArrays, and Pillow Images."""
 
-from typing import Final, Optional, Union
+from typing import Final, Optional
 
 import numpy as np
 import torch

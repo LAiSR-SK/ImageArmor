@@ -1,10 +1,8 @@
 # 2024 Steven Chiacchira
-from typing import Dict, Final, Optional, Union
+from typing import Dict, Final, Optional
 
 import torch
 import torchvision
-from numpy.typing import NDArray
-from PIL import Image
 from torch import Tensor
 from torch.nn import Module
 
