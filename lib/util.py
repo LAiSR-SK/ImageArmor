@@ -104,7 +104,7 @@ def as_pillow(image: ImageLike) -> Image.Image:
 
     :param image: the image to convert to a Pillow image.
 
-    :returns: a new pillow image representing `iamge`.
+    :returns: a new pillow image representing `image`.
 
     :raises TypeError: `image` must be an NDArray, torch Tensor, or Pillow Image.
     """
@@ -118,7 +118,7 @@ def as_pillow(image: ImageLike) -> Image.Image:
 
     _image = np.uint8(_image)
 
-    if len(_image.shape) == 3:  # if non-greyscale, reorder channels
+    if len(_image.shape) == 3:  # if non-grayscale, reorder channels
         _image = np.transpose(_image, (1, 2, 0))
 
     return Image.fromarray(_image)

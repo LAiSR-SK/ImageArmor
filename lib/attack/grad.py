@@ -49,7 +49,7 @@ def DecodedTargetDist(
 ) -> Callable:
     """Generates a new Callable from latent diffusion model `model` which takes an input `X` and returns the gradient of the autoencoded input's mean's distance from `target` with respect to `X`.
 
-    Given latent diffusion model `model`, this objective function gives the l-`p` distance between the autoencoding `X` given by the LDM's encoder-decoder pair and `target`. Note that this objective does not consider any diffusion steps.
+    Given latent diffusion model `model`, this objective function gives the l-`p` distance between the autoencoded `X` given by the LDM's encoder-decoder pair and `target`. Note that this objective does not consider any diffusion steps.
 
     :param model: a latent diffusion model. The distance of its autoencoder's sampled output to `target` is the objective function which is differentiated to find the gradient.
     :param target: an output vector of the same shape as `X`. Defaults to the zero vector.

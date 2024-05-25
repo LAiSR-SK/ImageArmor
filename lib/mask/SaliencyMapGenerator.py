@@ -47,8 +47,8 @@ class SaliencyMapGenerator(object):
             )
 
     @staticmethod
-    def _as_greyscale(image: NDArray) -> NDArray:
-        """Makes `image` greyscale if it is not already."""
+    def _as_grayscale(image: NDArray) -> NDArray:
+        """Makes `image` grayscale if it is not already."""
         if len(image.shape) > 2:
             attrs: NDArray = saliency.VisualizeImageGrayscale(image)
         else:
@@ -96,7 +96,7 @@ class SaliencyMapGenerator(object):
         x: ImageLike,
         y: Optional[int] = None,
         smooth: bool = True,
-        greyscale: bool = True,
+        grayscale: bool = True,
     ) -> NDArray:
         """Implements the Vanilla and SmoothGrad method for saliency.
 
@@ -105,9 +105,9 @@ class SaliencyMapGenerator(object):
         :param x: a Pillow Image, NDArray, or torch Tensor representing the input. Should be in either (C, H, W) or (H, W, C) format if an NDArray or Tensor.
         :param y: optionally the class index of the image. If `None`, the generator's model will make a prediction and use its output as the class.
         :param smooth: `True` to enable gradient smoothing and `False` otherwise.
-        :param greyscale: `True` to output the image as single-channel greyscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
+        :param grayscale: `True` to output the image as single-channel grayscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
 
-        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if greyscale or (C, H, W) otherwise.
+        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
         """
         _image: NDArray = as_ndarray(x)
         if y is None:
@@ -129,8 +129,8 @@ class SaliencyMapGenerator(object):
                 {"class_idx": y, "model": self._model},
             )
 
-        if greyscale:
-            return SaliencyMapGenerator._as_greyscale(attrs)
+        if grayscale:
+            return SaliencyMapGenerator._as_grayscale(attrs)
         else:
             return np.transpose(attrs, (2, 0, 1))
 
@@ -139,7 +139,7 @@ class SaliencyMapGenerator(object):
         x: ImageLike,
         y: Optional[int] = None,
         smooth: bool = True,
-        greyscale: bool = True,
+        grayscale: bool = True,
         x_steps: int = 25,
     ) -> NDArray:
         """Implements the Integrated method for saliency.
@@ -149,10 +149,10 @@ class SaliencyMapGenerator(object):
         :param x: a Pillow Image, NDArray, or torch Tensor representing the input. Should be in either (C, H, W) or (H, W, C) format if an NDArray or Tensor.
         :param y: optionally the class index of the image. If `None`, the generator's model will make a prediction and use its output as the class.
         :param smooth: `True` to enable gradient smoothing and `False` otherwise.
-        :param greyscale: `True` to output the image as single-channel greyscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
+        :param grayscale: `True` to output the image as single-channel grayscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
         :param x_steps: number of steps to take during the saliency integration. Defaults to `25`.
 
-        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if greyscale or (C, H, W) otherwise.
+        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
         """
         _image: NDArray = as_ndarray(x)
         if y is None:
@@ -179,8 +179,8 @@ class SaliencyMapGenerator(object):
                 x_steps=x_steps,
             )
 
-        if greyscale:
-            return SaliencyMapGenerator._as_greyscale(attrs)
+        if grayscale:
+            return SaliencyMapGenerator._as_grayscale(attrs)
         else:
             return np.transpose(attrs, (2, 0, 1))
 
@@ -227,7 +227,7 @@ class SaliencyMapGenerator(object):
         x: ImageLike,
         y: Optional[int] = None,
         smooth: bool = True,
-        greyscale: bool = True,
+        grayscale: bool = True,
         batch_size: int = 20,
     ) -> NDArray:
         """Implements the Blur Integrated Gradients method for saliency.
@@ -237,10 +237,10 @@ class SaliencyMapGenerator(object):
         :param x: a Pillow Image, NDArray, or torch Tensor representing the input. Should be in either (C, H, W) or (H, W, C) format if an NDArray or Tensor.
         :param y: optionally the class index of the image. If `None`, the generator's model will make a prediction and use its output as the class.
         :param smooth: `True` to enable gradient smoothing and `False` otherwise.
-        :param greyscale: `True` to output the image as single-channel greyscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
+        :param grayscale: `True` to output the image as single-channel grayscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
         :param batch_size: size of batches for the saliency calculation. Defaults to `25`.
 
-        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if greyscale or (C, H, W) otherwise.
+        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
         """
         _image: NDArray = as_ndarray(x)
         if y is None:
@@ -264,7 +264,7 @@ class SaliencyMapGenerator(object):
                 batch_size=batch_size,
             )
 
-        if greyscale:
-            return SaliencyMapGenerator._as_greyscale(attrs)
+        if grayscale:
+            return SaliencyMapGenerator._as_grayscale(attrs)
         else:
             return np.transpose(attrs, (2, 0, 1))
