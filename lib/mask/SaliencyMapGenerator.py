@@ -25,20 +25,20 @@ class SaliencyMapGenerator(object):
         _images_ndarray = np.transpose(_images_ndarray, (0, 3, 1, 2))
 
         _images: Final[Tensor] = torch.tensor(
-            images, dtype=self._dtype, device=self._device, requires_grad=True
+            _images_ndarray, dtype=self._dtype, device=self._device, requires_grad=True
         )
 
         if not isinstance(call_model_args, Dict):
             raise ValueError(f"{self.__class__.__name__}::call_model_function Received Nonetype invalid call_model_args")
         
         target_class_idx: Final[int] = call_model_args["class_idx"]
-        output: Tensor = call_model_args["model"](images)
+        output: Tensor = call_model_args["model"](_images)
         output: Tensor = torch.nn.Softmax(dim=1)(output)
 
         if expected_keys is not None and saliency.base.INPUT_OUTPUT_GRADIENTS in expected_keys:
             outputs = output[:, target_class_idx]
             grads = torch.autograd.grad(
-                outputs, images, grad_outputs=torch.ones_like(outputs)
+                outputs, _images, grad_outputs=torch.ones_like(outputs)
             )
             grads = torch.movedim(grads[0], 1, 3)
             gradients = grads.detach().to("cpu").numpy()
