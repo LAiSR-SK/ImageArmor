@@ -26,7 +26,7 @@ def mask_from_percentile(image: NDArray, percentile: float) -> NDArray:
             f"mask::mask_from_percentile received percentile of invalid value {percentile} (should be in [0, 1])"
         )
 
-    _percentile: Final[float] = np.percentile(_image, int(percentile * 100))
+    _percentile: Final[float] = float(np.percentile(_image, int(percentile * 100)))
 
     mask: NDArray = np.zeros(_image.shape)
     mask[(_image >= _percentile).nonzero()] = 1
@@ -43,7 +43,7 @@ def random_mask(shape: Tuple[int, ...], percent: float) -> NDArray:
     :returns: a numpy array of shape `shape` and `percent`% 1s with everything else 0.
     """
     mask: NDArray = np.ones(shape)
-    n_elements: Final[int] = np.prod(shape)
+    n_elements: Final[int] = int(np.prod(shape))
     n_changed: Final[int] = math.ceil(mask.size * percent)
 
     mask.ravel()[

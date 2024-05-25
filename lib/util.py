@@ -1,7 +1,7 @@
 # 2024 Steven Chiacchira
 """Miscellaneous utilities for manipulating Tensors, NDArrays, and Pillow Images."""
 
-from typing import Final, Optional
+from typing import Final, Optional, Type
 
 import numpy as np
 import torch
@@ -17,7 +17,7 @@ from lib.typing import DeviceLike, ImageLike
 def as_ndarray(
     image: ImageLike,
     batched: bool = False,
-    dtype: np.dtype = np.float64,
+    dtype: Type = np.float64,
 ) -> NDArray:
     """Converts `image` to an ndarray in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W).
 
@@ -32,8 +32,8 @@ def as_ndarray(
     :raises TypeError: `image` must be an NDArray, torch Tensor, or Pillow Image.
     """
     if isinstance(image, Image.Image):
-        _image: Image.Image = image.copy().convert("RGB")
-        _image: NDArray = np.array(_image)
+        _image_pil: Image.Image = image.copy().convert("RGB")
+        _image: NDArray = np.array(_image_pil)
     elif isinstance(image, np.ndarray):
         _image: NDArray = np.copy(image)
     elif isinstance(image, Tensor):
@@ -92,9 +92,8 @@ def as_tensor(
             f"util::as_tensor() received image of invalid type {type(image)}"
         )
 
-    _image: NDArray = as_ndarray(image, batched=batched)
-    _image: Tensor = torch.from_numpy(_image).to(device=device, dtype=dtype)
-    _image = _image.requires_grad_(requires_grad)
+    _image_array: Final[NDArray] = as_ndarray(image, batched=batched)
+    _image: Final[Tensor] = torch.from_numpy(_image_array).to(device=device, dtype=dtype).requires_grad_(requires_grad)
 
     return _image
 
@@ -116,7 +115,7 @@ def as_pillow(image: ImageLike) -> Image.Image:
     _image: NDArray = as_ndarray(image)
     _image *= 255
 
-    _image = np.uint8(_image)
+    _image = _image.astype(np.uint8)
 
     if len(_image.shape) == 3:  # if non-grayscale, reorder channels
         _image = np.transpose(_image, (1, 2, 0))

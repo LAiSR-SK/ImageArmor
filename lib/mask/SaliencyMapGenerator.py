@@ -1,5 +1,5 @@
 # 2024 Steven Chiacchira
-from typing import Final, Optional
+from typing import Any, Dict, Final, List, Literal, Optional
 
 import numpy as np
 import saliency.core as saliency
@@ -17,26 +17,28 @@ class SaliencyMapGenerator(object):
     """Object for generating saliency maps."""
 
     def call_model_function(
-        self, images: Tensor, call_model_args=None, expected_keys=None
+        self, images: Tensor, call_model_args: Optional[Dict[str, Any]]=None, expected_keys: Optional[List[Literal['INPUT_OUTPUT_GRADIENTS']]]=None
     ):
         """Method used by the `saliency` module to run a model."""
-        images: NDArray = np.array(images)
-        images = images / 255
-        images = np.transpose(images, (0, 3, 1, 2))
+        _images_ndarray: NDArray = np.array(images)
+        _images_ndarray = _images_ndarray / 255
+        _images_ndarray = np.transpose(_images_ndarray, (0, 3, 1, 2))
 
-        images: Final[Tensor] = torch.tensor(
-            images, dtype=self._dtype, device=self._device, requires_grad=True
+        _images: Final[Tensor] = torch.tensor(
+            _images_ndarray, dtype=self._dtype, device=self._device, requires_grad=True
         )
 
+        if not isinstance(call_model_args, Dict):
+            raise ValueError(f"{self.__class__.__name__}::call_model_function Received Nonetype invalid call_model_args")
+        
         target_class_idx: Final[int] = call_model_args["class_idx"]
-
-        output: Tensor = call_model_args["model"](images)
+        output: Tensor = call_model_args["model"](_images)
         output: Tensor = torch.nn.Softmax(dim=1)(output)
 
-        if saliency.base.INPUT_OUTPUT_GRADIENTS in expected_keys:
+        if expected_keys is not None and saliency.base.INPUT_OUTPUT_GRADIENTS in expected_keys:
             outputs = output[:, target_class_idx]
             grads = torch.autograd.grad(
-                outputs, images, grad_outputs=torch.ones_like(outputs)
+                outputs, _images, grad_outputs=torch.ones_like(outputs)
             )
             grads = torch.movedim(grads[0], 1, 3)
             gradients = grads.detach().to("cpu").numpy()
@@ -80,16 +82,17 @@ class SaliencyMapGenerator(object):
         self._dtype: torch.dtype = dtype
         self._device: DeviceLike = device
 
-    def _predict_class(self, x: Tensor) -> int:
+    def _predict_class(self, x: ImageLike) -> int:
         """Predicts the class of `x` using the `SaliencyMapGenerator`'s model.
 
-        :param x: the image to predict the class of.
+        :param x: the image to predict the class of. Can be a Pillow image, torch Tensor, or NDArray.
+
         :returns: the class of the image as predicted by the `SaliencyMapGenerator`'s model.
         """
         _x: Final[Tensor] = as_tensor(
             x, batched=True, dtype=self._dtype, device=self._device
         )
-        return torch.argmax(self._model(_x))
+        return int(torch.argmax(self._model(_x)).item())
 
     def gradient(
         self,

@@ -22,7 +22,7 @@ def pgd(
     iters: int = 40,
     clamp_min: float = 0,
     clamp_max: float = 1,
-    mask: Tensor = None,
+    mask: Optional[Tensor] = None,
     device: Optional[DeviceLike] = None,
     minimize: bool = True,
 ) -> Tensor:
@@ -54,9 +54,6 @@ def pgd(
             torch.rand(*X.shape) * 2 * eps - eps
         ).to("cuda")
 
-        if mask:
-            antimask: Tensor = 1 - X
-
         progress: tqdm = tqdm(range(iters))
 
         for iter in progress:
@@ -85,10 +82,9 @@ def pgd(
             X_adv.grad = None
 
             if mask is not None:
-                X_adv = (X_adv * mask) + antimask
+                X_adv = (X_adv * mask) + (1 - mask)
 
                 X_adv.grad = None
                 mask.grad = None
-                antimask.grad = None
 
         return X_adv
