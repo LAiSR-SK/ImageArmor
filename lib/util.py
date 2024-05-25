@@ -1,7 +1,7 @@
 # 2024 Steven Chiacchira
 """Miscellaneous utilities for manipulating Tensors, NDArrays, and Pillow Images.
 """
-from typing import Final, Union
+from typing import Final, Optional, Union
 
 import numpy as np
 import torch
@@ -35,7 +35,7 @@ def as_ndarray(
     elif isinstance(image, np.ndarray):
         _image: NDArray = np.copy(image)
     elif isinstance(image, Tensor):
-        _image: NDArray = image.detach().clone().to("cpu").numpy()
+        _image: NDArray = image.clone().detach().to(device="cpu").numpy()
     else:
         raise TypeError(
             f"util::as_ndarray received image of invalid type {type(image)}"
@@ -62,8 +62,8 @@ def as_ndarray(
 def as_tensor(
     image: Union[NDArray, Tensor, Image.Image],
     batched: bool = False,
-    dtype: torch.dtype = torch.float64,
-    device: str = "cpu",
+    dtype: Optional[torch.dtype] = None,
+    device: Union[torch.device, str, None] = None,
     requires_grad: bool = False,
 ) -> Tensor:
     """Converts `image` to a Tensor in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W).
@@ -72,13 +72,19 @@ def as_tensor(
 
     :param image: the image to convert to a Tensor.
     :param batched: `True` for (B, C, H, W) or (B, H, W) dimensions and `False` for (C, H, W) or (H, W) dimensions. Defaults to `False`.
-    :param dtype: the dtype to use for the new array. Defaults to `torch.float64`.
+    :param dtype: the dtype to use for the new tensor. Defaults to torch's default dtype.
+    :param device: the device to use for the new tensor. Defaults to torch's default device.
     :param requires_grad: `True` to make the resulting Tensor require gradient, `False` otherwise. Defaults to `False`.
 
     :returns: a new torch Tensor representing `image`.
 
     :raises TypeError: `image` must be an NDArray, torch Tensor, or Pillow Image.
     """
+    if dtype is None:
+        dtype = torch.get_default_dtype()
+    if device is None:
+        device = torch.get_default_dtype()
+
     if not isinstance(image, (Image.Image, np.ndarray, Tensor)):
         raise TypeError(
             f"util::as_tensor() received image of invalid type {type(image)}"
