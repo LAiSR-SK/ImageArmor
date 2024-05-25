@@ -54,7 +54,7 @@ init_links:  ## Initialize repository softlinks in notebooks/ and tests/. Need o
 	if [ ! -e data ]; then ln -s ../data data; fi &&\
 	if [ ! -e lib ]; then ln -s ../lib lib; fi &&\
 	cd .. &&\
-	cd '$(CURDIR)/tests' &&\
+	cd '$(CURDIR)/tools' &&\
 	if [ ! -e data ]; then ln -s ../data data; fi &&\
 	if [ ! -e lib ]; then ln -s ../lib lib; fi
 
