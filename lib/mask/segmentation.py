@@ -1,7 +1,6 @@
 # 2024 Steven Chiacchira
-from typing import Dict, Final, Union
+from typing import Dict, Final, Optional, Union
 
-import numpy as np
 import torch
 import torchvision
 from numpy.typing import NDArray
@@ -23,7 +22,7 @@ def segmentation_masks(
         )
     ),
     device: Union[str, torch.device, None] = None,
-    dtype: torch.dtype = torch.float32,
+    dtype: Optional[torch.dtype] = None,
 ) -> Dict[str, Tensor]:
     """Generates a set of segmentation masks and their respective labels using `maskrcnn_resnet50_fpn`.
 
@@ -32,8 +31,8 @@ def segmentation_masks(
     :param image: the image to segment using the model. Should be an NDArray, Tensor, or Pillow image.
     :param threshold: minimum certainty needed for identifying a mask. Defaults to `0.5`. Should be in the range [0, 1].
     :param model: the RCNN model to use for predicting the masks. Ensure that predictions are given as a dictionary. Defaults to 'torchvision.models.detection.maskrcnn_resnet50_fpn`. See the `Mask R-CNN <https://arxiv.org/abs/1703.06870>`_ paper for details on the model and `coco dataset <https://cocodataset.org/>`_ for details on the training data.
-    :param device: the device to use for running `model`. The output will be returned as type `dtype`.
-    :param dtype: the dtype to use for running `model`. The output will be returned on device `device`.
+    :param device: the device to use for running `model`. The output will be returned on device `device`. Defaults to torch's default device.
+    :param dtype: the dtype to use for running `model`. The output will be returned as type `dtype`. Defaults to torch's default dtype.
 
     :returns: a dictionary with the following key value pairs:
         - "boxes": a tensor of the shape (B, 4), representing bounding boxes. The elements along the 0th axis are the four coordinates defining the top left and bottom right box corners respectively:
@@ -52,7 +51,9 @@ def segmentation_masks(
         - "masks" : the masks for each object instance batched along the 0th axis.
     """
     if device is None:
-        device = "cuda" if torch.cuda.is_available else "cpu"
+        device = torch.get_default_device()
+    if dtype is None:
+        dtype = torch.get_default_dtype()
 
     model = model.to(device=device, dtype=dtype).eval()
 

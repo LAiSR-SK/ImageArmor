@@ -69,6 +69,7 @@ def DecodedTargetDist(
         else:
             _target: Tensor = target.unsqueeze(0)
 
+        nonlocal output_mask
         if output_mask is not None and output_mask.shape[0] != 1:
             output_mask = output_mask.unsqueeze(0)
 

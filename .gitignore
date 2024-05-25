@@ -1,6 +1,9 @@
 # pycache
 __pycache__
 
+# ruff
+.ruff_cache
+
 # conda environment
 .conda
 

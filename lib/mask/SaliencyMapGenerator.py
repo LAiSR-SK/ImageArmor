@@ -61,17 +61,20 @@ class SaliencyMapGenerator(object):
         model: Module = torchvision.models.resnet34(
             weights=torchvision.models.ResNet34_Weights
         ),
-        dtype: torch.dtype = torch.float32,
         device: Union[str, torch.device, None] = None,
+        dtype: Optional[torch.dtype] = None,
     ) -> None:
         """Creates a new `SaliencyMapGenerator` based on `model`'s saliency maps.
 
         :param model: the model to use to generate saliency maps. Defaults to resnet34. See information on the `Resnet architecture <https://arxiv.org/abs/1512.03385>`_ and the `dataset <https://ieeexplore.ieee.org/document/5206848>`_ used to train it.
-        :param dtype: the dtype to use for the model and inputs. Defaults to `torch.float32`.
-        :param device: the device to use for the model and inputs. Defaults to `cuda` if available, and `cpu` otherwise.
+        :param dtype: the dtype to use for the model and inputs. Defaults to torch's default dtype.
+        :param device: the device to use for the model and inputs. Defaults to torch's default device.
         """
         if device is None:
-            device: Final[str] = "cuda" if torch.cuda.is_available else "cpu"
+            device = torch.get_default_device()
+        if dtype is None:
+            dtype = torch.get_default_dtype()
+
         self._model: Module = model.to(device=device, dtype=dtype)
 
         self._dtype: torch.dtype = dtype
@@ -204,9 +207,7 @@ class SaliencyMapGenerator(object):
         _image = np.transpose(_image, (1, 2, 0))
 
         saliency_map: saliency.CoreSaliency = saliency.XRAI()
-        if (
-            smooth
-        ):  # TODO(Ezuharad): something is wrong here; continues to crash if `smooth` is `True`.
+        if smooth:  # TODO(Ezuharad): something is wrong here; continues to crash if `smooth` is `True`.
             attrs: NDArray = saliency_map.GetSmoothedMask(
                 _image,
                 self.call_model_function,

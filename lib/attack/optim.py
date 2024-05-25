@@ -4,7 +4,8 @@
 Currently included methods are:
 - Projected gradient descent
 """
-from typing import Callable, Final
+
+from typing import Callable, Final, Union
 
 import torch
 from torch import Tensor
@@ -20,7 +21,7 @@ def pgd(
     clamp_min: float = 0,
     clamp_max: float = 1,
     mask: Tensor = None,
-    device: str = "cuda" if torch.cuda.is_available else "cpu",
+    device: Union[torch.device, str, None] = None,
     minimize: bool = True,
 ) -> Tensor:
     """Creates an adversarial example within `eps` of `X` by iteratively subtracting (minimize=True) or adding (minimize=False) the gradients obtained by `grad_calc` from `X`.
@@ -33,16 +34,23 @@ def pgd(
     :param clamp_min: the minimum value for elements of the adversarial example.
     :param clamp_max: the maximum value for elements of the adversarial example.
     :param mask: a mask with '1' where pixels can be edited and '0' otherwise.
-    :param device: the device to use ('cuda' or 'cpu').
+    :param device: the device to use ('cuda' or 'cpu'). Defaults to torch's default device.
     :param minimize: `True` to minimize the objective expressed by `grad_calc`, and `False` to maximize.
 
     :returns: an adversarial example within `eps` of `X` clamped to [`clamp_min`, `clamp_max`].
     """
-    # something is wrong with the model and the autocast fixes it
-    with torch.autocast(device):
+    if device is None:
+        device = torch.get_default_device()
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("lib::optim::pgd requires cuda!")
+
+    with torch.autocast(
+        "cuda"
+    ):  # something is wrong with the model and this autocast fixes it
         X_adv: Tensor = X.clone().detach() + (
             torch.rand(*X.shape) * 2 * eps - eps
-        ).to(device)
+        ).to("cuda")
 
         if mask:
             antimask: Tensor = 1 - X

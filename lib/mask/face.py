@@ -1,0 +1,62 @@
+# 2024 Steven Chiacchira
+"""Functions for drawing masks from bounding boxes of detected faces in images. Uses the `face_recognition` module."""
+
+from typing import Final, List, Optional, Tuple, Union
+
+import face_recognition
+import numpy as np
+import torch
+from numpy.typing import NDArray
+from PIL import Image
+from torch import Tensor
+from torchvision.utils import draw_bounding_boxes
+
+from lib.util import as_pillow
+
+
+def face_bounding_box_mask(
+    image: Union[Image.Image, NDArray, Tensor],
+    device: Union[str, torch.device, None] = None,
+    dtype: Optional[torch.dtype] = None,
+) -> Tensor:
+    """Creates masks allowing operation on regions containing human faces in `image`.
+
+    :param image: the image to create a mask from.
+    :param device: the device to put the result onto. Defaults to torch's default device.
+    :param dtype: the dtype to be used for the output. Defaults to torch's default dtype.
+
+    :returns: a mask allowing operation on regions containing human faces in `image`.
+    """
+    if device is None:
+        device = torch.get_default_device()
+    if dtype is None:
+        dtype = torch.get_default_dtype()
+
+    _image: NDArray = np.array(  # face_recognition does this weird
+        as_pillow(image)
+    )
+    face_locations: List[Tuple[int, int, int, int]] = (
+        face_recognition.face_locations(_image)
+    )
+
+    image_result: Tensor = torch.zeros(
+        torch.Size([1]) + image.shape[-2:], dtype=torch.uint8
+    )
+
+    for loc in face_locations:
+        _loc: List[int] = [  # convert to mX, mY, MX, MY format
+            loc[3],
+            loc[0],
+            loc[1],
+            loc[2],
+        ]
+        box: Final[Tensor] = torch.tensor(_loc).unsqueeze(0)
+
+        image_result = draw_bounding_boxes(
+            image_result, box, width=0, colors="white", fill=True
+        )
+
+    image_result = (  # rescale down from 100 to 1
+        image_result.to(dtype=torch.float64) / 100
+    ).to(dtype=dtype, device=device)
+    return image_result

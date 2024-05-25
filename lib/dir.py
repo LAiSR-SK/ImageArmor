@@ -3,6 +3,7 @@
 
 All specified paths are related to project data storage.
 """
+
 from pathlib import Path
 from typing import Final
 

@@ -3,9 +3,4 @@
 set -eo pipefail
 
 # check isort
-isort . --check
-echo "isort passed!"
-
-# check Black
-black . --check
-echo "Black passed!"
+make check-format

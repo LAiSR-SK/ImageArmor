@@ -1,7 +1,7 @@
 # 2024 Steven Chiacchira
 """Module including a set of functions and objects for computing masks from images.
 
-Implements methods for computing masks from images using saliency maps and object segmentation methods.
+Implements methods for computing masks from images using saliency maps, bounding boxes, and object segmentation methods.
 
 Currently supported saliency maps include:
 - `Vanilla <https://scholar.google.com/scholar?q=Visualizing+higher-layer+features+of+a+deep+network&btnG=&hl=en&as_sdt=0%2C22>` gradients.
@@ -13,6 +13,16 @@ and are implemented by the PAIR code `saliency` module.
 
 Object segmentation is supported by `Mask-R CNN`.
 """
+
+from lib.mask.face import face_bounding_box_mask
 from lib.mask.SaliencyMapGenerator import SaliencyMapGenerator
 from lib.mask.segmentation import segmentation_masks
 from lib.mask.util import mask_from_percentile, random_mask
+
+__all__ = [
+    "face_bounding_box_mask",
+    "SaliencyMapGenerator",
+    "segmentation_masks",
+    "mask_from_percentile",
+    "random_mask",
+]
