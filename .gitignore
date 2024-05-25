@@ -12,6 +12,10 @@ docs/.doctrees
 docs/html/
 docs/rst/
 
+# figures for presentations
+assets/example
+assets/figure
+
 # data files
 data/**/*.jpeg
 data/**/*.jpg
