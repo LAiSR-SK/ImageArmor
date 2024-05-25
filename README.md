@@ -1,6 +1,16 @@
 # Adversarial Diffusion
 We seek to discover methods for immunizing images as discussed in [photoguard](https://arxiv.org/abs/2302.06588) and [Glaze](https://arxiv.org/pdf/2302.04222).
-
+<p>We will adjust the image later, these just for try</p>
+<table>
+  <tr>
+    <td>
+      <img src="/path/to/image1.png" alt="Image 1" width="400">
+    </td>
+    <td>
+      <img src="/path/to/image2.png" alt="Image 2" width="400">
+    </td>
+  </tr>
+</table>
 ## Setup
 We recommend running this project in a Linux environment, as all of the dependencies specified in [environment.yml](environment.yml) as well as all the makefile commands are written for a Linux system.
 
