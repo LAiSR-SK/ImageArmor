@@ -1,18 +1,17 @@
 # 2024 Steven Chiacchira
-from typing import Dict, Final, Optional, Union
+from typing import Dict, Final, Optional
 
 import torch
 import torchvision
-from numpy.typing import NDArray
-from PIL import Image
 from torch import Tensor
 from torch.nn import Module
 
 from lib.util import as_tensor
+from lib.typing import DeviceLike, ImageLike
 
 
 def segmentation_masks(
-    image: Union[Image.Image, NDArray, Tensor],
+    image: ImageLike,
     threshold: float = 0.5,
     model: Module = (
         torchvision.models.detection.maskrcnn_resnet50_fpn(
@@ -21,7 +20,7 @@ def segmentation_masks(
             num_classes=91,
         )
     ),
-    device: Union[str, torch.device, None] = None,
+    device: Optional[DeviceLike] = None,
     dtype: Optional[torch.dtype] = None,
 ) -> Dict[str, Tensor]:
     """Generates a set of segmentation masks and their respective labels using `maskrcnn_resnet50_fpn`.

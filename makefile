@@ -14,10 +14,10 @@ help:  ## Show this help. See README.md for more details.
 	@sed -ne '/@sed/!s/## //p' $(MAKEFILE_LIST)
 
 format:  ## Format the project using ruff. References the pyproject.toml file in the project directory. Will require ruff run (see CONTRIBUTING.md).
-	ruff format .
+	ruff check . --fix
 
 check-format:  ## Check the project formatting ruffk. References the pyproject.toml file in the project directory. Will require ruff to run (see CONTRIBUTING.md).
-	ruff format --check .
+	ruff check .
 
 documentation:  ## Build the project documentation and place it in docs/html and docs/rst. Requires the Sphinx package to run (see CONTRIBUTING.md).
 	if [ ! -e $(DOCS_PATH) ]; then mkdir $(DOCS_PATH); fi &&\

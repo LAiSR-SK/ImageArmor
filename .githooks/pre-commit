@@ -2,5 +2,5 @@
 # If any command fails, exit immediately with that command's exit status
 set -eo pipefail
 
-# check isort
+# check formatting
 make check-format

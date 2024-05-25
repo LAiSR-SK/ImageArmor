@@ -1,7 +1,7 @@
 # 2024 Steven Chiacchira
 """Miscellaneous utilities for manipulating Tensors, NDArrays, and Pillow Images."""
 
-from typing import Final, Optional, Union
+from typing import Final, Optional
 
 import numpy as np
 import torch
@@ -11,9 +11,11 @@ from PIL import Image
 from torch import Tensor
 from torch.nn import Module, Sequential
 
+from lib.typing import DeviceLike, ImageLike
+
 
 def as_ndarray(
-    image: Union[NDArray, Tensor, Image.Image],
+    image: ImageLike,
     batched: bool = False,
     dtype: np.dtype = np.float64,
 ) -> NDArray:
@@ -60,10 +62,10 @@ def as_ndarray(
 
 
 def as_tensor(
-    image: Union[NDArray, Tensor, Image.Image],
+    image: ImageLike,
     batched: bool = False,
     dtype: Optional[torch.dtype] = None,
-    device: Union[torch.device, str, None] = None,
+    device: Optional[DeviceLike] = None,
     requires_grad: bool = False,
 ) -> Tensor:
     """Converts `image` to a Tensor in the range [0, 1] and dimensions (H, W), (C, H, W) or (B, C, H, W).
@@ -97,7 +99,7 @@ def as_tensor(
     return _image
 
 
-def as_pillow(image: Union[NDArray, Tensor, Image.Image]) -> Image.Image:
+def as_pillow(image: ImageLike) -> Image.Image:
     """Converts `image` to a Pillow RGB image.
 
     :param image: the image to convert to a Pillow image.

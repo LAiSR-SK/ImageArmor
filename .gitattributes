@@ -5,8 +5,5 @@
 *.jpg filter=lfs diff=lfs merge=lfs -text
 *.png filter=lfs diff=lfs merge=lfs -text
 papers filter=lfs diff=lfs merge=lfs -text
-
-
 # strip outputs from Jupyter notebooks
 *.ipynb filter=strip-notebook-output
-
