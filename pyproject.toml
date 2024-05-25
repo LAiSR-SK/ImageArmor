@@ -6,14 +6,23 @@ readme = "README.md"
 requires-python= "==3.10"
 
 [tool.ruff]
-exclude = [".conda", "submodules"]
-extend-include = ["*.ipynb"]
-line-length = 79
-src = ["lib", "notebooks", "tools"]
 target-version = "py38"
+exclude = [".conda", "submodules"]
+src = ["lib", "notebooks", "tools"]
+
+extend-include = ["*.ipynb"]
+
+line-length = 79
 
 [tool.ruff.lint.isort]
 known-first-party = ["lib"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.pyright]
+pythonVersion = "3.6"
+pythonPlatform = "Linux"
+
+include = ["lib", "notebooks", "tools"]
+exclude = [".conda", "submodules"]

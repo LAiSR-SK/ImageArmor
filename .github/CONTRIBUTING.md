@@ -2,6 +2,7 @@
 ## Software Dependencies
 The following software packages are necessary for contributors in addition to the ones specified in the [README](../README.md):
 - [Ruff](https://docs.astral.sh/ruff/) for formatting and linting code before committing.
+- [Pyright](https://microsoft.github.io/pyright/#/) for type checking code before committing.
 - [GNU make](https://www.gnu.org/software/make/) for running recipes in the [makefile](../makefile).
 - [nbconvert](https://pypi.org/project/nbconvert/) for clearing jupyter notebooks before committing.
 - [Sphinx](https://www.sphinx-doc.org/en/master/) for building the documentaiton.
@@ -18,7 +19,9 @@ Jupyter notebooks should be cleared of outputs before being committed. This will
 All committed python code (including Jupyter notebooks) should be linted and formatted with `ruff`. The [project makefile](../makefile) contains a recipe for formatting code before committing. An additional pre-commit git hook is provided in the [.githooks](../.githooks/) directory, which can be added with `make init-hooks`.
 
 ### Documentation
-Code should be documented with both docstrings using [reStructuredText](https://docutils.sourceforge.io/rst.html) and [type annotations](https://peps.python.org/pep-0484/). In addition, if code requires additional explaining comments should be added. Below are examples of a Python function with varying degrees of adherence to this documentation style:
+Code should be documented with both docstrings using [reStructuredText](https://docutils.sourceforge.io/rst.html) and [type annotations](https://peps.python.org/pep-0484/), which are checked by Pyright. A pre-commit git hook is provided in the [.githooks](../.githooks/) directory, which can be added with `make init-hooks`.
+
+In addition, if code requires additional explaining comments should be added. Below are examples of a Python function with varying degrees of adherence to this documentation style:
 
 🔴 No docstrings, type annotations, or comments.
 ```Python

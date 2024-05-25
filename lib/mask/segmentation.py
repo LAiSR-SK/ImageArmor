@@ -1,5 +1,5 @@
 # 2024 Steven Chiacchira
-from typing import Dict, Final, Optional
+from typing import Any, Dict, Final, Optional
 
 import torch
 import torchvision
@@ -63,7 +63,7 @@ def segmentation_masks(
         device=device,
     )
     with torch.no_grad():
-        outputs: Final[Tensor] = model(_image)[0]
+        outputs: Final[Dict[str, Any]] = model(_image)[0]
 
     kept_indices: Final[int] = (
         (outputs["scores"] >= threshold).nonzero().shape[0]
