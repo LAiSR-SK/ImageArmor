@@ -85,7 +85,7 @@ def as_tensor(
     if dtype is None:
         dtype = torch.get_default_dtype()
     if device is None:
-        device = torch.get_default_dtype()
+        device = torch.get_default_device()
 
     if not isinstance(image, (Image.Image, np.ndarray, Tensor)):
         raise TypeError(
