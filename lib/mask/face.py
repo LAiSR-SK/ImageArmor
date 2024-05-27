@@ -35,7 +35,6 @@ def face_bounding_box_mask(
     _image: NDArray = np.array(  # face_recognition does this weird
         as_pillow(image)
     )
-    print(_image.shape)
 
     face_locations: List[Tuple[int, int, int, int]] = (
         face_recognition.face_locations(_image)
@@ -44,9 +43,6 @@ def face_bounding_box_mask(
     image_result: Tensor = torch.zeros(
         torch.Size([1]) + _image.shape[:2], dtype=torch.uint8
     )
-
-    print(image_result.shape)
-
 
     for loc in face_locations:
         _loc: List[int] = [  # convert to mX, mY, MX, MY format

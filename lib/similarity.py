@@ -28,7 +28,7 @@ def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
 
     return structural_similarity(
         _image1, _image2, data_range=1.0, channel_axis=0
-    )
+    ).item()
 
 
 def gsmd_similarity(reference: ImageLike, distortion: ImageLike, t: int = 170) -> float:

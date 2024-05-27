@@ -33,7 +33,7 @@ To clone the project to your machine run `git clone` in the directory you want t
 git clone https://github.com/Ezuharad/AdversarialDiffusion.git
 ```
 
-If you want to pull the [photoguard submodule](https://github.com/MadryLab/photoguard) in this repository, run `git submodule update` from inside the repository:
+If you want to pull the submodules in this repository, run `git submodule update` from the project root:
 ```bash
 git submodule update --init --recursive
 ```

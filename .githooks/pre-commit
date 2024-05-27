@@ -3,8 +3,4 @@
 set -eo pipefail
 
 # check formatting
-echo "Checking formatting!"
-make check-format
-
-echo "Checking type annotations!"
-make check-type-annotations
+make check
