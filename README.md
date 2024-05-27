@@ -5,12 +5,12 @@ We seek to discover methods for immunizing images as discussed in [photoguard](h
 <table>
   <tr>
     <td>
-      <img src="assets/repo/images/elon_1.jpg" alt="Image 1" width="400">
+      <img src="assets/repo/images/" alt="Image 1" width="400">
       <br>
       <figcaption>Tag for Image 1</figcaption>
     </td>
     <td>
-      <img src="assets/repo/images/elon_2.jpg" alt="Image 2" width="400">
+      <img src="assets/repo/images/" alt="Image 2" width="400">
       <br>
       <figcaption>Tag for Image 2</figcaption>
     </td>
