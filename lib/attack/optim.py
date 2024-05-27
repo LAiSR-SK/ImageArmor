@@ -41,6 +41,8 @@ def pgd(
     :param dtype: the torch dtype to use for the adversarial example. Should be the same as any models used to create `grad_calc`. Defaults to torch's default dtype.  
     :param minimize: `True` to minimize the objective expressed by `grad_calc`, and `False` to maximize.
 
+    :raises RuntimeError: cuda is required to run this optimizer.
+
     :returns: an adversarial example within `eps` of `X` clamped to [`clamp_min`, `clamp_max`].
     """
     if device is None:

@@ -48,8 +48,11 @@ def as_ndarray(
     if _image.max() >= 1.1:  # if in [0, 1], move to [0, 255]
         _image /= 255  #! is it best to heuristically assume this is the range?
 
-    if _image.shape[0] == 1:  # if batched, make unbatched
+    if len(_image.shape) == 4:  # if batched, make unbatched
         _image = np.squeeze(_image, 0)
+    elif len(_image.shape) == 2:  # if 2d grayscale, add channel dimension
+        _image = np.expand_dims(_image, 0)
+
 
     # if channels are not in (C, W, H)
     if len(_image.shape) == 3 and _image.shape[0] not in {1, 3}:
