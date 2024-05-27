@@ -10,17 +10,16 @@ DATA_Y_PATH=$(DATA_PATH)Y/
 
 DOCS_PATH=docs/
 
+## User-facing recipes
 help:  ## Show this help. See README.md for more details.
 	@sed -ne '/@sed/!s/## //p' $(MAKEFILE_LIST)
 
 format:  ## Format the project using ruff. References the pyproject.toml file in the project directory. Will require ruff run (see CONTRIBUTING.md).
 	ruff check . --fix
 
-check-format:  ## Check the project formatting with ruff. References the pyproject.toml file in the project root directory. Will require ruff to run (see CONTRIBUTING.md).
-	ruff check .
-
-check-type-annotations:  ## Check the project type annotations with pyright. References the pyproject.toml in the project root directory. WIll require pyright to run (see CONTRIBUTING.md).
-	pyright .
+check:  ## Check the project type annotations and formatting with ruff and pyright respectively. References the pyproject.toml in the project root directory. WIll require ruff and pyright to run (see CONTRIBUTING.md).
+	$(MAKE) check-format
+	$(MAKE) check-type-annotations
 
 documentation:  ## Build the project documentation and place it in docs/html and docs/rst. Requires the Sphinx package to run (see CONTRIBUTING.md).
 	if [ ! -e $(DOCS_PATH) ]; then mkdir $(DOCS_PATH); fi &&\
@@ -38,6 +37,21 @@ clear-output:  ## Clear outputs in the data/ directory. Removes all files in dat
 	rm $(DATA_X_ADV_PATH)* || true
 	rm $(DATA_Y_PATH)* || true
 	rm $(DATABASE_PATH)* || true
+
+init:  ## Run once if you want to contribute.
+	$(MAKE) init_dirs
+	$(MAKE) init_hooks
+	$(MAKE) init_git_config
+	$(MAKE) init_links
+	$(MAKE) init_submodules
+
+## ---
+## Internal recipes
+check-format:  ## Check the project formatting with ruff. References the pyproject.toml file in the project root directory. Will require ruff to run (see CONTRIBUTING.md).
+	ruff check .
+
+check-type-annotations:  ## Check the project type annotations with pyright. References the pyproject.toml in the project root directory. WIll require pyright to run (see CONTRIBUTING.md).
+	pyright .
 
 init_dirs:  ## Initialize project directories not kept in the repositoru. Need only run once if you want to contribute.
 	mkdir $(DATA_PATH) || true
@@ -63,10 +77,3 @@ init_links:  ## Initialize repository softlinks in notebooks/ and tests/. Need o
 
 init_submodules:  ## Initialize submodules of the repository. Need only run once if you want to contribute.
 	git submodule update --init --recursive
-
-init:  ## Run once if you want to contribute.
-	$(MAKE) init_dirs
-	$(MAKE) init_hooks
-	$(MAKE) init_git_config
-	$(MAKE) init_links
-	$(MAKE) init_submodules
