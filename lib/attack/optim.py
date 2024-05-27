@@ -5,18 +5,18 @@ Currently included methods are:
 - Projected gradient descent
 """
 
-from typing import Callable, Final, Optional
+from typing import Final, Optional
 
 import torch
 from torch import Tensor
 from tqdm import tqdm
-
+from lib.attack.objective import ObjectiveFunction
 from lib.typing import DeviceLike, ImageLike
 from lib.util import as_tensor
 
 def pgd(
     X: ImageLike,
-    grad_calc: Callable,
+    objective: ObjectiveFunction,
     eps: float = 0.1,
     step_size: float = 0.015,
     iters: int = 40,
@@ -30,7 +30,7 @@ def pgd(
     """Creates an adversarial example within `eps` of `X` by iteratively subtracting (minimize=True) or adding (minimize=False) the gradients obtained by `grad_calc` from `X`.
 
     :param X: the example to start with. Can be a Pillow image, torch Tensor, or NDArray.
-    :param grad_calc: a Callable which takes `X` and returns a tuple containing the gradient of an objective to be minimized with respect to `X` and the objective as Tensors.
+    :param grad_calc: an ObjectiveFunction object.
     :param eps: the maximum l_infinity distance from `X` allowed.
     :param step_size: the size of steps to take during projected gradient descent.
     :param iters: the number of steps to take during projected gradient descent:
@@ -72,7 +72,10 @@ def pgd(
 
             X_adv.requires_grad_(True)
 
-            grad, loss = grad_calc(X_adv)
+            objective(X_adv)
+
+            loss: Final[Tensor] = objective.value()
+            grad: Final[Tensor] = objective.x_grad()
 
             progress.set_description(
                 f"[Running PGD]: Loss {loss.item():.5f} | step size: {actual_step_size:.4}"
