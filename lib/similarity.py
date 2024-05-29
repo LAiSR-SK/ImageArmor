@@ -76,16 +76,14 @@ def gsmd_similarity(reference: ImageLike, distortion: ImageLike, t: int = 170) -
 
 def psnr_similarity(x: ImageLike, 
          y: ImageLike, 
-         data_range = 1.0,
          reduction: str = 'mean', 
          convert_to_greyscale: bool = False) -> torch.Tensor:
     """Compute `Peak Signal-to-Noise Ratio <https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio>`_ (PSNR).
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `piq<https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py>`_.
 
-    :param x An input tensor. Shape :math:`(N, C, H, W)`.
-    :param y A target tensor. Shape :math:`(N, C, H, W)`.
-    :param data_range Maximum value range of images (usually 1.0 or 255).
+    :param x An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param y A target image. Can be a torch Tensor, Pillow Image, or NDArray.
     :param reduction Specifies the reduction type:
         ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
     :param convert_to_greyscale Convert RGB image to YIQ format and computes PSNR
@@ -94,22 +92,19 @@ def psnr_similarity(x: ImageLike,
     :return PSNR Index of similarity between two images.
     """
     # Convert inputs to PyTorch tensors if they're not already
-    x = as_tensor(x)
-    y = as_tensor(y)
+    x: Tensor = as_tensor(x, batched=True)
+    y: Tensor = as_tensor(y, batched=True)
     # Constant for numerical stability
-    EPS = 1e-8
-
-    x = x / float(data_range)
-    y = y / float(data_range)
+    EPS: Final[float] = 1e-8
 
     if (x.size(1) == 3) and convert_to_greyscale:
         # Convert RGB image to YIQ and take luminance: Y = 0.299 R + 0.587 G + 0.114 B
-        rgb_to_grey = torch.tensor([0.299, 0.587, 0.114], device=x.device, dtype=x.dtype).view(1, -1, 1, 1)
+        rgb_to_grey: Final[Tensor = torch.tensor([0.299, 0.587, 0.114], device=x.device, dtype=x.dtype).view(1, -1, 1, 1)
         x = torch.sum(x * rgb_to_grey, dim=1, keepdim=True)
         y = torch.sum(y * rgb_to_grey, dim=1, keepdim=True)
 
-    mse = torch.mean((x - y) ** 2, dim=[1, 2, 3])
-    score: torch.Tensor = - 10 * torch.log10(mse + EPS)
+    mse: Final[Tensor] = torch.mean((x - y) ** 2, dim=[1, 2, 3])
+    score: Final[Tensor] = - 10 * torch.log10(mse + EPS)
     if reduction == 'none':
         return score
     elif reduction == 'mean':
@@ -117,4 +112,4 @@ def psnr_similarity(x: ImageLike,
     elif reduction == 'sum':
         return score.sum(dim=0)
     else:
-        return ValueError("Unknown reduction. Expected one of {'none', 'mean', 'sum'}")
+        return ValueError(f"lib::similarity::psnr_similarity received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")
