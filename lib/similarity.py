@@ -14,7 +14,7 @@ from typing import Final
 from numpy.typing import NDArray
 from skimage.metrics import structural_similarity
 from typing import Union
-
+import numpy as np
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
     """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
@@ -74,28 +74,33 @@ def gsmd_similarity(reference: ImageLike, distortion: ImageLike, t: int = 170) -
 
     return score.item()
 
-def psnr(x: torch.Tensor, y: torch.Tensor, data_range: Union[int, float] = 1.0,
-         reduction: str = 'mean', convert_to_greyscale: bool = False) -> torch.Tensor:
-    r"""Compute Peak Signal-to-Noise Ratio for a batch of images.
+# Aibak Aljadayah
+
+
+def psnr(x: ImageLike, 
+         y: ImageLike, 
+         data_range = 1.0,
+         reduction: str = 'mean', 
+         convert_to_greyscale: bool = False) -> torch.Tensor:
+    """Compute `Peak Signal-to-Noise Ratio <https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio>`_ (PSNR).
     Supports both greyscale and color images with RGB channel order.
+    Implementation taken from `piq<https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py>`_.
 
-    Args:
-        x: An input tensor. Shape :math:`(N, C, H, W)`.
-        y: A target tensor. Shape :math:`(N, C, H, W)`.
-        data_range: Maximum value range of images (usually 1.0 or 255).
-        reduction: Specifies the reduction type:
-            ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
-        convert_to_greyscale: Convert RGB image to YIQ format and computes PSNR
-            only on luminance channel if `True`. Compute on all 3 channels otherwise.
+    :param x An input tensor. Shape :math:`(N, C, H, W)`.
+    :param y A target tensor. Shape :math:`(N, C, H, W)`.
+    :param data_range Maximum value range of images (usually 1.0 or 255).
+    :param reduction Specifies the reduction type:
+        ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
+    :param convert_to_greyscale Convert RGB image to YIQ format and computes PSNR
+        only on luminance channel if `True`. Compute on all 3 channels otherwise.
 
-    Returns:
-        PSNR Index of similarity between two images.
-
-    References:
-        https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio
-        Has been implemented depending on https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py
+    :return PSNR Index of similarity between two images.
     """
-
+    # Convert inputs to PyTorch tensors if they're not already
+    if not isinstance(x, torch.Tensor):
+        x = torch.from_numpy(np.array(x))
+    if not isinstance(y, torch.Tensor):
+        y = torch.from_numpy(np.array(y))
     # Constant for numerical stability
     EPS = 1e-8
 
