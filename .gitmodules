@@ -7,3 +7,6 @@
 [submodule "submodules/nn_robust_attacks"]
 	path = submodules/nn_robust_attacks
 	url = https://github.com/carlini/nn_robust_attacks.git
+[submodule "submodules/mist"]
+	path = submodules/mist
+	url = https://github.com/psyker-team/mist.git
