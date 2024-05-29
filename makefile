@@ -69,10 +69,6 @@ init_git_config:  ## Initialize repository git configuration. Need only run once
 init_links:  ## Initialize repository softlinks in notebooks/ and tests/. Need only run once if you want to contribute.
 	cd '$(CURDIR)/notebooks' &&\
 	if [ ! -e data ]; then ln -s ../data data; fi &&\
-	if [ ! -e lib ]; then ln -s ../lib lib; fi &&\
-	cd .. &&\
-	cd '$(CURDIR)/tools' &&\
-	if [ ! -e data ]; then ln -s ../data data; fi &&\
 	if [ ! -e lib ]; then ln -s ../lib lib; fi
 
 init_submodules:  ## Initialize submodules of the repository. Need only run once if you want to contribute.
