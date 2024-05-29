@@ -92,18 +92,18 @@ def psnr_similarity(x: ImageLike,
     :return PSNR Index of similarity between two images.
     """
     # Convert inputs to PyTorch tensors if they're not already
-    x: Tensor = as_tensor(x, batched=True)
-    y: Tensor = as_tensor(y, batched=True)
+    _x: Tensor = as_tensor(x, batched=True)
+    _y: Tensor = as_tensor(y, batched=True)
     # Constant for numerical stability
     EPS: Final[float] = 1e-8
 
-    if (x.size(1) == 3) and convert_to_greyscale:
+    if (_x.size(1) == 3) and convert_to_greyscale:
         # Convert RGB image to YIQ and take luminance: Y = 0.299 R + 0.587 G + 0.114 B
-        rgb_to_grey: Final[Tensor = torch.tensor([0.299, 0.587, 0.114], device=x.device, dtype=x.dtype).view(1, -1, 1, 1)
-        x = torch.sum(x * rgb_to_grey, dim=1, keepdim=True)
-        y = torch.sum(y * rgb_to_grey, dim=1, keepdim=True)
+        rgb_to_grey: Final[Tensor] = torch.tensor([0.299, 0.587, 0.114]).view(1, -1, 1, 1)
+        _x: Tensor = torch.sum(_x * rgb_to_grey, dim=1, keepdim=True)
+        _y: Tensor = torch.sum(_y * rgb_to_grey, dim=1, keepdim=True)
 
-    mse: Final[Tensor] = torch.mean((x - y) ** 2, dim=[1, 2, 3])
+    mse: Final[Tensor] = torch.mean((_x - _y) ** 2, dim=[1, 2, 3])
     score: Final[Tensor] = - 10 * torch.log10(mse + EPS)
     if reduction == 'none':
         return score
@@ -112,4 +112,4 @@ def psnr_similarity(x: ImageLike,
     elif reduction == 'sum':
         return score.sum(dim=0)
     else:
-        return ValueError(f"lib::similarity::psnr_similarity received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")
+        raise ValueError(f"lib::similarity::psnr_similarity received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")

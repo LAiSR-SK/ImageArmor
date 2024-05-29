@@ -4,3 +4,6 @@
 [submodule "submodules/Anti-DreamBooth"]
 	path = submodules/Anti-DreamBooth
 	url = https://github.com/VinAIResearch/Anti-DreamBooth
+[submodule "submodules/nn_robust_attacks"]
+	path = submodules/nn_robust_attacks
+	url = https://github.com/carlini/nn_robust_attacks.git
