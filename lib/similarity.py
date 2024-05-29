@@ -94,6 +94,7 @@ def psnr_similarity(x: ImageLike,
     # Convert inputs to PyTorch tensors if they're not already
     _x: Tensor = as_tensor(x, batched=True)
     _y: Tensor = as_tensor(y, batched=True)
+      
     # Constant for numerical stability
     EPS: Final[float] = 1e-8
 
