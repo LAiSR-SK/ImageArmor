@@ -13,8 +13,6 @@ from lib.util import as_ndarray, as_tensor
 from typing import Final
 from numpy.typing import NDArray
 from skimage.metrics import structural_similarity
-from typing import Union
-import numpy as np
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
     """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
