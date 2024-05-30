@@ -267,9 +267,13 @@ dependencies:
   - zlib=1.2.13
   - zstd=1.5.5
   - pip:
+      - adversarial-robustness-toolbox==1.17.1
       - imageio==2.34.1
+      - joblib==1.4.2
       - lazy-loader==0.4
       - saliency==0.2.1
       - scikit-image==0.23.2
+      - scikit-learn==1.5.0
       - scipy==1.13.0
+      - threadpoolctl==3.5.0
       - tifffile==2024.5.3
