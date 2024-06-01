@@ -13,6 +13,7 @@ from lib.util import as_ndarray, as_tensor
 from typing import Final
 from numpy.typing import NDArray
 from skimage.metrics import structural_similarity
+from torchmetrics.image.fid import FrechetInceptionDistance
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
     """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
@@ -114,3 +115,37 @@ def psnr_similarity(x: ImageLike,
         return score.sum(dim=0)
     else:
         raise ValueError(f"lib::similarity::psnr_similarity received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")
+
+
+
+def fid_similarity(fake:ImageLike,
+                 real:ImageLike) -> float:
+    """Compute `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf>`_ (FID).
+    Supports both greyscale and color images with RGB channel order.
+    Implementation taken from `torcheval<https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html>`_.
+
+    :param fake An input batch of images. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param real A target batch of images. Can be a torch Tensor, Pillow Image, or NDArray.
+
+
+    :return FID Index of similarity between two images.
+    """
+    _fake = as_tensor(fake)
+    _real = as_tensor(real)
+    
+    # Check if images are grayscale (i.e., have one channel)
+    if _fake.shape[1] == 1:
+        _fake = _fake.repeat(1, 3, 1, 1)
+    if _real.shape[1] == 1:
+        _real = _real.repeat(1, 3, 1, 1)
+
+  
+    fid = FrechetInceptionDistance(64)
+    
+    # Update FID with images
+    fid.update((_fake * 255).to(torch.uint8), real=False)
+    fid.update((_real * 255).to(torch.uint8), real=True)
+
+    fid_score = fid.compute()
+
+    return fid_score
