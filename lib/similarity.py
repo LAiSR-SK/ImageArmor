@@ -14,6 +14,9 @@ from typing import Final
 from numpy.typing import NDArray
 from skimage.metrics import structural_similarity
 from torchmetrics.image.fid import FrechetInceptionDistance
+from torchmetrics.image import VisualInformationFidelity
+
+
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
     """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
@@ -149,3 +152,23 @@ def fid_similarity(fake:ImageLike,
     fid_score = fid.compute()
 
     return fid_score
+
+
+def vif_similarity(image1:ImageLike,
+                  image2:ImageLike) -> float:
+    """Compute `Visual Information Fidelity <https://ieeexplore.ieee.org/abstract/document/1576816>`_ (VIF).
+    Supports both greyscale and color images with RGB channel order.
+    Implementation taken from `torchmetrics<https://lightning.ai/docs/torchmetrics/stable/image/visual_information_fidelity.html>`_.
+
+    :param image1 An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param image2 A target image. Can be a torch Tensor, Pillow Image, or NDArray.
+
+
+    :return VIF Index of similarity between two images.
+    """
+    vif = VisualInformationFidelity()
+    _image1 = as_tensor(image1)
+    _image2 = as_tensor(image2)
+    score = vif(_image1, _image2)
+
+    return score
