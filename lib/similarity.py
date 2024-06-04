@@ -16,8 +16,6 @@ from skimage.metrics import structural_similarity
 from torchmetrics.image.fid import FrechetInceptionDistance
 from torchmetrics.image import VisualInformationFidelity
 import math
-import functools
-from torch.nn.modules.loss import _Loss
 from util import rgb_to_yiq
 
 
