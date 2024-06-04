@@ -218,8 +218,8 @@ def dss_similarity(x: ImageLike,
 
     # Use luminance channel in case of RGB images (Y from YIQ or YCrCb)
     if num_channels == 3:
-        x_lum = rgb2yiq(x)[:, :1]
-        y_lum = rgb2yiq(y)[:, :1]
+        x_lum = rgb_to_yiq(x)[:, :1]
+        y_lum = rgb_to_yiq(y)[:, :1]
     else:
         x_lum = x
         y_lum = y
