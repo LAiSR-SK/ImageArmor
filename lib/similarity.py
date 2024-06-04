@@ -13,6 +13,11 @@ from lib.util import as_ndarray, as_tensor
 from typing import Final
 from numpy.typing import NDArray
 from skimage.metrics import structural_similarity
+from torchmetrics.image.fid import FrechetInceptionDistance
+from torchmetrics.image import VisualInformationFidelity
+import math
+from util import rgb_to_yiq
+
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
     """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
@@ -34,11 +39,11 @@ def gsmd_similarity(reference: ImageLike, distortion: ImageLike, t: int = 170) -
     """Gives the `Gradient Magnitude Similarity Deviation <https://arxiv.org/pdf/1308.3052>`_ (GSMD) between a reference image and a distortion.
     Implementation taken from `IQA-Optimization<https://github.com/dingkeyan93/IQA-optimization/blob/master/IQA_pytorch/GMSD.py>`_ and `IQA-torch <https://github.com/chaofengc/IQA-PyTorch/blob/main/pyiqa/archs/gmsd_arch.py>`_.
     
-    :param reference: The reference image to compare. Can be a PIllow image, torch Tensor, or NDArray. 
-    :param distortion: The distortion image to compare. Can be a Pillow image, torch Tensor, or NDArray.
-    :param t: numerical stability constant.
+    :param reference: the reference image to compare. Can be a PIllow image, torch Tensor, or NDArray. 
+    :param distortion: the distortion image to compare. Can be a Pillow image, torch Tensor, or NDArray.
+    :param t: a numerical stability constant.
 
-    :return: The GSMD score between `reference` and `distortion`.
+    :return: the GSMD score between `reference` and `distortion`.
     """
     _reference: Tensor = as_tensor(reference, batched=True) * 255
     _distortion: Tensor = as_tensor(distortion, batched=True) * 255
@@ -73,7 +78,6 @@ def gsmd_similarity(reference: ImageLike, distortion: ImageLike, t: int = 170) -
     return score.item()
 
 
-
 def psnr_similarity(x: ImageLike, 
          y: ImageLike, 
          reduction: str = 'mean', 
@@ -82,14 +86,14 @@ def psnr_similarity(x: ImageLike,
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `piq<https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py>`_.
 
-    :param x An input image. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param y A target image. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param reduction Specifies the reduction type:
+    :param x: An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param y: A target image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param reduction: Specifies the reduction type:
         ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
-    :param convert_to_greyscale Convert RGB image to YIQ format and computes PSNR
+    :param convert_to_greyscale: Convert RGB image to YIQ format and computes PSNR
         only on luminance channel if `True`. Compute on all 3 channels otherwise.
 
-    :return PSNR Index of similarity between two images.
+    :returns: the PSNR index of similarity between two images.
     """
     # Convert inputs to PyTorch tensors if they're not already
     _x: Tensor = as_tensor(x, batched=True)
@@ -114,3 +118,232 @@ def psnr_similarity(x: ImageLike,
         return score.sum(dim=0)
     else:
         raise ValueError(f"lib::similarity::psnr_similarity received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")
+
+
+
+def fid_similarity(fake: ImageLike,
+                 real: ImageLike) -> float:
+    """Compute `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf>`_ (FID).
+    Supports both greyscale and color images with RGB channel order.
+    Implementation taken from `torcheval<https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html>`_.
+
+    :param fake: an input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param real: a target image. Can be a torch Tensor, Pillow Image, or NDArray.
+
+    :returns: the FID Index of similarity between two images.
+    """
+    _fake: Tensor = as_tensor(fake)
+    _real: Tensor = as_tensor(real)
+    
+    # Check if images are grayscale (i.e., have one channel)
+    if _fake.shape[1] == 1:
+        _fake = _fake.repeat(1, 3, 1, 1)
+    if _real.shape[1] == 1:
+        _real = _real.repeat(1, 3, 1, 1)
+
+  
+    fid = FrechetInceptionDistance(64)
+    
+    # Update FID with images
+    fid.update((_fake * 255).to(torch.uint8), real=False)
+    fid.update((_real * 255).to(torch.uint8), real=True)
+
+    fid_score = fid.compute()
+
+    return fid_score
+
+
+def vif_similarity(image1:ImageLike,
+                  image2:ImageLike) -> float:
+    """Compute `Visual Information Fidelity <https://ieeexplore.ieee.org/abstract/document/1576816>`_ (VIF).
+    Supports both greyscale and color images with RGB channel order.
+    Implementation taken from `torchmetrics<https://lightning.ai/docs/torchmetrics/stable/image/visual_information_fidelity.html>`_.
+
+    :param image1: an input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param image2: a target image. Can be a torch Tensor, Pillow Image, or NDArray.
+
+    :returns: the VIF Index of similarity between two images.
+    """
+    vif = VisualInformationFidelity()
+    _image1 = as_tensor(image1)
+    _image2 = as_tensor(image2)
+    score = vif(_image1, _image2)
+
+    return score
+
+def dss_similarity(x: ImageLike,
+        y: ImageLike,
+        reduction: str = 'mean',
+        dct_size: int = 8,
+        sigma_weight: float = 1.55, kernel_size: int = 3,
+        sigma_similarity: float = 1.5, percentile: float = 0.05) -> torch.Tensor:
+    """Compute `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172>`_ (DSS) for a batch of images.
+        Implementation taken from `piqa<https://github.com/photosynthesis-team/piq/blob/master/piq/dss.py#L181>`_
+        :param x An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+        :param y An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+        :reduction Specifies the reduction type:
+            ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
+        :param dct_size: Size of blocks in 2D Discrete Cosine Transform. DCT sizes must be in (0, input size].
+        :param sigma_weight: STD of gaussian that determines the proportion of weight given to low freq and high freq.
+            Default: 1.55
+        :param kernel_size: Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size].
+            Default: 3
+        :param sigma_similarity: the standard deviation of gaussian kernel for computing subband similarity. Default: 1.55
+        :param percentile: % in (0, 1] of the worst similarity scores which should be kept. Default: 0.05
+
+        :returns: DSS Index of similarity between two images. Will be in the range [0, 1].
+    
+    """
+    x = as_tensor(x)
+    y = as_tensor(y)
+    if sigma_weight == 0 or sigma_similarity == 0:
+        raise ValueError(f'Gaussian sigmas must not be 0, got sigma_weight: {sigma_weight} and '
+                         f'sigma_similarity: {sigma_similarity}')
+
+    if percentile not in range(1):
+        raise ValueError(f'Percentile must be in (0,1], got {percentile}')
+
+
+    for size in (dct_size, kernel_size):
+        if size <= 0 or size > min(x.size(-1), x.size(-2)):
+            raise ValueError('DCT and kernels sizes must be included in (0, input size]')
+
+    # Rescale to [0, 255] range, because all constant are calculated for this factor
+    x = x * 255
+    y = y * 255
+
+    num_channels = x.size(1)
+
+    # Use luminance channel in case of RGB images (Y from YIQ or YCrCb)
+    if num_channels == 3:
+        x_lum = rgb_to_yiq(x)[:, :1]
+        y_lum = rgb_to_yiq(y)[:, :1]
+    else:
+        x_lum = x
+        y_lum = y
+
+    # Crop images size to the closest multiplication of `dct_size`
+    rows, cols = x_lum.size()[-2:]
+    rows = dct_size * (rows // dct_size)
+    cols = dct_size * (cols // dct_size)
+    x_lum = x_lum[:, :, 0:rows, 0:cols]
+    y_lum = y_lum[:, :, 0:rows, 0:cols]
+
+    # Channel decomposition for both images by `dct_size`x`dct_size` 2D DCT
+    bs, _, h, w = x_lum.size()
+    dct_x = x_lum.view(bs, 1, h, w)
+
+    # make NxN blocks out of image
+    blocks = F.unfold(dct_x, kernel_size=(dct_size, dct_size), stride=(dct_size, dct_size))  # shape (1, NxN, block_num)
+    blocks = blocks.transpose(1, 2)
+    blocks = blocks.view(bs, 1, -1, dct_size, dct_size)  # shape (bs, 1, block_num, N, N)
+
+    # apply DCT transform
+    p = torch.arange(1, dct_size, device=dct_x.device, dtype=dct_x.dtype).reshape((dct_size - 1, 1))
+    q = torch.arange(1, 2 * dct_size, 2, device=dct_x.device, dtype=dct_x.dtype)
+    coeffs = torch.cat((
+        math.sqrt(1 / dct_size) * torch.ones((1, dct_size), device=dct_x.device, dtype=dct_x.dtype),
+        math.sqrt(2 / dct_size) * torch.cos(math.pi / (2 * dct_size) * p * q)), 0)
+    blocks = coeffs @ blocks @ coeffs.t()  # @ does operation on last 2 channels only
+
+    # Reconstruct image
+    blocks = blocks.reshape(bs, -1, dct_size ** 2)
+    blocks = blocks.transpose(1, 2)
+    blocks = F.fold(blocks, output_size=dct_x.size()[-2:], kernel_size=(dct_size, dct_size), stride=(dct_size, dct_size))
+    decomp = blocks.reshape(bs, 1, dct_x.size(-2), dct_x.size(-1))
+    dct_x = decomp
+    # Channel decomposition for both images by `dct_size`y`dct_size` 2D DCT
+    bs, _, h, w = y_lum.size()
+    dct_y = y_lum.view(bs, 1, h, w)
+
+    # make NxN blocks out of image
+    blocks = F.unfold(dct_y, kernel_size=(dct_size, dct_size), stride=(dct_size, dct_size))  # shape (1, NxN, block_num)
+    blocks = blocks.transpose(1, 2)
+    blocks = blocks.view(bs, 1, -1, dct_size, dct_size)  # shape (bs, 1, block_num, N, N)
+
+    # apply DCT transform
+    p = torch.arange(1, dct_size, device=dct_y.device, dtype=dct_y.dtype).reshape((dct_size - 1, 1))
+    q = torch.arange(1, 2 * dct_size, 2, device=dct_y.device, dtype=dct_y.dtype)
+    coeffs = torch.cat((
+        math.sqrt(1 / dct_size) * torch.ones((1, dct_size), device=dct_y.device, dtype=dct_y.dtype),
+        math.sqrt(2 / dct_size) * torch.cos(math.pi / (2 * dct_size) * p * q)), 0)
+    blocks = coeffs @ blocks @ coeffs.t()  # @ does operation on last 2 channels only
+
+    # Reconstruct image
+    blocks = blocks.reshape(bs, -1, dct_size ** 2)
+    blocks = blocks.transpose(1, 2)
+    blocks = F.fold(blocks, output_size=dct_y.size()[-2:], kernel_size=(dct_size, dct_size), stride=(dct_size, dct_size))
+    decomp = blocks.reshape(bs, 1, dct_y.size(-2), dct_y.size(-1))
+    dct_y = decomp
+
+    # Create a Gaussian window that will be used to weight subbands scores
+    coords = torch.arange(1, dct_size + 1, dtype=x.dtype, device=x.device)
+    weight = (coords - 0.5) ** 2
+    weight = (- (weight.unsqueeze(0) + weight.unsqueeze(1)) / (2 * sigma_weight ** 2)).exp()
+
+    # Compute similarity between each subband in img1 and img2
+    subband_sim_matrix = torch.zeros((x.size(0), dct_size, dct_size), device=x.device)
+    threshold = 1e-2
+    for m in range(dct_size):
+        for n in range(dct_size):
+            first_term = (m == 0 and n == 0)  # boolean
+
+            # Skip subbands with very small weight
+            if weight[m, n] < threshold:
+                weight[m, n] = 0
+                continue
+
+            # `c` takes value of DC or AC coefficient depending on stage
+            dc_coeff, ac_coeff = (1000, 300)
+            c = dc_coeff if first_term else ac_coeff
+
+            # Compute local variance
+            coords = torch.arange(kernel_size, dtype=dct_x.dtype, device=dct_x.device)
+            coords -= (kernel_size - 1) / 2.
+
+            g = coords ** 2
+            g = (- (g.unsqueeze(0) + g.unsqueeze(1)) / (2 * sigma_similarity ** 2)).exp()
+
+            g /= g.sum()
+            kernel = g.unsqueeze(0)
+
+
+            kernel = kernel.view(1, 1, kernel_size, kernel_size)
+            mu_x = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2)
+            mu_y = F.conv2d(dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2)
+
+            sigma_xx = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size] * dct_x[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_x ** 2
+            sigma_yy = F.conv2d(dct_y[:, :, m::dct_size, n::dct_size] * dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_y ** 2
+
+            sigma_xx[sigma_xx < 0] = 0
+            sigma_yy[sigma_yy < 0] = 0
+            left_term = (2 * torch.sqrt(sigma_xx * sigma_yy) + c) / (sigma_xx + sigma_yy + c)
+
+            # Spatial pooling of worst scores
+            percentile_index = round(percentile * (left_term.size(-2) * left_term.size(-1)))
+            sorted_left = torch.sort(left_term.flatten(start_dim=1)).values
+            similarity = torch.mean(sorted_left[:, :percentile_index], dim=1)
+
+            # For DC, multiply by a right term
+            if first_term:
+                sigma_xy = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size] * dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_x * mu_y
+                right_term = ((sigma_xy + c) / (torch.sqrt(sigma_xx * sigma_yy) + c))
+                sorted_right = torch.sort(right_term.flatten(start_dim=1)).values
+                similarity *= torch.mean(sorted_right[:, :percentile_index], dim=1)
+            subband_sim_matrix[:, m, n] = similarity
+
+            
+
+    # Weight subbands similarity scores
+    eps = torch.finfo(weight.dtype).eps
+    similarity_scores = torch.sum(subband_sim_matrix * (weight / (torch.sum(weight)) + eps), dim=[1, 2])
+
+    if reduction == 'none':
+        dss_val = similarity_scores
+    elif reduction == 'mean':
+        dss_val = similarity_scores.mean(dim=0)
+    elif reduction == 'sum':
+        dss_val = x.sum(dim=0)
+    else:
+        raise ValueError("Unknown reduction. Expected one of {'none', 'mean', 'sum'}")
+    return dss_val
