@@ -18,7 +18,9 @@ from torchmetrics.image import VisualInformationFidelity
 import math
 import functools
 from torch.nn.modules.loss import _Loss
-from util import rgb2yiq
+from util import rgb_to_yiq
+
+
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
     """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
 
@@ -39,11 +41,11 @@ def gsmd_similarity(reference: ImageLike, distortion: ImageLike, t: int = 170) -
     """Gives the `Gradient Magnitude Similarity Deviation <https://arxiv.org/pdf/1308.3052>`_ (GSMD) between a reference image and a distortion.
     Implementation taken from `IQA-Optimization<https://github.com/dingkeyan93/IQA-optimization/blob/master/IQA_pytorch/GMSD.py>`_ and `IQA-torch <https://github.com/chaofengc/IQA-PyTorch/blob/main/pyiqa/archs/gmsd_arch.py>`_.
     
-    :param reference: The reference image to compare. Can be a PIllow image, torch Tensor, or NDArray. 
-    :param distortion: The distortion image to compare. Can be a Pillow image, torch Tensor, or NDArray.
-    :param t: numerical stability constant.
+    :param reference: the reference image to compare. Can be a PIllow image, torch Tensor, or NDArray. 
+    :param distortion: the distortion image to compare. Can be a Pillow image, torch Tensor, or NDArray.
+    :param t: a numerical stability constant.
 
-    :return: The GSMD score between `reference` and `distortion`.
+    :return: the GSMD score between `reference` and `distortion`.
     """
     _reference: Tensor = as_tensor(reference, batched=True) * 255
     _distortion: Tensor = as_tensor(distortion, batched=True) * 255
@@ -78,7 +80,6 @@ def gsmd_similarity(reference: ImageLike, distortion: ImageLike, t: int = 170) -
     return score.item()
 
 
-
 def psnr_similarity(x: ImageLike, 
          y: ImageLike, 
          reduction: str = 'mean', 
@@ -87,14 +88,14 @@ def psnr_similarity(x: ImageLike,
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `piq<https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py>`_.
 
-    :param x An input image. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param y A target image. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param reduction Specifies the reduction type:
+    :param x: An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param y: A target image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param reduction: Specifies the reduction type:
         ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
-    :param convert_to_greyscale Convert RGB image to YIQ format and computes PSNR
+    :param convert_to_greyscale: Convert RGB image to YIQ format and computes PSNR
         only on luminance channel if `True`. Compute on all 3 channels otherwise.
 
-    :return PSNR Index of similarity between two images.
+    :returns: the PSNR index of similarity between two images.
     """
     # Convert inputs to PyTorch tensors if they're not already
     _x: Tensor = as_tensor(x, batched=True)
@@ -122,20 +123,19 @@ def psnr_similarity(x: ImageLike,
 
 
 
-def fid_similarity(fake:ImageLike,
-                 real:ImageLike) -> float:
+def fid_similarity(fake: ImageLike,
+                 real: ImageLike) -> float:
     """Compute `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf>`_ (FID).
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `torcheval<https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html>`_.
 
-    :param fake An input batch of images. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param real A target batch of images. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param fake: an input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param real: a target image. Can be a torch Tensor, Pillow Image, or NDArray.
 
-
-    :return FID Index of similarity between two images.
+    :returns: the FID Index of similarity between two images.
     """
-    _fake = as_tensor(fake)
-    _real = as_tensor(real)
+    _fake: Tensor = as_tensor(fake)
+    _real: Tensor = as_tensor(real)
     
     # Check if images are grayscale (i.e., have one channel)
     if _fake.shape[1] == 1:
@@ -161,11 +161,10 @@ def vif_similarity(image1:ImageLike,
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `torchmetrics<https://lightning.ai/docs/torchmetrics/stable/image/visual_information_fidelity.html>`_.
 
-    :param image1 An input image. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param image2 A target image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param image1: an input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param image2: a target image. Can be a torch Tensor, Pillow Image, or NDArray.
 
-
-    :return VIF Index of similarity between two images.
+    :returns: the VIF Index of similarity between two images.
     """
     vif = VisualInformationFidelity()
     _image1 = as_tensor(image1)
@@ -177,7 +176,6 @@ def vif_similarity(image1:ImageLike,
 def dss_similarity(x: ImageLike,
         y: ImageLike,
         reduction: str = 'mean',
-        data_range = 1.0,
         dct_size: int = 8,
         sigma_weight: float = 1.55, kernel_size: int = 3,
         sigma_similarity: float = 1.5, percentile: float = 0.05) -> torch.Tensor:
@@ -187,16 +185,15 @@ def dss_similarity(x: ImageLike,
         :param y An input image. Can be a torch Tensor, Pillow Image, or NDArray.
         :reduction Specifies the reduction type:
             ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
-        :data_range Maximum value range of images (usually 1.0 or 255).
-        :dct_size Size of blocks in 2D Discrete Cosine Transform. DCT sizes must be in (0, input size].
-        :sigma_weight STD of gaussian that determines the proportion of weight given to low freq and high freq.
+        :param dct_size: Size of blocks in 2D Discrete Cosine Transform. DCT sizes must be in (0, input size].
+        :param sigma_weight: STD of gaussian that determines the proportion of weight given to low freq and high freq.
             Default: 1.55
-        :kernel_size Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size].
+        :param kernel_size: Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size].
             Default: 3
-        :sigma_similarity STD of gaussian kernel for computing subband similarity. Default: 1.55
-        :percentile % in (0, 1] of the worst similarity scores which should be kept. Default: 0.05
+        :param sigma_similarity: the standard deviation of gaussian kernel for computing subband similarity. Default: 1.55
+        :param percentile: % in (0, 1] of the worst similarity scores which should be kept. Default: 0.05
 
-        :return DSS Index of similarity between two images. In [0, 1] interval.
+        :returns: DSS Index of similarity between two images. Will be in the range [0, 1].
     
     """
     x = as_tensor(x)
@@ -205,7 +202,7 @@ def dss_similarity(x: ImageLike,
         raise ValueError(f'Gaussian sigmas must not be 0, got sigma_weight: {sigma_weight} and '
                          f'sigma_similarity: {sigma_similarity}')
 
-    if percentile <= 0 or percentile > 1:
+    if percentile not in range(1):
         raise ValueError(f'Percentile must be in (0,1], got {percentile}')
 
 
@@ -214,14 +211,13 @@ def dss_similarity(x: ImageLike,
             raise ValueError('DCT and kernels sizes must be included in (0, input size]')
 
     # Rescale to [0, 255] range, because all constant are calculated for this factor
-    x = (x / float(data_range)) * 255
-    y = (y / float(data_range)) * 255
+    x = x * 255
+    y = y * 255
 
     num_channels = x.size(1)
 
     # Use luminance channel in case of RGB images (Y from YIQ or YCrCb)
     if num_channels == 3:
-
         x_lum = rgb2yiq(x)[:, :1]
         y_lum = rgb2yiq(y)[:, :1]
     else:
