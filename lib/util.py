@@ -154,9 +154,8 @@ def rgb_to_yiq(x: torch.Tensor) -> torch.Tensor:
         
         :returns: Batch of images with shape (N, 3, H, W). YIQ colour space.
     """
-    yiq_weights = torch.tensor([
+    yiq_weights: Final[Tensor] = torch.tensor([
         [0.299, 0.587, 0.114],
         [0.5959, -0.2746, -0.3213],
         [0.2115, -0.5227, 0.3112]], dtype=x.dtype, device=x.device).t()
-    x_yiq = torch.matmul(x.permute(0, 2, 3, 1), yiq_weights).permute(0, 3, 1, 2)
-    return x_yiq
+    return torch.matmul(x.permute(0, 2, 3, 1), yiq_weights).permute(0, 3, 1, 2)

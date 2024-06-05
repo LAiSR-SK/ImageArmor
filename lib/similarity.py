@@ -142,15 +142,15 @@ def fid_similarity(fake: ImageLike,
         _real = _real.repeat(1, 3, 1, 1)
 
   
-    fid = FrechetInceptionDistance(64)
+    fid: Final[FrechetInceptionDistance] = FrechetInceptionDistance(64)
     
     # Update FID with images
     fid.update((_fake * 255).to(torch.uint8), real=False)
     fid.update((_real * 255).to(torch.uint8), real=True)
 
-    fid_score = fid.compute()
+    fid_score: Final[Tensor] = fid.compute()
 
-    return fid_score
+    return fid_score.item()
 
 
 def vif_similarity(image1:ImageLike,
@@ -176,7 +176,7 @@ def dss_similarity(x: ImageLike,
         reduction: str = 'mean',
         dct_size: int = 8,
         sigma_weight: float = 1.55, kernel_size: int = 3,
-        sigma_similarity: float = 1.5, percentile: float = 0.05) -> torch.Tensor:
+        sigma_similarity: float = 1.5, percentile: float = 0.05) -> float:
     """Compute `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172>`_ (DSS) for a batch of images.
         Implementation taken from `piqa<https://github.com/photosynthesis-team/piq/blob/master/piq/dss.py#L181>`_
         :param x An input image. Can be a torch Tensor, Pillow Image, or NDArray.
@@ -191,36 +191,40 @@ def dss_similarity(x: ImageLike,
         :param sigma_similarity: the standard deviation of gaussian kernel for computing subband similarity. Default: 1.55
         :param percentile: % in (0, 1] of the worst similarity scores which should be kept. Default: 0.05
 
+        :raises ValueError: `sigma_weight` must be nonzero.
+        :raises ValueError: `sigma_similarity` must be nonzero.
+        :raises ValueError: `percentile` must be in the range (0, 1].
+
         :returns: DSS Index of similarity between two images. Will be in the range [0, 1].
     
     """
-    x = as_tensor(x)
-    y = as_tensor(y)
-    if sigma_weight == 0 or sigma_similarity == 0:
-        raise ValueError(f'Gaussian sigmas must not be 0, got sigma_weight: {sigma_weight} and '
-                         f'sigma_similarity: {sigma_similarity}')
-
+    _x: Tensor = as_tensor(x)
+    _y: Tensor = as_tensor(y)
+    if sigma_weight == 0:
+        raise ValueError('lib::similarity::dss_similarity received zero-valued sigma_weight')
+    if sigma_similarity == 0:
+            raise ValueError('lib::similarity::dss_similarity received zero-valued sigma_similarity')
     if percentile not in range(1):
-        raise ValueError(f'Percentile must be in (0,1], got {percentile}')
+        raise ValueError(f'lib::similarity::dss_similarity received percentile {percentile} (must be in the range (0, 1])')
 
 
     for size in (dct_size, kernel_size):
-        if size <= 0 or size > min(x.size(-1), x.size(-2)):
+        if size <= 0 or size > min(_x.size(-1), _x.size(-2)):
             raise ValueError('DCT and kernels sizes must be included in (0, input size]')
 
     # Rescale to [0, 255] range, because all constant are calculated for this factor
-    x = x * 255
-    y = y * 255
+    _x = _x * 255
+    _y = _y * 255
 
-    num_channels = x.size(1)
+    num_channels = _x.size(1)
 
     # Use luminance channel in case of RGB images (Y from YIQ or YCrCb)
     if num_channels == 3:
-        x_lum = rgb_to_yiq(x)[:, :1]
-        y_lum = rgb_to_yiq(y)[:, :1]
+        x_lum: Tensor = rgb_to_yiq(_x)[:, :1]
+        y_lum: Tensor = rgb_to_yiq(_y)[:, :1]
     else:
-        x_lum = x
-        y_lum = y
+        x_lum: Tensor = _x
+        y_lum: Tensor = _y
 
     # Crop images size to the closest multiplication of `dct_size`
     rows, cols = x_lum.size()[-2:]
@@ -234,14 +238,14 @@ def dss_similarity(x: ImageLike,
     dct_x = x_lum.view(bs, 1, h, w)
 
     # make NxN blocks out of image
-    blocks = F.unfold(dct_x, kernel_size=(dct_size, dct_size), stride=(dct_size, dct_size))  # shape (1, NxN, block_num)
+    blocks: Tensor = F.unfold(dct_x, kernel_size=(dct_size, dct_size), stride=(dct_size, dct_size))  # shape (1, NxN, block_num)
     blocks = blocks.transpose(1, 2)
     blocks = blocks.view(bs, 1, -1, dct_size, dct_size)  # shape (bs, 1, block_num, N, N)
 
     # apply DCT transform
-    p = torch.arange(1, dct_size, device=dct_x.device, dtype=dct_x.dtype).reshape((dct_size - 1, 1))
-    q = torch.arange(1, 2 * dct_size, 2, device=dct_x.device, dtype=dct_x.dtype)
-    coeffs = torch.cat((
+    p: Tensor = torch.arange(1, dct_size, device=dct_x.device, dtype=dct_x.dtype).reshape((dct_size - 1, 1))
+    q: Tensor = torch.arange(1, 2 * dct_size, 2, device=dct_x.device, dtype=dct_x.dtype)
+    coeffs: Tensor = torch.cat((
         math.sqrt(1 / dct_size) * torch.ones((1, dct_size), device=dct_x.device, dtype=dct_x.dtype),
         math.sqrt(2 / dct_size) * torch.cos(math.pi / (2 * dct_size) * p * q)), 0)
     blocks = coeffs @ blocks @ coeffs.t()  # @ does operation on last 2 channels only
@@ -256,37 +260,17 @@ def dss_similarity(x: ImageLike,
     bs, _, h, w = y_lum.size()
     dct_y = y_lum.view(bs, 1, h, w)
 
-    # make NxN blocks out of image
-    blocks = F.unfold(dct_y, kernel_size=(dct_size, dct_size), stride=(dct_size, dct_size))  # shape (1, NxN, block_num)
-    blocks = blocks.transpose(1, 2)
-    blocks = blocks.view(bs, 1, -1, dct_size, dct_size)  # shape (bs, 1, block_num, N, N)
-
-    # apply DCT transform
-    p = torch.arange(1, dct_size, device=dct_y.device, dtype=dct_y.dtype).reshape((dct_size - 1, 1))
-    q = torch.arange(1, 2 * dct_size, 2, device=dct_y.device, dtype=dct_y.dtype)
-    coeffs = torch.cat((
-        math.sqrt(1 / dct_size) * torch.ones((1, dct_size), device=dct_y.device, dtype=dct_y.dtype),
-        math.sqrt(2 / dct_size) * torch.cos(math.pi / (2 * dct_size) * p * q)), 0)
-    blocks = coeffs @ blocks @ coeffs.t()  # @ does operation on last 2 channels only
-
-    # Reconstruct image
-    blocks = blocks.reshape(bs, -1, dct_size ** 2)
-    blocks = blocks.transpose(1, 2)
-    blocks = F.fold(blocks, output_size=dct_y.size()[-2:], kernel_size=(dct_size, dct_size), stride=(dct_size, dct_size))
-    decomp = blocks.reshape(bs, 1, dct_y.size(-2), dct_y.size(-1))
-    dct_y = decomp
-
     # Create a Gaussian window that will be used to weight subbands scores
-    coords = torch.arange(1, dct_size + 1, dtype=x.dtype, device=x.device)
-    weight = (coords - 0.5) ** 2
+    coords: Tensor = torch.arange(1, dct_size + 1, dtype=_x.dtype, device=_x.device)
+    weight: Tensor = (coords - 0.5) ** 2
     weight = (- (weight.unsqueeze(0) + weight.unsqueeze(1)) / (2 * sigma_weight ** 2)).exp()
 
     # Compute similarity between each subband in img1 and img2
-    subband_sim_matrix = torch.zeros((x.size(0), dct_size, dct_size), device=x.device)
-    threshold = 1e-2
+    subband_sim_matrix: Tensor = torch.zeros((_x.size(0), dct_size, dct_size), device=_x.device)
+    threshold: Final[float] = 1e-2
     for m in range(dct_size):
         for n in range(dct_size):
-            first_term = (m == 0 and n == 0)  # boolean
+            first_term: Final[bool] = (m == 0 and n == 0)  # boolean
 
             # Skip subbands with very small weight
             if weight[m, n] < threshold:
@@ -301,49 +285,49 @@ def dss_similarity(x: ImageLike,
             coords = torch.arange(kernel_size, dtype=dct_x.dtype, device=dct_x.device)
             coords -= (kernel_size - 1) / 2.
 
-            g = coords ** 2
+            g: Tensor = coords ** 2
             g = (- (g.unsqueeze(0) + g.unsqueeze(1)) / (2 * sigma_similarity ** 2)).exp()
 
             g /= g.sum()
-            kernel = g.unsqueeze(0)
 
-
+            kernel: Tensor = g.unsqueeze(0)
             kernel = kernel.view(1, 1, kernel_size, kernel_size)
-            mu_x = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2)
-            mu_y = F.conv2d(dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2)
+            
+            mu_x: Tensor = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2)
+            mu_y: Tensor = F.conv2d(dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2)
 
-            sigma_xx = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size] * dct_x[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_x ** 2
-            sigma_yy = F.conv2d(dct_y[:, :, m::dct_size, n::dct_size] * dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_y ** 2
+            sigma_xx: Tensor = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size] * dct_x[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_x ** 2
+            sigma_yy: Tensor = F.conv2d(dct_y[:, :, m::dct_size, n::dct_size] * dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_y ** 2
 
             sigma_xx[sigma_xx < 0] = 0
             sigma_yy[sigma_yy < 0] = 0
-            left_term = (2 * torch.sqrt(sigma_xx * sigma_yy) + c) / (sigma_xx + sigma_yy + c)
+            left_term: Tensor = (2 * torch.sqrt(sigma_xx * sigma_yy) + c) / (sigma_xx + sigma_yy + c)
 
             # Spatial pooling of worst scores
-            percentile_index = round(percentile * (left_term.size(-2) * left_term.size(-1)))
-            sorted_left = torch.sort(left_term.flatten(start_dim=1)).values
-            similarity = torch.mean(sorted_left[:, :percentile_index], dim=1)
+            percentile_index: int = round(percentile * (left_term.size(-2) * left_term.size(-1)))
+            sorted_left: Tensor = torch.sort(left_term.flatten(start_dim=1)).values
+            similarity: Tensor = torch.mean(sorted_left[:, :percentile_index], dim=1)
 
             # For DC, multiply by a right term
             if first_term:
-                sigma_xy = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size] * dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_x * mu_y
-                right_term = ((sigma_xy + c) / (torch.sqrt(sigma_xx * sigma_yy) + c))
-                sorted_right = torch.sort(right_term.flatten(start_dim=1)).values
+                sigma_xy: Tensor = F.conv2d(dct_x[:, :, m::dct_size, n::dct_size] * dct_y[:, :, m::dct_size, n::dct_size], kernel, padding=kernel_size // 2) - mu_x * mu_y
+                right_term: Tensor = ((sigma_xy + c) / (torch.sqrt(sigma_xx * sigma_yy) + c))
+                sorted_right: Tensor = torch.sort(right_term.flatten(start_dim=1)).values
                 similarity *= torch.mean(sorted_right[:, :percentile_index], dim=1)
             subband_sim_matrix[:, m, n] = similarity
 
             
 
     # Weight subbands similarity scores
-    eps = torch.finfo(weight.dtype).eps
-    similarity_scores = torch.sum(subband_sim_matrix * (weight / (torch.sum(weight)) + eps), dim=[1, 2])
+    eps: float = torch.finfo(weight.dtype).eps
+    similarity_scores: Tensor = torch.sum(subband_sim_matrix * (weight / (torch.sum(weight)) + eps), dim=[1, 2])
 
     if reduction == 'none':
-        dss_val = similarity_scores
+        dss_val: Tensor = similarity_scores
     elif reduction == 'mean':
         dss_val = similarity_scores.mean(dim=0)
     elif reduction == 'sum':
-        dss_val = x.sum(dim=0)
+        dss_val = _x.sum(dim=0)
     else:
-        raise ValueError("Unknown reduction. Expected one of {'none', 'mean', 'sum'}")
-    return dss_val
+        raise ValueError(f"lib::similarity::dss_similarity received unknown reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")
+    return dss_val.item()
