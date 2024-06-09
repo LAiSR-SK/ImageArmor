@@ -7,9 +7,10 @@ Currently implements:
 from abc import ABC, abstractmethod
 from typing import Final, Optional
 
+from diffusers import DiffusionPipeline
+
 import torch
 from torch import Tensor
-from torch.nn import Module
 
 from lib.attack.metric import distance
 from lib.typing import ImageLike, MetricLike
@@ -61,7 +62,7 @@ class ObjectiveFunction(ABC):
 class EncodedDist(ObjectiveFunction):
     """ObjectiveFunction for measuring the distance between a sample `Tensor` encoded with a latent diffusion model's encoder and a similarly encoded target Image.
     """
-    def __init__(self, model: Module, target: Optional[ImageLike] = None, metric: MetricLike = 2.0, sample: bool = False):
+    def __init__(self, model: DiffusionPipeline, target: Optional[ImageLike] = None, metric: MetricLike = 2.0, sample: bool = False):
         """Initializes the objective function.
 
         :param model: the latent diffusion model to use for encoding.
@@ -69,7 +70,7 @@ class EncodedDist(ObjectiveFunction):
         :param metric: the metric to use for measuring the distance between the encodings. Defaults to the l2-norm (Euclidean distance). See `lib::attack::metric::MetricEnum` for a list of supported metrics.
         :param sample: `True` to use monte carlo sampling to yield the encodings of `target` and the sample passed in `__call__` and `False` to use the mean encoding. Defaults to `False`.
         """
-        self._model: Final[Module] = model
+        self._model: Final[DiffusionPipeline] = model
         self._metric: Final[MetricLike] = metric
         self._target: Optional[ImageLike] = target
 
@@ -108,7 +109,7 @@ class EncodedDist(ObjectiveFunction):
 
 
 class DecodedDist(ObjectiveFunction):
-    def __init__(self, model: Module, target: Optional[Tensor] = None, metric: MetricLike = 2.0, sample: bool = True):
+    def __init__(self, model: DiffusionPipeline, target: Optional[Tensor] = None, metric: MetricLike = 2.0, sample: bool = True):
         """Initializes the objective function.
 
         :param model: the latent diffusion model to use for autoencoding.
@@ -116,7 +117,7 @@ class DecodedDist(ObjectiveFunction):
         :param metric: the metric to use for measuring the distance between the outputs of `model`'s autoencoder. Defaults to the l2-norm (Euclidean distance). See `lib::attack::metric::MetricEnum` for a list of supported metrics.
         :param sample: `True` to use monte carlo sampling to yield the outputs of `model` given `target` and the sample passed in `__call__` and `False` to use the mean autoencodings. Defaults to `False`.
         """
-        self._model: Final[Module] = model
+        self._model: Final[DiffusionPipeline] = model
         self._metric: Final[MetricLike] = metric
         self._target: Optional[ImageLike] = target
 

@@ -7,7 +7,7 @@ import torch
 import torch.nn as nn
 from enum import Enum
 from torch import Tensor
-from typing import Final, List, Union
+from typing import List, Union
 
 from lib.typing import MetricLike
 
@@ -18,8 +18,8 @@ class MetricEnum(Enum):
     - cosine: cosine similarity
     - inf: l-infinity norm
     """
-    cosine: Final[str] = "cosine"
-    inf: Final[str] = "inf"
+    cosine = "cosine"
+    inf = "inf"
     
     @classmethod
     def list(cls) -> List[str]:
