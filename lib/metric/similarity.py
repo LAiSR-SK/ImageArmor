@@ -85,7 +85,7 @@ def gsmd_similarity(reference: ImageLike, distortion: ImageLike, t: int = 170) -
 def psnr_similarity(x: ImageLike, 
          y: ImageLike, 
          reduction: str = 'mean', 
-         convert_to_greyscale: bool = False) -> torch.Tensor:
+         convert_to_greyscale: bool = False) -> float:
     """Compute `Peak Signal-to-Noise Ratio <https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio>`_ (PSNR).
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `piq<https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py>`_.
@@ -115,11 +115,11 @@ def psnr_similarity(x: ImageLike,
     mse: Final[Tensor] = torch.mean((_x - _y) ** 2, dim=[1, 2, 3])
     score: Final[Tensor] = - 10 * torch.log10(mse + EPS)
     if reduction == 'none':
-        return score
+        return score.item()
     elif reduction == 'mean':
-        return score.mean(dim=0)
+        return score.mean(dim=0).item()
     elif reduction == 'sum':
-        return score.sum(dim=0)
+        return score.sum(dim=0).item()
     else:
         raise ValueError(f"lib::similarity::psnr_similarity received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")
 
@@ -210,7 +210,7 @@ def dss_similarity(x: ImageLike,
         raise ValueError('lib::similarity::dss_similarity received zero-valued sigma_weight')
     if sigma_similarity == 0:
             raise ValueError('lib::similarity::dss_similarity received zero-valued sigma_similarity')
-    if percentile not in range(1):
+    if percentile < 0 or percentile > 1:
         raise ValueError(f'lib::similarity::dss_similarity received percentile {percentile} (must be in the range (0, 1])')
 
 
