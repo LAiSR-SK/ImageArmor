@@ -1,11 +1,17 @@
 # 2024 Steven Chiacchira
 """Includes paths used by the project.
 
-All specified paths are related to project data storage.
+All specified paths are related to project data storage, configuration, or logging.
 """
 
 from pathlib import Path
 from typing import Final
+
+
+CONFIG_PATH: Final[Path] = Path("config")
+
+CONFIG_TEST_PATH: Final[Path] = CONFIG_PATH / Path("test")
+
 
 DATA_PATH: Final[Path] = Path("data")
 DATA_X_PATH: Final[Path] = DATA_PATH / Path("X")
@@ -16,3 +22,6 @@ DATA_MASK_PATH: Final[Path] = DATA_PATH / Path("mask")
 DATA_SALIENCY_MAP_PATH: Final[Path] = DATA_PATH / Path("saliency_map")
 
 DATABASE_PATH: Final[Path] = DATA_PATH / Path("images.db")
+
+
+LOG_PATH: Final[Path] = Path("log")
