@@ -15,6 +15,8 @@ CONFIG_TEST_PATH: Final[Path] = CONFIG_PATH / Path("test")
 
 DATA_PATH: Final[Path] = Path("data")
 DATA_X_PATH: Final[Path] = DATA_PATH / Path("X")
+DATA_X_DOWNLOAD_PATH: Final[Path] = DATA_X_PATH / Path("download")
+
 DATA_X_ADV_PATH: Final[Path] = DATA_PATH / Path("X_adv")
 DATA_Y_PATH: Final[Path] = DATA_PATH / Path("Y")
 

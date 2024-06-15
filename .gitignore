@@ -24,10 +24,13 @@ data/**/*.tiff
 
 data/**/*.pt
 
+data/X/download
 data/images.db
 
 # log files
+log/**/*.csv
 log/**/*.log
+log/**/*.tsv
 
 # testing file
 notebooks/test.ipynb
