@@ -26,12 +26,17 @@ data/**/*.pt
 
 data/images.db
 
+# log files
+log/**/*.log
+
 # testing file
 notebooks/test.ipynb
 
 # softlinks
+notebooks/config
 notebooks/data
 notebooks/lib
 
+tests/config
 tests/data
 tests/lib
