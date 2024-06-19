@@ -1,5 +1,7 @@
 # makefile documentation from https://stackoverflow.com/questions/8889035/how-to-document-a-makefile
 
+CONFIG_PATH=config/
+
 DATA_PATH=data/
 
 DATA_MASK_PATH=$(DATA_PATH)mask/
@@ -8,7 +10,13 @@ DATA_X_PATH=$(DATA_PATH)X/
 DATA_X_ADV_PATH=$(DATA_PATH)X_adv/
 DATA_Y_PATH=$(DATA_PATH)Y/
 
-DOCS_PATH=docs/
+DOC_PATH=doc/
+
+LIB_PATH=lib/
+
+NOTEBOOK_PATH=notebook/
+
+.PHONY: help format check doc clear-output init check-format check-types init_dirs init_hooks init_git_config init_links init_submodules
 
 ## User-facing recipes
 help:  ## Show this help. See README.md for more details.
@@ -17,19 +25,17 @@ help:  ## Show this help. See README.md for more details.
 format:  ## Format the project using ruff. References the pyproject.toml file in the project directory. Will require ruff run (see CONTRIBUTING.md).
 	ruff check . --fix
 
-check:  ## Check the project type annotations and formatting with ruff and pyright respectively. References the pyproject.toml in the project root directory. WIll require ruff and pyright to run (see CONTRIBUTING.md).
+check:  ## Check the project formatting and types with ruff and pyright respectively. References the pyproject.toml in the project root directory. WIll require ruff and pyright to run (see CONTRIBUTING.md).
 	$(MAKE) check-format
-	$(MAKE) check-type-annotations
+	$(MAKE) check-types
 
-documentation:  ## Build the project documentation and place it in docs/html and docs/rst. Requires the Sphinx package to run (see CONTRIBUTING.md).
-	if [ ! -e $(DOCS_PATH) ]; then mkdir $(DOCS_PATH); fi &&\
-	if [ ! -e $(DOCS_PATH)html ]; then mkdir $(DOCS_PATH)html; fi &&\
-	if [ ! -e $(DOCS_PATH)rst ]; then mkdir $(DOCS_PATH)rst; fi &&\
-	rm -r $(DOCS_PATH)html/* || true &&\
-	rm -r $(DOCS_PATH)rst/* || true &&\
-	sphinx-apidoc lib -o $(DOCS_PATH)rst &&\
-	sphinx-apidoc . -o $(DOCS_PATH)rst &&\
-	sphinx-build -c $(DOCS_PATH) $(DOCS_PATH)rst $(DOCS_PATH)html
+doc:  ## Build the project documentation and place it in doc/html and doc/rst. Requires the Sphinx package to run (see CONTRIBUTING.md).
+	cd $(CURDIR) &&\
+	if [ -e $(DOC_PATH)html ]; then rm -r $(DOC_PATH)html; fi &&\
+	if [ -e $(DOC_PATH)rst ]; then rm -r $(DOC_PATH)rst; fi &&\
+	sphinx-apidoc $(LIB_PATH) -o $(DOC_PATH)rst &&\
+	sphinx-apidoc . -o $(DOC_PATH)rst &&\
+	sphinx-build -c $(DOC_PATH) $(DOC_PATH)rst $(DOC_PATH)html
 
 clear-output:  ## Clear outputs in the data/ directory. Removes all files in data/mask, data/saliency_maps, data/X_adv, and data/Y.
 	rm $(DATA_MASK_PATH)* || true
@@ -50,7 +56,7 @@ init:  ## Run once if you want to contribute.
 check-format:  ## Check the project formatting with ruff. References the pyproject.toml file in the project root directory. Will require ruff to run (see CONTRIBUTING.md).
 	ruff check .
 
-check-type-annotations:  ## Check the project type annotations with pyright. References the pyproject.toml in the project root directory. WIll require pyright to run (see CONTRIBUTING.md).
+check-types:  ## Check the project types with pyright. References the pyproject.toml in the project root directory. WIll require pyright to run (see CONTRIBUTING.md).
 	pyright .
 
 init_dirs:  ## Initialize project directories not kept in the repositoru. Need only run once if you want to contribute.
@@ -66,10 +72,12 @@ init_hooks:  ## Initialize repository git hooks. Need only run once if you want 
 init_git_config:  ## Initialize repository git configuration. Need only run once if you want to contribute.
 	git config --local include.path ./.gitconfig
 
-init_links:  ## Initialize repository softlinks in notebooks/ and tests/. Need only run once if you want to contribute.
-	cd '$(CURDIR)/notebooks' &&\
-	if [ ! -e data ]; then ln -s ../data data; fi &&\
-	if [ ! -e lib ]; then ln -s ../lib lib; fi
+# TODO(Ezuharad): this recipe hardcodes lib and data directories
+init_links:  ## Initialize repository softlinks in notebook/. Need only run once if you want to contribute.
+	cd '$(CURDIR)/$(NOTEBOOK_PATH)' &&\
+	if [ ! -e $(CONFIG_PATH) ]; then ln -s ../config config; fi &&\
+	if [ ! -e $(DATA_PATH) ]; then ln -s ../data data; fi &&\
+	if [ ! -e $(LIB_PATH) ]; then ln -s ../lib lib; fi
 
 init_submodules:  ## Initialize submodules of the repository. Need only run once if you want to contribute.
 	git submodule update --init --recursive
