@@ -8,13 +8,13 @@ __pycache__
 .conda
 
 # documentation
-docs/.doctrees
-docs/html/
-docs/rst/
+doc/.doctrees
+doc/html/
+doc/rst/
 
 # figures for presentations
-assets/example
-assets/figure
+asset/example
+asset/figure
 
 # data files
 data/**/*.jpeg
@@ -33,13 +33,9 @@ log/**/*.log
 log/**/*.tsv
 
 # testing file
-notebooks/test.ipynb
+notebook/test.ipynb
 
 # softlinks
-notebooks/config
-notebooks/data
-notebooks/lib
-
-tests/config
-tests/data
-tests/lib
+notebook/config
+notebook/data
+notebook/lib
