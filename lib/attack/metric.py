@@ -1,5 +1,6 @@
 # 2024 Steven Chiacchira
 """Support for measuring distances between imagelikes.
+
 Currently implements all p-norm distances as well as the following special distances:
 - `cosine similarity <https://en.wikipedia.org/wiki/Cosine_similarity>`_.
 """

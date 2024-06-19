@@ -322,8 +322,6 @@ def dss_similarity(x: ImageLike,
                 similarity *= torch.mean(sorted_right[:, :percentile_index], dim=1)
             subband_sim_matrix[:, m, n] = similarity
 
-            
-
     # Weight subbands similarity scores
     eps: float = torch.finfo(weight.dtype).eps
     similarity_scores: Tensor = torch.sum(subband_sim_matrix * (weight / (torch.sum(weight)) + eps), dim=[1, 2])

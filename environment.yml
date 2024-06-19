@@ -1,4 +1,4 @@
-name: AdversarialDiffusion
+name: ImagePatriot
 channels:
   - pytorch
   - nvidia

@@ -1,7 +1,5 @@
-# Adversarial Diffusion
+# ImagePatriot
 We seek to discover methods for immunizing images as discussed in [photoguard](https://arxiv.org/abs/2302.06588) and [Glaze](https://arxiv.org/pdf/2302.04222).
-<p>We will adjust the image later, these just for try</p>
-
 <table>
   <tr>
     <td>
@@ -21,7 +19,7 @@ We seek to discover methods for immunizing images as discussed in [photoguard](h
 We recommend running this project in a Linux environment, as all of the dependencies specified in [environment.yml](environment.yml) as well as all the makefile commands are written for a Linux system.
 
 ### Software Dependencies
-To *clone* any large binary files (most of which are stored in the [papers](papers) and [assets](assets) directories) you will need [Git LFS](https://git-lfs.com/).
+To *clone* any large binary files (most of which are stored in the [paper](paper) and [asset](asset) directories) you will need [Git LFS](https://git-lfs.com/).
 
 To *run* the project you will need [Conda](https://conda.io/projects/conda/en/latest/user-guide/getting-started.html) for constructing and managing the Python environment.
 
@@ -30,7 +28,7 @@ Additional software dependencies for contributors are listed in [CONTIRIBUTING.m
 ### Cloning the Project
 To clone the project to your machine run `git clone` in the directory you want to clone the repository to:
 ```bash
-git clone https://github.com/Ezuharad/AdversarialDiffusion.git
+git clone https://github.com/LAiSR-SK/ImagePatriot.git
 ```
 
 If you want to pull the submodules in this repository, run `git submodule update` from the project root:

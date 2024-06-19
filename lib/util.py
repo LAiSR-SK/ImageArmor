@@ -150,12 +150,13 @@ def square_crop(image: Tensor, size: int) -> Tensor:
 
     return transform(image)
 
-def rgb_to_yiq(x: torch.Tensor) -> torch.Tensor:
-    """Convert a batch of RGB images to a batch of YIQ images
 
-        :param x Batch of images with shape (N, 3, H, W). RGB colour space.
+def rgb_to_yiq(x: torch.Tensor) -> torch.Tensor:
+    """Converts a batch of RGB images to a batch of YIQ images.
+
+    :param x Batch of images with shape (N, 3, H, W) in RGB colour space.
         
-        :returns: Batch of images with shape (N, 3, H, W). YIQ colour space.
+    :returns: Batch of images with shape (N, 3, H, W) in YIQ colour space.
     """
     yiq_weights: Final[Tensor] = torch.tensor([
         [0.299, 0.587, 0.114],
