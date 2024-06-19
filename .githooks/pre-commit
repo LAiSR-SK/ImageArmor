@@ -3,4 +3,8 @@
 set -eo pipefail
 
 # check formatting
-make check
+for file in $(git diff --cached --name-only --diff-filter=ACM | grep "\.py")
+do
+  ruff file
+  pyright file
+done
