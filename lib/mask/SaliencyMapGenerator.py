@@ -1,4 +1,8 @@
 # 2024 Steven Chiacchira
+"""Code for generating saliency maps from images.
+
+Much of this code was implemented by Google PAIR's `saliency library <https://pair-code.github.io/saliency/#home>`_.
+"""
 from typing import Any, Dict, Final, List, Literal, Optional
 
 import numpy as np

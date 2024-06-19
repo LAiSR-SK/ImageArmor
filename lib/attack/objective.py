@@ -1,5 +1,6 @@
 # 2024 Steven Chiacchira
 """Module implementing objective functions for attacking latent diffusion models.
+
 Currently implements:
 - The distance between the encodings of two images
 - The distance between the decodings of the encodings of two images.

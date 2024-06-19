@@ -147,6 +147,7 @@ def square_crop(image: Tensor, size: int) -> Tensor:
 
     return transform(image)
 
+
 def rgb_to_yiq(x: torch.Tensor) -> torch.Tensor:
     """Converts a batch of RGB images to a batch of YIQ images.
 
