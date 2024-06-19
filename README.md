@@ -1,7 +1,5 @@
-# Adversarial Diffusion
+# ImagePatriot
 We seek to discover methods for immunizing images as discussed in [photoguard](https://arxiv.org/abs/2302.06588) and [Glaze](https://arxiv.org/pdf/2302.04222).
-<p>We will adjust the image later, these just for try</p>
-
 <table>
   <tr>
     <td>
@@ -30,7 +28,7 @@ Additional software dependencies for contributors are listed in [CONTIRIBUTING.m
 ### Cloning the Project
 To clone the project to your machine run `git clone` in the directory you want to clone the repository to:
 ```bash
-git clone https://github.com/Ezuharad/AdversarialDiffusion.git
+git clone https://github.com/LAiSR-SK/ImagePatriot.git
 ```
 
 If you want to pull the submodules in this repository, run `git submodule update` from the project root:

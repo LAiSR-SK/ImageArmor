@@ -1,5 +1,5 @@
 [project]
-name = "AdversarialDiffusion"
+name = "ImagePatriot"
 description = "Methods for minimally perturbing images to fool diffusion models"
 readme = "README.md"
 # license
