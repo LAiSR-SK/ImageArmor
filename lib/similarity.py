@@ -376,13 +376,12 @@ class FSIM(nn.Module):
         self.kwargs = kwargs
 
     def forward(self, x: Tensor, y: Tensor) -> Tensor:
-        r"""
-        Args:
-            x: An input tensor, :math:`(N, 3, H, W)`.
-            y: A target tensor, :math:`(N, 3, H, W)`.
+        
+        """
+            :param x: An input tensor, :math:`(N, 3, H, W)`.
+            :param y: A target tensor, :math:`(N, 3, H, W)`.
 
-        Returns:
-            The FSIM vector, :math:`(N,)` or :math:`()` depending on `reduction`.
+            :return The FSIM vector, :math:`(N,)` or :math:`()` depending on `reduction`.
         """
         # Downsample
         if self.downsample:
@@ -669,7 +668,6 @@ class HaarPSI(nn.Module):
         hs = torch.sigmoid(ls * alpha)
         hpsi = (hs * w).sum(dim=(-1, -2, -3)) / w.sum(dim=(-1, -2, -3))
         hpsi_l = (torch.logit(hpsi) / alpha) ** 2
-
 
         return reduce_tensor(hpsi_l, self.reduction)
 
