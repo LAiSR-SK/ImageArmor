@@ -2,9 +2,9 @@
 # If any command fails, exit immediately with that command's exit status
 set -eo pipefail
 
-# check formatting
+# check formatting and types
 for file in $(git diff --cached --name-only --diff-filter=ACM | grep "\.py")
 do
-  ruff file
-  pyright file
+  ruff check $file
+  pyright $file
 done
