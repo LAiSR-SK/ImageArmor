@@ -3,7 +3,7 @@
 set -eo pipefail
 
 # check formatting and types
-for file in $(git diff --cached --name-only --diff-filter=ACM | grep "\.py")
+for file in $(git diff --cached --name-only --diff-filter=ACM | grep '\(\.py\|.ipynb\)')
 do
   ruff check $file
   pyright $file
