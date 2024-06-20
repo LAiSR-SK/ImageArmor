@@ -8,7 +8,7 @@ requires-python= "==3.10"
 [tool.ruff]
 target-version = "py38"
 exclude = [".conda", "submodules"]
-src = ["lib", "notebooks", "tools"]
+src = ["lib", "notebook"]
 
 extend-include = ["*.ipynb"]
 
@@ -24,5 +24,5 @@ convention = "google"
 pythonVersion = "3.6"
 pythonPlatform = "Linux"
 
-include = ["lib", "notebooks", "tools"]
+include = ["lib", "notebook"]
 exclude = [".conda", "submodules"]
