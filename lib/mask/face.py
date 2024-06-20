@@ -1,4 +1,5 @@
-# 2024 Steven Chiacchira
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
 """Functions for drawing masks from bounding boxes of detected faces in images. Uses the `face_recognition` module."""
 
 from typing import Final, List, Optional, Tuple
