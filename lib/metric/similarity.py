@@ -338,6 +338,19 @@ def dss_similarity(x: ImageLike,
     return dss_val.item()
 
 def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, kernel: Tensor = None, reduction: str = 'mean', **kwargs) -> Tensor:
+    """Measures the Visual Saliency-based Index (VSI) between an input and a target; smaller result indicate higher difference.
+    This is a functional approach to the VSI class from the piqa library.
+
+    :param x: An input tensor, shape: (N, 3, H, W).
+    :param y: A target tensor, shape: (N, 3, H, W).
+    :param chromatic: Whether to use the chromatic channels (IQ) or not. Default is True.
+    :param downsample: Whether downsampling is enabled or not. Default is True.
+    :param kernel: A tensor that represents the kernel to be used in the convolution operation. If None, a default kernel will be used. Default is None.
+    :param reduction: Specifies the reduction to apply to the output: 'none', 'mean' or 'sum'. Default is 'mean'.
+    :param kwargs: Additional keyword arguments. 'value_range' can be specified, default is 1.0.
+
+    :return: The VSI vector, shape: (N,) or () depending on `reduction`.
+    """
     if kernel is None:
         kernel = gradient_kernel(scharr_kernel())
 
@@ -401,6 +414,18 @@ def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, k
     return reduce_tensor(vsi, reduction)
 
 def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, reduction: str = 'mean', **kwargs) -> Tensor:
+    """Measures the HaarPSI between an input and a target; smaller result indicate higher difference.
+    This is a functional approach to the HaarPSI class from the piqa library.
+
+    :param x: An input tensor, shape: (N, 3, H, W).
+    :param y: A target tensor, shape: (N, 3, H, W).
+    :param chromatic: Whether to use the chromatic channels (IQ) or not. Default is True.
+    :param downsample: Whether downsampling is enabled or not. Default is True.
+    :param reduction: Specifies the reduction to apply to the output: 'none', 'mean' or 'sum'. Default is 'mean'.
+    :param kwargs: Additional keyword arguments. 'value_range' can be specified, default is 1.0.
+
+    :return: The HaarPSI vector, shape: (N,) or () depending on `reduction`.
+    """
     convert = ColorConv('RGB', 'YIQ' if chromatic else 'Y')
     value_range = kwargs.get('value_range', 1.0)
 
