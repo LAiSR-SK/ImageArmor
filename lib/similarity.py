@@ -16,9 +16,19 @@ from numpy.typing import NDArray
 from skimage.metrics import structural_similarity
 from torchmetrics.image.fid import FrechetInceptionDistance
 from torchmetrics.image import VisualInformationFidelity
+import torch.fft as fft
+from torch import nn
 import math
 from util import rgb_to_yiq
-
+from util import gradient_kernel
+from util import filter_grid
+from util import channel_conv
+from util import ColorConv
+from util import scharr_kernel
+from util import log_gabor
+from util import l2_norm
+from util import downsample
+from util import reduce_tensor
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
     """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
@@ -332,3 +342,336 @@ def dss_similarity(x: ImageLike,
     else:
         raise ValueError(f"lib::similarity::dss_similarity received unknown reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")
     return dss_val.item()
+
+class FSIM(nn.Module):
+    """Measures the FSIM between an input and a target fsim<https://ieeexplore.ieee.org/document/5705575>_.
+       Implementation taken from `piqa<https://github.com/photosynthesis-team/piq/blob/master/piq/fsim.py#L181>`_
+
+       :param x: An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+       :param y: An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+       :param kernel_size: The size of the Gaussian kernel.
+       :param downsample: reduce the resoultion to 255.
+       :param reduction: pick the wanet center tend.  
+       
+       :returns: The fsim  index of similarity betwenn images.
+    """
+
+    def __init__(
+        self,
+        chromatic: bool = True,
+        downsample: bool = True,
+        kernel: Tensor = None,
+        reduction: str = 'mean',
+        **kwargs,
+    ):
+        super().__init__()
+
+        if kernel is None:
+            kernel = gradient_kernel(scharr_kernel())
+
+        self.register_buffer('kernel', kernel)
+        self.convert = ColorConv('RGB', 'YIQ' if chromatic else 'Y')
+        self.downsample = downsample
+        self.reduction = reduction
+        self.value_range = kwargs.get('value_range', 1.0)
+        self.kwargs = kwargs
+
+    def forward(self, x: Tensor, y: Tensor) -> Tensor:
+        
+        """
+            :param x: An input tensor, :math:`(N, 3, H, W)`.
+            :param y: A target tensor, :math:`(N, 3, H, W)`.
+
+            :return The FSIM vector, :math:`(N,)` or :math:`()` depending on `reduction`.
+        """
+        # Downsample
+        if self.downsample:
+            x = downsample(x, 256)
+            y = downsample(y, 256)
+
+        # RGB to Y(IQ)
+        x = self.convert(x)
+        y = self.convert(y)
+
+        # Phase congruency####################
+        scales: int = 4
+        orientations: int = 4
+        wavelength: float = 6.0
+        factor: float = 2.0
+        sigma_f: float = 0.5978  # -log(0.55)
+        sigma_theta: float = 0.6545
+        r, theta = filter_grid(x)
+
+        # Low-pass filter
+        lowpass = 1 / (1 + (r / 0.45) ** (2 * 15))
+
+        # Radial
+        radial = []
+
+        for i in range(scales):
+            f_0 = 1 / (wavelength * factor ** i)
+            lg = log_gabor(r, f_0, sigma_f)
+            radial.append(lg)
+
+        radial = torch.stack(radial)
+
+        # Angular
+        cos_theta = torch.cos(theta)
+        sin_theta = torch.sin(theta)
+
+        theta_j = math.pi * torch.arange(orientations).to(x) / orientations
+        theta_j = theta_j.reshape(orientations, 1, 1)
+
+        ## Measure (theta - theta_j) in the sine/cosine domains
+        ## to prevent wrap-around errors
+        delta_sin = sin_theta * theta_j.cos() - cos_theta * theta_j.sin()
+        delta_cos = cos_theta * theta_j.cos() + sin_theta * theta_j.sin()
+        delta_theta = torch.atan2(delta_sin, delta_cos)
+
+        angular = torch.exp(-delta_theta ** 2 / (2 * sigma_theta ** 2))
+
+        # Combination
+        filters = lowpass * radial[:, None] * angular[None, :]
+        # Phase congruency for x tensor
+        k = 2.0
+        rescale = 1.7
+        eps= 1e-8
+        _x = x[:, :1] * (255 / self.value_range)
+
+        # Filters
+        _M_hat = filters
+        _M = fft.ifft2(_M_hat).real
+
+        # Even & odd (real and imaginary) responses
+        _eo = fft.ifft2(fft.fft2(_x)[:, None] * _M_hat)
+
+        # Expected E^2
+        _A = _eo.abs()
+        _A2 = _A[:, 0].square()
+        _median_A2 = _A2.flatten(-2).median(dim=-1).values
+        _expect_A2 = _median_A2 / math.log(2)
+
+        _expect_M2_hat = _M_hat[0].square().mean(dim=(-1, -2))
+        _expect_MiMj = (_M[:, None] * _M[None, :]).sum(dim=(0, 1, 3, 4))
+
+        _expect_E2 = _expect_A2 * _expect_MiMj / _expect_M2_hat
+
+        # Threshold
+        _sigma_G = _expect_E2.sqrt()
+        _mu_R = _sigma_G * math.sqrt(math.pi / 2)
+        _sigma_R = _sigma_G * math.sqrt(2 - math.pi / 2)
+
+        _T = _mu_R + k * _sigma_R
+        _T = _T / rescale  # empirical rescaling
+        _T = _T[..., None, None]
+
+        # Phase deviation
+        _fh = _eo.sum(dim=1, keepdim=True)
+        _fh = _fh / (_fh.abs() + eps)
+
+        dot = _eo.real * _fh.real + _eo.imag * _fh.imag
+        cross = _eo.real * _fh.imag - _eo.imag * _fh.real
+
+        _E = (dot - cross.abs()).sum(dim=1)
+
+        pc_x = (_E - _T).relu().sum(dim=1) / (_A.sum(dim=(1, 2)) + eps)
+        # Phase congruency for y tensor
+        k = 2.0
+        rescale = 1.7
+        eps= 1e-8
+        _x = y[:, :1] * (255 / self.value_range)
+
+        # Filters
+        _M_hat = filters
+        _M = fft.ifft2(_M_hat).real
+
+        # Even & odd (real and imaginary) responses
+        _eo = fft.ifft2(fft.fft2(_x)[:, None] * _M_hat)
+
+        # Expected E^2
+        _A = _eo.abs()
+        _A2 = _A[:, 0].square()
+        _median_A2 = _A2.flatten(-2).median(dim=-1).values
+        _expect_A2 = _median_A2 / math.log(2)
+
+        _expect_M2_hat = _M_hat[0].square().mean(dim=(-1, -2))
+        _expect_MiMj = (_M[:, None] * _M[None, :]).sum(dim=(0, 1, 3, 4))
+
+        _expect_E2 = _expect_A2 * _expect_MiMj / _expect_M2_hat
+
+        # Threshold
+        _sigma_G = _expect_E2.sqrt()
+        _mu_R = _sigma_G * math.sqrt(math.pi / 2)
+        _sigma_R = _sigma_G * math.sqrt(2 - math.pi / 2)
+
+        _T = _mu_R + k * _sigma_R
+        _T = _T / rescale  # empirical rescaling
+        _T = _T[..., None, None]
+
+        # Phase deviation
+        _fh = _eo.sum(dim=1, keepdim=True)
+        _fh = _fh / (_fh.abs() + eps)
+
+        dot = _eo.real * _fh.real + _eo.imag * _fh.imag
+        cross = _eo.real * _fh.imag - _eo.imag * _fh.real
+
+        _E = (dot - cross.abs()).sum(dim=1)
+
+        # Phase congruency
+        pc_y = (_E - _T).relu().sum(dim=1) / (_A.sum(dim=(1, 2)) + eps)
+
+        # FSIM Math
+        kernel = self.kernel
+        value_range: float = 1.0
+        t1: float = 0.85
+        t2: float = 160 / 255 ** 2
+        t3: float = 200 / 255 ** 2
+        t4: float = 200 / 255 ** 2
+        lmbda: float = 0.03
+        t2 *= value_range ** 2
+        t3 *= value_range ** 2
+        t4 *= value_range ** 2
+        y_x, y_y = x[:, :1], y[:, :1]
+
+        # Phase congruency similarity
+        pc_m = torch.max(pc_x, pc_y)
+        s_pc = (2 * pc_x * pc_y + t1) / (pc_x ** 2 + pc_y ** 2 + t1)
+
+        # Gradient magnitude similarity
+        pad = kernel.shape[-1] // 2
+        g_x = l2_norm(channel_conv(y_x, kernel, padding=pad), dim=1)
+        g_y = l2_norm(channel_conv(y_y, kernel, padding=pad), dim=1)
+        s_g = (2 * g_x * g_y + t2) / (g_x ** 2 + g_y ** 2 + t2)
+
+        # Chrominance similarity
+        s_l = s_pc * s_g
+
+        if x.shape[1] == 3:
+            i_x, i_y = x[:, 1], y[:, 1]
+            q_x, q_y = x[:, 2], y[:, 2]
+            s_i = (2 * i_x * i_y + t3) / (i_x ** 2 + i_y ** 2 + t3)
+            s_q = (2 * q_x * q_y + t4) / (q_x ** 2 + q_y ** 2 + t4)
+            s_iq = s_i * s_q
+            s_iq = torch.complex(s_iq, torch.zeros_like(s_iq))
+            s_iq_lambda = (s_iq ** lmbda).real
+            s_l = s_l * s_iq_lambda
+
+        # Feature similarity
+        fs = (s_l * pc_m).sum(dim=(-1, -2)) / pc_m.sum(dim=(-1, -2))
+        fs_before_reduction = fs
+        return reduce_tensor(fs_before_reduction, self.reduction)
+
+
+class HaarPSI(nn.Module):
+    """Measures the HaarPSI between an input and a target; smaller result indicate higher difference <2018 IEEE High Performance extreme Computing Conference (HPEC). IEEE. 2018, pp. 1-6>_.
+        The implementation has been taken from piqa<https://github.com/francois-rozet/piqa/blob/master/piqa/haarpsi.py>_
+
+        :param chromatic: Whether to use the chromatic channels (IQ) or not.
+        :param downsample: Whether downsampling is enabled or not.
+        :param reduction: Specifies the reduction to apply to the output:
+            `'none'`, `'mean'` or `'sum'`.
+        :param kwargs: Keyword arguments passed to :func:`haarpsi`.
+
+        :return the HaarPSI index of similarity between two tensors.
+    """
+
+    def __init__(
+        self,
+        chromatic: bool = True,
+        downsample: bool = True,
+        reduction: str = 'mean',
+        **kwargs,
+    ):
+        super().__init__()
+
+        self.convert = ColorConv('RGB', 'YIQ' if chromatic else 'Y')
+        self.downsample = downsample
+        self.reduction = reduction
+        self.value_range = kwargs.get('value_range', 1.0)
+        self.kwargs = kwargs
+
+    def forward(self, x: Tensor, y: Tensor) -> Tensor:
+        """
+            :param x: An input tensor, :math:`(N, 3, H, W)`.
+            :param y:A target tensor, :math:`(N, 3, H, W)`.
+
+        
+            :return The HaarPSI vector, :math:`(N,)` or :math:`()` depending on `reduction`.
+        """
+
+        # Downsample
+        if self.downsample:
+            x = F.avg_pool2d(x, 2, ceil_mode=True)
+            y = F.avg_pool2d(y, 2, ceil_mode=True)
+
+        # RGB to Y(IQ)
+        x = self.convert(x)
+        y = self.convert(y)
+
+        # Needed for the calculation
+        n_kernels: int = 3
+        value_range: float = 1.0
+        c: float = 30 / 255 ** 2
+        alpha: float = 4.2
+        c *= value_range ** 2
+
+        # Y
+        y_x, y_y = x[:, :1], y[:, :1]
+
+        ## Gradient similarity(ies)
+        gs = []
+
+        for j in range(1, n_kernels + 1):
+            kernel_size = int(2 ** j)
+            # calculating the haar_kernel
+            haar_kernel = torch.outer(
+             torch.ones(kernel_size) / kernel_size,
+            torch.tensor([1.0, -1.0]).repeat_interleave(kernel_size // 2))
+            ### Haar wavelet kernel
+            kernel = gradient_kernel(haar_kernel).to(x.device)
+
+            ### Haar filter (gradient)
+            pad = kernel_size // 2
+
+            g_x = channel_conv(y_x, kernel, padding=pad)[..., 1:, 1:].abs()
+            g_y = channel_conv(y_y, kernel, padding=pad)[..., 1:, 1:].abs()
+
+            if j < n_kernels:
+                gs.append((2 * g_x * g_y + c) / (g_x ** 2 + g_y ** 2 + c))
+            else:
+                gs.append(g_x)
+                gs.append(g_y)
+
+        ## Local similarity(ies)
+        ls = torch.stack(gs[:-2], dim=-1).mean(dim=-1)  # (N, 2, H, W)
+
+        ## Weight(s)
+        w = torch.maximum(gs[-2], gs[-1])  # (N, 2, H, W)
+
+        # IQ
+        if x.shape[1] == 3:
+            iq_x, iq_y = x[:, 1:], y[:, 1:]
+
+            ## Mean filter
+            m_x = F.avg_pool2d(iq_x, 2, stride=1, padding=1)[..., 1:, 1:].abs()
+            m_y = F.avg_pool2d(iq_y, 2, stride=1, padding=1)[..., 1:, 1:].abs()
+
+            ## Chromatic similarity(ies)
+            cs = (2 * m_x * m_y + c) / (m_x ** 2 + m_y ** 2 + c)
+
+            ## Local similarity(ies)
+            ls = torch.cat((ls, cs.mean(dim=1, keepdim=True)), dim=1)  # (N, 3, H, W)
+
+            ## Weight(s)
+            w = torch.cat((w, w.mean(dim=1, keepdim=True)), dim=1)  # (N, 3, H, W)
+
+        # HaarPSI
+        hs = torch.sigmoid(ls * alpha)
+        hpsi = (hs * w).sum(dim=(-1, -2, -3)) / w.sum(dim=(-1, -2, -3))
+        hpsi_l = (torch.logit(hpsi) / alpha) ** 2
+
+        return reduce_tensor(hpsi_l, self.reduction)
+
+
+
+
