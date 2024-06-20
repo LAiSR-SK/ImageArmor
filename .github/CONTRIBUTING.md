@@ -5,7 +5,7 @@ The following software packages are necessary for contributors in addition to th
 - [Pyright](https://microsoft.github.io/pyright/#/) for type checking code before committing.
 - [GNU make](https://www.gnu.org/software/make/) for running recipes in the [makefile](../makefile).
 - [nbconvert](https://pypi.org/project/nbconvert/) for clearing jupyter notebooks before committing.
-- [Sphinx](https://www.sphinx-doc.org/en/master/) for building the documentaiton.
+- [Sphinx](https://www.sphinx-doc.org/en/master/) for building the documentaiton. This should be included in the project [conda environment](../README.md#creating-an-environment).
 
 This project is principally developed on Ubuntu Linux; all packages are available from the [Ubuntu repositories](https://packages.ubuntu.com/) or as a [snap](https://snapcraft.io/).
 
