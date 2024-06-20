@@ -5,6 +5,8 @@
 Currently implements the following measures using `skimage`:
 - `Structural Similarity <https://ieeexplore.ieee.org/document/1284395>`_ (SR).
 - `Gradient Magnitude Similarity Deviation <https://arxiv.org/pdf/1308.3052>`_ (GSMD).
+- `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf>`_ (FID).
+- `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172>`_ (DSS).
 """
 from typing import Final
 
@@ -191,12 +193,10 @@ def dss_similarity(x: ImageLike,
     :reduction Specifies the reduction type:
         ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
     :param dct_size: Size of blocks in 2D Discrete Cosine Transform. DCT sizes must be in (0, input size].
-    :param sigma_weight: STD of gaussian that determines the proportion of weight given to low freq and high freq.
-        Default: 1.55
-    :param kernel_size: Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size].
-        Default: 3
-    :param sigma_similarity: the standard deviation of gaussian kernel for computing subband similarity. Default: 1.55
-    :param percentile: % in (0, 1] of the worst similarity scores which should be kept. Default: 0.05
+    :param sigma_weight: STD of gaussian that determines the proportion of weight given to low freq and high freq. Defaults to 1.55.
+    :param kernel_size: Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size]. Defaults to 3.
+    :param sigma_similarity: the standard deviation of gaussian kernel for computing subband similarity. Defaults to 1.55
+    :param percentile: % in (0, 1] of the worst similarity scores which should be kept. Defaults to 0.05
 
     :raises ValueError: `sigma_weight` must be nonzero.
     :raises ValueError: `sigma_similarity` must be nonzero.
