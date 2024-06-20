@@ -23,8 +23,8 @@ from torchmetrics.image.fid import FrechetInceptionDistance
 from torchmetrics.image import VisualInformationFidelity
 
 from lib.typing import DeviceLike, ImageLike
-from lib.util import as_ndarray, as_tensor, rgb_to_yiq
-
+from lib.util import as_ndarray, as_tensor, rgb_to_yiq, sdsp
+from lib.util import gradient_kernel, _downsample, scharr_kernel, ColorConv, reduce_tensor, channel_conv, l2_norm, sdsp_filter
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
     """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
@@ -336,3 +336,66 @@ def dss_similarity(x: ImageLike,
     else:
         raise ValueError(f"lib::similarity::dss_similarity received unknown reduction {reduction}. Expected one of {'none', 'mean', 'sum'}")
     return dss_val.item()
+
+def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, kernel: Tensor = None, reduction: str = 'mean', **kwargs) -> Tensor:
+    if kernel is None:
+        kernel = gradient_kernel(scharr_kernel())
+
+    convert = ColorConv('RGB', 'LMN' if chromatic else 'L')
+    value_range = kwargs.get('value_range', 1.0)
+
+    # Downsample
+    if downsample:
+        x = _downsample(x, 256)
+        y = _downsample(y, 256)
+
+    # Visual saliency
+    filtr = sdsp_filter(x)
+
+    vs_x = sdsp(x, filtr, value_range)
+    vs_y = sdsp(y, filtr, value_range)
+
+    # RGB to L(MN)
+    x = convert(x)
+    y = convert(y)
+
+    # VSI
+    value_range: float = 1.0
+    c1: float = 1.27
+    c2: float = 386 / 255 ** 2
+    c3: float = 130 / 255 ** 2
+    alpha: float = 0.4
+    beta: float = 0.02
+    c2 *= value_range ** 2
+    c3 *= value_range ** 2
+
+    l_x, l_y = x[:, :1], y[:, :1]
+
+    # Visual saliency similarity
+    vs_m = torch.max(vs_x, vs_y)
+    s_vs = (2 * vs_x * vs_y + c1) / (vs_x ** 2 + vs_y ** 2 + c1)
+
+    # Gradient magnitude similarity
+    pad = kernel.shape[-1] // 2
+
+    g_x = l2_norm(channel_conv(l_x, kernel, padding=pad), dim=1)
+    g_y = l2_norm(channel_conv(l_y, kernel, padding=pad), dim=1)
+
+    s_g = (2 * g_x * g_y + c2) / (g_x ** 2 + g_y ** 2 + c2)
+
+    # Chrominance similarity
+    if x.shape[1] == 3:
+        mn_x, mn_y = x[:, 1:], y[:, 1:]
+
+        s_c = (2 * mn_x * mn_y + c3) / (mn_x ** 2 + mn_y ** 2 + c3)
+        s_c = s_c.prod(dim=1)
+
+        s_c = torch.complex(s_c, torch.zeros_like(s_c))
+        s_c_beta = (s_c ** beta).real
+
+        s_vs = s_vs * s_c_beta
+
+    # Visual Saliency-based Index
+    s = s_vs * s_g ** alpha
+    vsi = (s * vs_m).sum(dim=(-1, -2)) / vs_m.sum(dim=(-1, -2))
+    return reduce_tensor(vsi, reduction)
