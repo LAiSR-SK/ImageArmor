@@ -399,3 +399,79 @@ def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, k
     s = s_vs * s_g ** alpha
     vsi = (s * vs_m).sum(dim=(-1, -2)) / vs_m.sum(dim=(-1, -2))
     return reduce_tensor(vsi, reduction)
+
+def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, reduction: str = 'mean', **kwargs) -> Tensor:
+    convert = ColorConv('RGB', 'YIQ' if chromatic else 'Y')
+    value_range = kwargs.get('value_range', 1.0)
+
+    # Downsample
+    if downsample:
+        x = F.avg_pool2d(x, 2, ceil_mode=True)
+        y = F.avg_pool2d(y, 2, ceil_mode=True)
+
+    # RGB to Y(IQ)
+    x = convert(x)
+    y = convert(y)
+
+    # Needed for the calculation
+    n_kernels: int = 3
+    c: float = 30 / 255 ** 2
+    alpha: float = 4.2
+    c *= value_range ** 2
+
+    # Y
+    y_x, y_y = x[:, :1], y[:, :1]
+
+    ## Gradient similarity(ies)
+    gs = []
+
+    for j in range(1, n_kernels + 1):
+        kernel_size = int(2 ** j)
+        # calculating the haar_kernel
+        haar_kernel = torch.outer(
+         torch.ones(kernel_size) / kernel_size,
+        torch.tensor([1.0, -1.0]).repeat_interleave(kernel_size // 2))
+        ### Haar wavelet kernel
+        kernel = gradient_kernel(haar_kernel).to(x.device)
+
+        ### Haar filter (gradient)
+        pad = kernel_size // 2
+
+        g_x = channel_conv(y_x, kernel, padding=pad)[..., 1:, 1:].abs()
+        g_y = channel_conv(y_y, kernel, padding=pad)[..., 1:, 1:].abs()
+
+        if j < n_kernels:
+            gs.append((2 * g_x * g_y + c) / (g_x ** 2 + g_y ** 2 + c))
+        else:
+            gs.append(g_x)
+            gs.append(g_y)
+
+    ## Local similarity(ies)
+    ls = torch.stack(gs[:-2], dim=-1).mean(dim=-1)  # (N, 2, H, W)
+
+    ## Weight(s)
+    w = torch.maximum(gs[-2], gs[-1])  # (N, 2, H, W)
+
+    # IQ
+    if x.shape[1] == 3:
+        iq_x, iq_y = x[:, 1:], y[:, 1:]
+
+        ## Mean filter
+        m_x = F.avg_pool2d(iq_x, 2, stride=1, padding=1)[..., 1:, 1:].abs()
+        m_y = F.avg_pool2d(iq_y, 2, stride=1, padding=1)[..., 1:, 1:].abs()
+
+        ## Chromatic similarity(ies)
+        cs = (2 * m_x * m_y + c) / (m_x ** 2 + m_y ** 2 + c)
+
+        ## Local similarity(ies)
+        ls = torch.cat((ls, cs.mean(dim=1, keepdim=True)), dim=1)  # (N, 3, H, W)
+
+        ## Weight(s)
+        w = torch.cat((w, w.mean(dim=1, keepdim=True)), dim=1)  # (N, 3, H, W)
+
+    # HaarPSI
+    hs = torch.sigmoid(ls * alpha)
+    hpsi = (hs * w).sum(dim=(-1, -2, -3)) / w.sum(dim=(-1, -2, -3))
+    hpsi_l = (torch.logit(hpsi) / alpha) ** 2
+
+    return reduce_tensor(hpsi_l, reduction)
