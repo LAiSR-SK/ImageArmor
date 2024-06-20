@@ -1,4 +1,5 @@
-# 2024 Steven Chiacchira
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
 """Code for generating saliency maps from images.
 
 Much of this code was implemented by Google PAIR's `saliency library <https://pair-code.github.io/saliency/#home>`_.

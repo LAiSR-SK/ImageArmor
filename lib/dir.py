@@ -1,4 +1,5 @@
-# 2024 Steven Chiacchira
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
 """Includes paths used by the project.
 
 All specified paths are related to project data storage, configuration, or logging.

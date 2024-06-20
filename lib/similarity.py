@@ -1,4 +1,5 @@
-# 2024 Steven Chiacchira, Aibak Aljadaya
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
 """Code for comparing the similarity between two images.
 
 Currently implements the following measures using `skimage`:

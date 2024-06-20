@@ -1,4 +1,5 @@
-# 2024 Steven Chiacchira
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
 """Module including a set of functions and objects for computing masks from images.
 
 Implements methods for computing masks from images using saliency maps, bounding boxes, and object segmentation methods.

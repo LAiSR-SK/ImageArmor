@@ -1,4 +1,5 @@
-# 2024 Steven Chiacchira
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
 """Module implementing objective functions for attacking latent diffusion models.
 
 Currently implements:

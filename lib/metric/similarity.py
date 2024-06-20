@@ -1,4 +1,5 @@
-# 2024 Steven Chiacchira, Aibak Aljadaya
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
 """Code for comparing the similarity between two images.
 
 Currently implements the following measures using `skimage`:
@@ -86,7 +87,7 @@ def psnr_similarity(x: ImageLike,
          y: ImageLike, 
          reduction: str = 'mean', 
          convert_to_greyscale: bool = False) -> float:
-    """Compute `Peak Signal-to-Noise Ratio <https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio>`_ (PSNR).
+    """Computes the `Peak Signal-to-Noise Ratio <https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio>`_ (PSNR).
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `piq<https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py>`_.
 
@@ -128,7 +129,7 @@ def psnr_similarity(x: ImageLike,
 def fid_similarity(fake: ImageLike,
                    real: ImageLike,
                    feature: int = 64) -> float:
-    """Compute `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf>`_ (FID).
+    """Computes the `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf>`_ (FID).
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `torcheval<https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html>`_.
 
@@ -183,25 +184,25 @@ def dss_similarity(x: ImageLike,
         kernel_size: int = 3,
         sigma_similarity: float = 1.5,
         percentile: float = 0.05) -> float:
-    """Compute `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172>`_ (DSS) for a batch of images.
-        Implementation taken from `piqa<https://github.com/photosynthesis-team/piq/blob/master/piq/dss.py#L181>`_
-        :param x An input image. Can be a torch Tensor, Pillow Image, or NDArray.
-        :param y An input image. Can be a torch Tensor, Pillow Image, or NDArray.
-        :reduction Specifies the reduction type:
-            ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
-        :param dct_size: Size of blocks in 2D Discrete Cosine Transform. DCT sizes must be in (0, input size].
-        :param sigma_weight: STD of gaussian that determines the proportion of weight given to low freq and high freq.
-            Default: 1.55
-        :param kernel_size: Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size].
-            Default: 3
-        :param sigma_similarity: the standard deviation of gaussian kernel for computing subband similarity. Default: 1.55
-        :param percentile: % in (0, 1] of the worst similarity scores which should be kept. Default: 0.05
+    """Computes the `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172>`_ (DSS) for a batch of images.
+    Implementation taken from `piqa<https://github.com/photosynthesis-team/piq/blob/master/piq/dss.py#L181>`_
+    :param x An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param y An input image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :reduction Specifies the reduction type:
+        ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
+    :param dct_size: Size of blocks in 2D Discrete Cosine Transform. DCT sizes must be in (0, input size].
+    :param sigma_weight: STD of gaussian that determines the proportion of weight given to low freq and high freq.
+        Default: 1.55
+    :param kernel_size: Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size].
+        Default: 3
+    :param sigma_similarity: the standard deviation of gaussian kernel for computing subband similarity. Default: 1.55
+    :param percentile: % in (0, 1] of the worst similarity scores which should be kept. Default: 0.05
 
-        :raises ValueError: `sigma_weight` must be nonzero.
-        :raises ValueError: `sigma_similarity` must be nonzero.
-        :raises ValueError: `percentile` must be in the range (0, 1].
+    :raises ValueError: `sigma_weight` must be nonzero.
+    :raises ValueError: `sigma_similarity` must be nonzero.
+    :raises ValueError: `percentile` must be in the range (0, 1].
 
-        :returns: DSS Index of similarity between two images. Will be in the range [0, 1].
+    :returns: DSS Index of similarity between two images. Will be in the range [0, 1].
     
     """
     _x: Tensor = as_tensor(x)

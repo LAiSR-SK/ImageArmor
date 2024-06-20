@@ -1,4 +1,5 @@
-# 2024 Steven Chiacchira
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
 """Support for measuring distances between imagelikes.
 
 Currently implements all p-norm distances as well as the following special distances:
