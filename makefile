@@ -12,6 +12,8 @@ DATA_Y_PATH=$(DATA_PATH)Y/
 
 DOC_PATH=doc/
 
+LOG_PATH=log/
+
 SRC_PATH=src/
 
 IMAGE_PATRIOT_PATH=$(SRC_PATH)image_patriot/
@@ -47,7 +49,6 @@ clear-output:  ## Clear outputs in the data/ directory. Removes all files in dat
 	rm $(DATABASE_PATH)* || true
 
 init:  ## Run once if you want to contribute.
-	$(MAKE) init_dirs
 	$(MAKE) init_hooks
 	$(MAKE) init_git_config
 	$(MAKE) init_links
@@ -60,13 +61,6 @@ check-format:  ## Check the project formatting with ruff. References the pyproje
 
 check-types:  ## Check the project types with pyright. References the pyproject.toml in the project root directory. WIll require pyright to run (see CONTRIBUTING.md).
 	pyright .
-
-init_dirs:  ## Initialize project directories not kept in the repositoru. Need only run once if you want to contribute.
-	mkdir $(DATA_PATH) || true
-	mkdir $(DATA_MASK_PATH) || true
-	mkdir $(DATA_SALIENCY_MAP_PATH) || true
-	mkdir $(DATA_X_ADV_PATH) || true
-	mkdir $(DATA_Y_PATH) || true
 
 init_hooks:  ## Initialize repository git hooks. Need only run once if you want to contribute.
 	git config --local core.hooksPath ./.githooks/
