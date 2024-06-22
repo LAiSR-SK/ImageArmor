@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "ImagePatriot"
+abstract: "This is the replication package for ImagePatriot: defending images against diffusion models."
+
+type: "software"
+version: 1.0.0
+url: "https://github.com/LAiSR-SK/ImagePatriot"
+repository-code: "https://github.com/LAiSR-SK/ImagePatriot"
+
+keywords:
+  - "adversarial-attacks"
+  - "ai"
+  - "aisecurity"
+  - "deeplearning"
+  - "imagegeneration"
+  - "imagegenerator"
+  - "llm"
+  - "ml"
+  - "mlsecurity"
+  - "security"
+
+identifiers:
+  - description: "This is the replication package for ImagePatriot: defending images against diffusion models."
+
+authors:
+  - family-names: "Chiacchira"
+    given-names: "Steven"
+  - family-names: "Aljadayah"
+    given-names: "Aibak"
+message: "If you use our work, please cite it as below."
+license: "MIT"
