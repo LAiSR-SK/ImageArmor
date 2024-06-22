@@ -12,9 +12,9 @@ from typing import Final, Optional
 import torch
 from torch import Tensor
 from tqdm import tqdm
-from lib.attack.objective import ObjectiveFunction
-from lib.typing import DeviceLike, ImageLike
-from lib.util import as_tensor
+from ..attack.objective import ObjectiveFunction
+from ..typing import DeviceLike, ImageLike
+from ..util import as_tensor
 
 def pgd(
     X: ImageLike,
@@ -54,7 +54,7 @@ def pgd(
         dtype = torch.get_default_dtype()
 
     if not torch.cuda.is_available():
-        raise RuntimeError("lib::optim::pgd requires cuda!")
+        raise RuntimeError("image_patriot.optim.pgd requires cuda!")
 
     _X: Tensor = as_tensor(X, batched=True, dtype=dtype, device='cuda')
 

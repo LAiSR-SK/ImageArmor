@@ -14,9 +14,9 @@ from diffusers import DiffusionPipeline
 import torch
 from torch import Tensor
 
-from lib.attack.metric import distance
-from lib.typing import ImageLike, MetricLike
-from lib.util import as_tensor
+from ..attack.metric import distance
+from ..typing import ImageLike, MetricLike
+from ..util import as_tensor
 
 
 class ObjectiveFunction(ABC):
@@ -46,7 +46,7 @@ class ObjectiveFunction(ABC):
         :returns: the gradient of the computed objective function with respect to `x` passed in `__call__`.
         """
         if self._x_grad is None:
-            raise RuntimeError(f"lib::attack::objective::{self.__class__.__name__}.__call__ must be called before accessing x_grad()")
+            raise RuntimeError(f"image_patriot.attack.objective.{self.__class__.__name__}.__call__ must be called before accessing x_grad()")
         return self._x_grad
 
     def value(self) -> Tensor:
@@ -57,7 +57,7 @@ class ObjectiveFunction(ABC):
         :returns: the computed objective value with respect to `x` passed in `__call__`.
         """
         if self._value is None:
-            raise RuntimeError(f"lib::attack::objective::{self.__class__.__name__}.__call__ must be called before accessing value()")
+            raise RuntimeError(f"image_patriot.attack.objective.{self.__class__.__name__}.__call__ must be called before accessing value()")
         return self._value
 
 
@@ -69,7 +69,7 @@ class EncodedDist(ObjectiveFunction):
 
         :param model: the latent diffusion model to use for encoding.
         :param target: an image to be encoded and measured against. Defaults to the theoretical image yielding the zero vector as an encoding.
-        :param metric: the metric to use for measuring the distance between the encodings. Defaults to the l2-norm (Euclidean distance). See `lib::attack::metric::MetricEnum` for a list of supported metrics.
+        :param metric: the metric to use for measuring the distance between the encodings. Defaults to the l2-norm (Euclidean distance). See `image_patriot.attack.metric.MetricEnum` for a list of supported metrics.
         :param sample: `True` to use monte carlo sampling to yield the encodings of `target` and the sample passed in `__call__` and `False` to use the mean encoding. Defaults to `False`.
         """
         self._model: Final[DiffusionPipeline] = model
@@ -116,7 +116,7 @@ class DecodedDist(ObjectiveFunction):
 
         :param model: the latent diffusion model to use for autoencoding.
         :param target: an image to be encoded and measured against. Defaults to a black image.
-        :param metric: the metric to use for measuring the distance between the outputs of `model`'s autoencoder. Defaults to the l2-norm (Euclidean distance). See `lib::attack::metric::MetricEnum` for a list of supported metrics.
+        :param metric: the metric to use for measuring the distance between the outputs of `model`'s autoencoder. Defaults to the l2-norm (Euclidean distance). See `image_patriot.attack.metric.MetricEnum` for a list of supported metrics.
         :param sample: `True` to use monte carlo sampling to yield the outputs of `model` given `target` and the sample passed in `__call__` and `False` to use the mean autoencodings. Defaults to `False`.
         """
         self._model: Final[DiffusionPipeline] = model
