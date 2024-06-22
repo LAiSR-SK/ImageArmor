@@ -35,7 +35,7 @@ log/**/*.tsv
 # testing file
 notebook/test.ipynb
 
-# softlinks
+# notebook softlinks
 notebook/config
 notebook/data
-notebook/lib
+notebook/image_patriot
