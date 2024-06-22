@@ -1,4 +1,7 @@
 # ImagePatriot
+
+![License](https://img.shields.io/github/license/LAiSR-SK/ImagePatriot) ![Code Style](https://img.shields.io/badge/code_style-Ruff-orange)
+
 We seek to discover methods for immunizing images as discussed in [photoguard](https://arxiv.org/abs/2302.06588) and [Glaze](https://arxiv.org/pdf/2302.04222).
 <table>
   <tr>
