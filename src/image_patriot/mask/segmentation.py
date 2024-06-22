@@ -7,8 +7,8 @@ import torchvision
 from torch import Tensor
 from torch.nn import Module
 
-from lib.util import as_tensor
-from lib.typing import DeviceLike, ImageLike
+from ..util import as_tensor
+from ..typing import DeviceLike, ImageLike
 
 
 def segmentation_masks(

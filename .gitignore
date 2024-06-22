@@ -24,8 +24,12 @@ data/**/*.tiff
 
 data/**/*.pt
 
-data/X/download
-data/images.db
+data/X/download/*
+!data/X/download/.gitkeep
+
+# latex intermediates and outputs
+latex/aux
+latex/out
 
 # log files
 log/**/*.csv
@@ -35,7 +39,7 @@ log/**/*.tsv
 # testing file
 notebook/test.ipynb
 
-# softlinks
+# notebook softlinks
 notebook/config
 notebook/data
-notebook/lib
+notebook/image_patriot

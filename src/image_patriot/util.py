@@ -11,7 +11,7 @@ from numpy.typing import NDArray
 from PIL import Image
 from torch import Tensor
 from torch.nn import Module, Sequential
-from lib.typing import DeviceLike, ImageLike
+from .typing import DeviceLike, ImageLike
 def as_ndarray(
     image: ImageLike,
     batched: bool = False,

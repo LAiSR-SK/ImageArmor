@@ -23,8 +23,8 @@ from torch.nn import functional as F
 from torchmetrics.image.fid import FrechetInceptionDistance
 from torchmetrics.image import VisualInformationFidelity
 
-from lib.typing import DeviceLike, ImageLike
-from lib.util import as_ndarray, as_tensor, rgb_to_yiq
+from ..typing import DeviceLike, ImageLike
+from ..util import as_ndarray, as_tensor, rgb_to_yiq
 
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
@@ -154,7 +154,7 @@ def psnr_similarity(
         return score.sum(dim=0).item()
     else:
         raise ValueError(
-            f"lib::similarity::psnr_similarity received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}"
+            f"image_patriot.similarity.psnr_similarity received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}"
         )
 
 
@@ -239,15 +239,15 @@ def dss_similarity(
     _y: Tensor = as_tensor(y)
     if sigma_weight == 0:
         raise ValueError(
-            "lib::similarity::dss_similarity received zero-valued sigma_weight"
+            "image_patriot.similarity.dss_similarity received zero-valued sigma_weight"
         )
     if sigma_similarity == 0:
         raise ValueError(
-            "lib::similarity::dss_similarity received zero-valued sigma_similarity"
+            "image_patriot.similarity.dss_similarity received zero-valued sigma_similarity"
         )
     if percentile < 0 or percentile > 1:
         raise ValueError(
-            f"lib::similarity::dss_similarity received percentile {percentile} (must be in the range (0, 1])"
+            f"image_patriot.similarity.dss_similarity received percentile {percentile} (must be in the range (0, 1])"
         )
 
     for size in (dct_size, kernel_size):
@@ -453,6 +453,6 @@ def dss_similarity(
         dss_val = _x.sum(dim=0)
     else:
         raise ValueError(
-            f"lib::similarity::dss_similarity received unknown reduction {reduction}. Expected one of {'none', 'mean', 'sum'}"
+            f"image_patriot.similarity.dss_similarity received unknown reduction {reduction}. Expected one of {'none', 'mean', 'sum'}"
         )
     return dss_val.item()

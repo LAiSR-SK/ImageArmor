@@ -14,8 +14,8 @@ from numpy.typing import NDArray
 from torch import Tensor
 from torch.nn import Module
 
-from lib.typing import DeviceLike, ImageLike
-from lib.util import as_ndarray, as_tensor
+from ..typing import DeviceLike, ImageLike
+from ..util import as_ndarray, as_tensor
 
 
 class SaliencyMapGenerator(object):
