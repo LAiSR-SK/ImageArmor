@@ -4,6 +4,7 @@
 
 Much of this code was implemented by Google PAIR's `saliency library <https://pair-code.github.io/saliency/#home>`_.
 """
+
 from typing import Any, Dict, Final, List, Literal, Optional
 
 import numpy as np
@@ -14,15 +15,18 @@ from numpy.typing import NDArray
 from torch import Tensor
 from torch.nn import Module
 
-from ..typing import DeviceLike, ImageLike
-from ..util import as_ndarray, as_tensor
+from image_patriot.typing import DeviceLike, ImageLike
+from image_patriot.util import as_ndarray, as_tensor
 
 
 class SaliencyMapGenerator(object):
-    """Object for generating saliency maps."""
-
     def call_model_function(
-        self, images: Tensor, call_model_args: Optional[Dict[str, Any]]=None, expected_keys: Optional[List[Literal['INPUT_OUTPUT_GRADIENTS']]]=None
+        self,
+        images: Tensor,
+        call_model_args: Optional[Dict[str, Any]] = None,
+        expected_keys: Optional[
+            List[Literal["INPUT_OUTPUT_GRADIENTS"]]
+        ] = None,
     ):
         """Method used by the `saliency` module to run a model."""
         _images_ndarray: NDArray = np.array(images)
@@ -30,17 +34,25 @@ class SaliencyMapGenerator(object):
         _images_ndarray = np.transpose(_images_ndarray, (0, 3, 1, 2))
 
         _images: Final[Tensor] = torch.tensor(
-            _images_ndarray, dtype=self._dtype, device=self._device, requires_grad=True
+            _images_ndarray,
+            dtype=self._dtype,
+            device=self._device,
+            requires_grad=True,
         )
 
         if not isinstance(call_model_args, Dict):
-            raise ValueError(f"{self.__class__.__name__}::call_model_function Received Nonetype invalid call_model_args")
-        
+            raise ValueError(
+                f"{self.__class__.__name__}::call_model_function Received Nonetype invalid call_model_args"
+            )
+
         target_class_idx: Final[int] = call_model_args["class_idx"]
         output: Tensor = call_model_args["model"](_images)
         output: Tensor = torch.nn.Softmax(dim=1)(output)
 
-        if expected_keys is not None and saliency.base.INPUT_OUTPUT_GRADIENTS in expected_keys:
+        if (
+            expected_keys is not None
+            and saliency.base.INPUT_OUTPUT_GRADIENTS in expected_keys
+        ):
             outputs = output[:, target_class_idx]
             grads = torch.autograd.grad(
                 outputs, _images, grad_outputs=torch.ones_like(outputs)
@@ -66,7 +78,7 @@ class SaliencyMapGenerator(object):
     def __init__(
         self,
         model: Module = torchvision.models.resnet34(
-            weights=torchvision.models.ResNet34_Weights
+            weights=torchvision.models.ResNet34_Weights.IMAGENET1K_V1
         ),
         device: Optional[DeviceLike] = None,
         dtype: Optional[torch.dtype] = None,

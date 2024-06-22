@@ -7,8 +7,8 @@ import torchvision
 from torch import Tensor
 from torch.nn import Module
 
-from ..util import as_tensor
-from ..typing import DeviceLike, ImageLike
+from image_patriot.util import as_tensor
+from image_patriot.typing import DeviceLike, ImageLike
 
 
 def segmentation_masks(
@@ -16,7 +16,7 @@ def segmentation_masks(
     threshold: float = 0.5,
     model: Module = (
         torchvision.models.detection.maskrcnn_resnet50_fpn(
-            weights=torchvision.models.detection.MaskRCNN_ResNet50_FPN_Weights,
+            weights=torchvision.models.detection.MaskRCNN_ResNet50_FPN_Weights.COCO_V1,
             progress=True,
             num_classes=91,
         )
@@ -38,6 +38,7 @@ def segmentation_masks(
         - "boxes": a tensor of the shape (B, 4), representing bounding boxes. The elements along the 0th axis are the four coordinates defining the top left and bottom right box corners respectively:
 
         __Diagram__
+        ```
         ([0][0], [0][1])-+
         | BOUNDING BOX   |
         |                |
@@ -45,6 +46,7 @@ def segmentation_masks(
         |                |
         |                |
         +-([1][0], [1][1])
+        ```
 
         - "labels": the predicted label of each object instance batched along the 0th axis.
         - "scores": the prediction confidence of each object instance batched along the 0th axis. Will be greater than or equal to `threshold`.

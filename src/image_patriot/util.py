@@ -11,9 +11,10 @@ from numpy.typing import NDArray
 from PIL import Image
 from torch import Tensor
 from torch.nn import Module, Sequential
-from .typing import DeviceLike, ImageLike
+from image_patriot.typing import DeviceLike, ImageLike
 from torch import nn
 import torch.nn.functional as F
+
 
 def as_ndarray(
     image: ImageLike,
@@ -53,7 +54,6 @@ def as_ndarray(
         _image = np.squeeze(_image, 0)
     elif len(_image.shape) == 2:  # if 2d grayscale, add channel dimension
         _image = np.expand_dims(_image, 0)
-
 
     # if channels are not in (C, W, H)
     if len(_image.shape) == 3 and _image.shape[0] not in {1, 3}:
@@ -97,7 +97,11 @@ def as_tensor(
         )
 
     _image_array: Final[NDArray] = as_ndarray(image, batched=batched)
-    _image: Final[Tensor] = torch.from_numpy(_image_array).to(device=device, dtype=dtype).requires_grad_(requires_grad)
+    _image: Final[Tensor] = (
+        torch.from_numpy(_image_array)
+        .to(device=device, dtype=dtype)
+        .requires_grad_(requires_grad)
+    )
 
     return _image
 
@@ -153,14 +157,20 @@ def rgb_to_yiq(x: torch.Tensor) -> torch.Tensor:
     """Converts a batch of RGB images to a batch of YIQ images.
 
     :param x Batch of images with shape (N, 3, H, W) in RGB colour space.
-        
+
     :returns: Batch of images with shape (N, 3, H, W) in YIQ colour space.
     """
-    yiq_weights: Final[Tensor] = torch.tensor([
-        [0.299, 0.587, 0.114],
-        [0.5959, -0.2746, -0.3213],
-        [0.2115, -0.5227, 0.3112]], dtype=x.dtype, device=x.device).t()
+    yiq_weights: Final[Tensor] = torch.tensor(
+        [
+            [0.299, 0.587, 0.114],
+            [0.5959, -0.2746, -0.3213],
+            [0.2115, -0.5227, 0.3112],
+        ],
+        dtype=x.dtype,
+        device=x.device,
+    ).t()
     return torch.matmul(x.permute(0, 2, 3, 1), yiq_weights).permute(0, 3, 1, 2)
+
 
 class ColorConv(nn.Module):
     """To get Color convolution module.
@@ -180,7 +190,8 @@ class ColorConv(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor:
         return color_conv(x, self.weight)
-    
+
+
 def gradient_kernel(kernel: Tensor) -> Tensor:
     """To get a `kernel` transformed into a gradient.
 
@@ -190,6 +201,7 @@ def gradient_kernel(kernel: Tensor) -> Tensor:
     """
 
     return torch.stack((kernel, kernel.t())).unsqueeze(1)
+
 
 def color_conv(
     x: Tensor,
@@ -206,6 +218,8 @@ def color_conv(
     """
 
     return F.linear(x.movedim(1, -1), weight, bias).movedim(-1, 1)
+
+
 RGB_TO_YIQ = torch.tensor(
     [
         [0.299, 0.587, 0.114],
@@ -237,6 +251,7 @@ _WEIGHTS = {
     ("RGB", "L"): RGB_TO_LMN[:1],  # VSI
 }
 
+
 def channel_conv(
     x: Tensor,
     kernel: Tensor,
@@ -262,7 +277,8 @@ def channel_conv(
         return F.conv1d(x, kernel, padding=padding, groups=x.shape[-2])
     else:
         return F.linear(x, kernel.expand(x.shape[-1]))
-    
+
+
 def reduce_tensor(x: Tensor, reduction: str = "mean") -> Tensor:
     """To get the reduction of :math:`x`.
 

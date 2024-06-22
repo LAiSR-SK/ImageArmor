@@ -15,10 +15,10 @@ and are implemented by the PAIR code `saliency` module.
 Object segmentation is supported by `Mask-R CNN`.
 """
 
-from .face import face_bounding_box_mask
-from .SaliencyMapGenerator import SaliencyMapGenerator
-from .segmentation import segmentation_masks
-from .util import mask_from_percentile, random_mask
+from image_patriot.mask.face import face_bounding_box_mask
+from image_patriot.mask.saliency import SaliencyMapGenerator
+from image_patriot.mask.segmentation import segmentation_masks
+from image_patriot.mask.util import mask_from_percentile, random_mask
 
 __all__ = [
     "face_bounding_box_mask",

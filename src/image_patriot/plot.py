@@ -60,6 +60,7 @@ def three_point_plane(
     Points are spaced `step_size` apart from each other with optional points within `padding_size` of the margins.
 
     __Diagram__
+    ```
     +----+----+----+----+----+----+
     |  PADDING                    | < step_size
     +    [x2]-+----+----+----+    +
@@ -73,6 +74,7 @@ def three_point_plane(
     +    [x1]-+----+----+----[x3] +
     |                             |
     +----+----+----+----+----+----+
+    ```
 
     :param x_1: the first point in the plane.
     :param x_2: the second point in the plane.

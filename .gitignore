@@ -7,11 +7,6 @@ __pycache__
 # conda environment
 .conda
 
-# documentation
-doc/.doctrees
-doc/html/
-doc/rst/
-
 # figures for presentations
 asset/example
 asset/figure
@@ -26,6 +21,12 @@ data/**/*.pt
 
 data/X/download/*
 !data/X/download/.gitkeep
+
+# documentation
+doc/out
+doc/src
+doc/static
+doc/template
 
 # latex intermediates and outputs
 latex/aux
