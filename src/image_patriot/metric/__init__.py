@@ -11,7 +11,7 @@ Currently supported similarity methods include:
 - `dss_similarity` for `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172>`_
 """
 
-from .similarity import sr_similarity, gsmd_similarity, psnr_similarity, fid_similarity, vif_similarity, dss_similarity
+from image_patriot.metric.similarity import sr_similarity, gsmd_similarity, psnr_similarity, fid_similarity, vif_similarity, dss_similarity
 
 __all__ = [
   "sr_similarity",

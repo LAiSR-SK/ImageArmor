@@ -11,7 +11,7 @@ from enum import Enum
 from torch import Tensor
 from typing import List, Union
 
-from ..typing import MetricLike
+from image_patriot.typing import MetricLike
 
 
 class MetricEnum(Enum):

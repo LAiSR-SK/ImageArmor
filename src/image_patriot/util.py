@@ -11,9 +11,10 @@ from numpy.typing import NDArray
 from PIL import Image
 from torch import Tensor
 from torch.nn import Module, Sequential
-from .typing import DeviceLike, ImageLike
+from image_patriot.typing import DeviceLike, ImageLike
 from torch import nn
 import torch.nn.functional as F
+
 
 def as_ndarray(
     image: ImageLike,

@@ -1,6 +1,6 @@
 # (c) 2024 LAiSR-SK
 # This code is licensed under the MIT license (see LICENSE.md for details)
-"""Types common to library code.
+"""Types common to ImagePatriot code.
 
 Implements the following types:
 - `DeviceLike` for types usable as torch devices (`str` and `torch.device`).
