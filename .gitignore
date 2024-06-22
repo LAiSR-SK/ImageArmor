@@ -24,8 +24,8 @@ data/**/*.tiff
 
 data/**/*.pt
 
-data/X/download
-data/images.db
+data/X/download/*
+!data/X/download/.gitkeep
 
 # log files
 log/**/*.csv
