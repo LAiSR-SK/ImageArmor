@@ -3,6 +3,7 @@
 """Submodule for implementing image perturbations.
 Includes classes and functions related to optimization, objective functions, and metrics.
 """
+
 from image_patriot.attack.objective import DecodedDist, EncodedDist
 from image_patriot.attack.metric import distance, MetricEnum
 from image_patriot.attack.optim import pgd

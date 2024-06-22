@@ -6,6 +6,7 @@ Currently implements:
 - The distance between the encodings of two images
 - The distance between the decodings of the encodings of two images.
 """
+
 from abc import ABC, abstractmethod
 from typing import Final, Optional
 
@@ -20,11 +21,11 @@ from image_patriot.util import as_tensor
 
 
 class ObjectiveFunction(ABC):
-    """Abstract class for defining objective functions.
-    """
+    """Abstract class for defining objective functions."""
+
     _x_grad: Optional[Tensor]
     _value: Optional[Tensor]
-    
+
     @abstractmethod
     def __init__(self) -> None:
         """Initializes the objective function."""
@@ -33,11 +34,11 @@ class ObjectiveFunction(ABC):
     @abstractmethod
     def __call__(self, x: Tensor) -> None:
         """Runs the objective function on `x`.
-        
-        :param x: the `Tensor` to measure with this objective function. 
+
+        :param x: the `Tensor` to measure with this objective function.
         """
         pass
-    
+
     def x_grad(self) -> Tensor:
         """Returns the gradient of the computed objective function with respect to `x` passed in `__call__`.
 
@@ -46,7 +47,9 @@ class ObjectiveFunction(ABC):
         :returns: the gradient of the computed objective function with respect to `x` passed in `__call__`.
         """
         if self._x_grad is None:
-            raise RuntimeError(f"image_patriot.attack.objective.{self.__class__.__name__}.__call__ must be called before accessing x_grad()")
+            raise RuntimeError(
+                f"image_patriot.attack.objective.{self.__class__.__name__}.__call__ must be called before accessing x_grad()"
+            )
         return self._x_grad
 
     def value(self) -> Tensor:
@@ -57,14 +60,22 @@ class ObjectiveFunction(ABC):
         :returns: the computed objective value with respect to `x` passed in `__call__`.
         """
         if self._value is None:
-            raise RuntimeError(f"image_patriot.attack.objective.{self.__class__.__name__}.__call__ must be called before accessing value()")
+            raise RuntimeError(
+                f"image_patriot.attack.objective.{self.__class__.__name__}.__call__ must be called before accessing value()"
+            )
         return self._value
 
 
 class EncodedDist(ObjectiveFunction):
-    """ObjectiveFunction for measuring the distance between a sample `Tensor` encoded with a latent diffusion model's encoder and a similarly encoded target Image.
-    """
-    def __init__(self, model: DiffusionPipeline, target: Optional[ImageLike] = None, metric: MetricLike = 2.0, sample: bool = False):
+    """ObjectiveFunction for measuring the distance between a sample `Tensor` encoded with a latent diffusion model's encoder and a similarly encoded target Image."""
+
+    def __init__(
+        self,
+        model: DiffusionPipeline,
+        target: Optional[ImageLike] = None,
+        metric: MetricLike = 2.0,
+        sample: bool = False,
+    ):
         """Initializes the objective function.
 
         :param model: the latent diffusion model to use for encoding.
@@ -83,7 +94,7 @@ class EncodedDist(ObjectiveFunction):
 
     def __call__(self, x: Tensor) -> None:
         """Measures the value of the objective function and its gradient with respect to `x`. Must be called before `x_grad()` or `value()`
-        
+
         :param x: a tensor which is first encoded, then used in the distance measurement to the encoding of `target` passed in `__init__`.
         """
         x.requires_grad_(True)
@@ -91,17 +102,35 @@ class EncodedDist(ObjectiveFunction):
             _encoded: Tensor = self._model.vae.encode(x).latent_dist.sample()
         else:
             _encoded: Tensor = self._model.vae.encode(x).latent_dist.mean
-        
+
         if self._target is None:
-            _target: Tensor = torch.zeros(_encoded.shape, dtype=_encoded.dtype, device=_encoded.device)
+            _target: Tensor = torch.zeros(
+                _encoded.shape, dtype=_encoded.dtype, device=_encoded.device
+            )
         elif self._sample:
-            _target_tensor: Tensor = as_tensor(self._target, batched=True, dtype=_encoded.dtype, device=_encoded.device)
-            _target: Tensor = self._model.vae.encode(_target_tensor).latent_dist.sample()
+            _target_tensor: Tensor = as_tensor(
+                self._target,
+                batched=True,
+                dtype=_encoded.dtype,
+                device=_encoded.device,
+            )
+            _target: Tensor = self._model.vae.encode(
+                _target_tensor
+            ).latent_dist.sample()
         else:
-            _target_tensor: Tensor = as_tensor(self._target, batched=True, dtype=_encoded.dtype, device=_encoded.device)
-            _target: Tensor = self._model.vae.encode(_target_tensor).latent_dist.mean
-        
-        loss: Final[Tensor] = Tensor(distance(_encoded, _target, self._metric, output_tensor=True))
+            _target_tensor: Tensor = as_tensor(
+                self._target,
+                batched=True,
+                dtype=_encoded.dtype,
+                device=_encoded.device,
+            )
+            _target: Tensor = self._model.vae.encode(
+                _target_tensor
+            ).latent_dist.mean
+
+        loss: Final[Tensor] = Tensor(
+            distance(_encoded, _target, self._metric, output_tensor=True)
+        )
 
         (grad,) = torch.autograd.grad(loss, [x])
 
@@ -109,9 +138,14 @@ class EncodedDist(ObjectiveFunction):
         self._value = loss
 
 
-
 class DecodedDist(ObjectiveFunction):
-    def __init__(self, model: DiffusionPipeline, target: Optional[Tensor] = None, metric: MetricLike = 2.0, sample: bool = True):
+    def __init__(
+        self,
+        model: DiffusionPipeline,
+        target: Optional[Tensor] = None,
+        metric: MetricLike = 2.0,
+        sample: bool = True,
+    ):
         """Initializes the objective function.
 
         :param model: the latent diffusion model to use for autoencoding.
@@ -130,22 +164,33 @@ class DecodedDist(ObjectiveFunction):
 
     def __call__(self, x: Tensor) -> None:
         """Measures the value of the objective function and its gradient with respect to `x`. Must be called before `x_grad()` or `value()`
-        
+
         :param x: a tensor which is autoencoded, then used in the distance measurement to the `target` passed in `__init__`.
         """
         x.requires_grad_(True)
         if self._sample:
             _decoded: Tensor = self._model.vae(x).sample
         else:
-            _encoded: Final[Tensor] = self._model.vae.encode(x).latent_dist.mean
+            _encoded: Final[Tensor] = self._model.vae.encode(
+                x
+            ).latent_dist.mean
             _decoded: Tensor = self._model.vae.decode(_encoded).sample
-        
-        if self._target is None:
-            _target: Tensor = torch.zeros(_decoded.shape, dtype=_decoded.dtype, device=_decoded.device)
-        else:
-            _target: Tensor = as_tensor(self._target, batched=True, dtype=_decoded.dtype, device=_decoded.device)
 
-        loss: Final[Tensor] = Tensor(distance(_decoded, _target, self._metric, output_tensor=True))
+        if self._target is None:
+            _target: Tensor = torch.zeros(
+                _decoded.shape, dtype=_decoded.dtype, device=_decoded.device
+            )
+        else:
+            _target: Tensor = as_tensor(
+                self._target,
+                batched=True,
+                dtype=_decoded.dtype,
+                device=_decoded.device,
+            )
+
+        loss: Final[Tensor] = Tensor(
+            distance(_decoded, _target, self._metric, output_tensor=True)
+        )
 
         (grad,) = torch.autograd.grad(loss, [x])
 

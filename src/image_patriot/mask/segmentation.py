@@ -16,7 +16,7 @@ def segmentation_masks(
     threshold: float = 0.5,
     model: Module = (
         torchvision.models.detection.maskrcnn_resnet50_fpn(
-            weights=torchvision.models.detection.MaskRCNN_ResNet50_FPN_Weights,
+            weights=torchvision.models.detection.MaskRCNN_ResNet50_FPN_Weights.COCO_V1,
             progress=True,
             num_classes=91,
         )

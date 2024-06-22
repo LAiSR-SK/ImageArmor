@@ -16,7 +16,7 @@ Object segmentation is supported by `Mask-R CNN`.
 """
 
 from image_patriot.mask.face import face_bounding_box_mask
-from image_patriot.mask.SaliencyMapGenerator import SaliencyMapGenerator
+from image_patriot.mask.saliency import SaliencyMapGenerator
 from image_patriot.mask.segmentation import segmentation_masks
 from image_patriot.mask.util import mask_from_percentile, random_mask
 

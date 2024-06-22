@@ -3,10 +3,10 @@
 """Code for comparing the similarity between two images.
 
 Currently implements the following measures using `skimage`:
-- `Structural Similarity <https://ieeexplore.ieee.org/document/1284395>`_ (SR).
-- `Gradient Magnitude Similarity Deviation <https://arxiv.org/pdf/1308.3052>`_ (GSMD).
-- `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf>`_ (FID).
-- `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172>`_ (DSS).
+- `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`__ (SR).
+- `Gradient Magnitude Similarity Deviation <https://arxiv.org/pdf/1308.3052/>`__ (GSMD).
+- `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf/>`__ (FID).
+- `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172/>`__ (DSS).
 """
 
 from typing import Final
@@ -28,7 +28,7 @@ from image_patriot.util import as_ndarray, as_tensor, rgb_to_yiq
 
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
-    """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`_ (SR) between two images. Implemented used `skimage`.
+    """Gives the `Structural Similarity <https://ieeexplore.ieee.org/document/1284395/>`__ (SR) between two images. Implemented used `skimage`.
 
     :param image1: the first image to compare. Can be a Pillow image, torch Tensor, or NDArray.
     :param image2: the second image to compare. Can be a Pillow image, torch Tensor, or NDArray.
@@ -46,8 +46,8 @@ def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
 def gsmd_similarity(
     reference: ImageLike, distortion: ImageLike, t: int = 170
 ) -> float:
-    """Gives the `Gradient Magnitude Similarity Deviation <https://arxiv.org/pdf/1308.3052>`_ (GSMD) between a reference image and a distortion.
-    Implementation taken from `IQA-Optimization<https://github.com/dingkeyan93/IQA-optimization/blob/master/IQA_pytorch/GMSD.py>`_ and `IQA-torch <https://github.com/chaofengc/IQA-PyTorch/blob/main/pyiqa/archs/gmsd_arch.py>`_.
+    """Gives the `Gradient Magnitude Similarity Deviation <https://arxiv.org/pdf/1308.3052/>`__ (GSMD) between a reference image and a distortion.
+    Implementation taken from `IQA-Optimization <https://github.com/dingkeyan93/IQA-optimization/blob/master/IQA_pytorch/GMSD.py/>`__ and `IQA-torch <https://github.com/chaofengc/IQA-PyTorch/blob/main/pyiqa/archs/gmsd_arch.py>`_.
 
     :param reference: the reference image to compare. Can be a PIllow image, torch Tensor, or NDArray.
     :param distortion: the distortion image to compare. Can be a Pillow image, torch Tensor, or NDArray.
@@ -116,9 +116,9 @@ def psnr_similarity(
     reduction: str = "mean",
     convert_to_greyscale: bool = False,
 ) -> float:
-    """Computes the `Peak Signal-to-Noise Ratio <https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio>`_ (PSNR).
+    """Computes the `Peak Signal-to-Noise Ratio <https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio/>`__ (PSNR).
     Supports both greyscale and color images with RGB channel order.
-    Implementation taken from `piq<https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py>`_.
+    Implementation taken from `piq <https://github.com/photosynthesis-team/piq/blob/master/piq/psnr.py/>`__.
 
     :param x: An input image. Can be a torch Tensor, Pillow Image, or NDArray.
     :param y: A target image. Can be a torch Tensor, Pillow Image, or NDArray.
@@ -161,13 +161,13 @@ def psnr_similarity(
 def fid_similarity(
     fake: ImageLike, real: ImageLike, feature: int = 64
 ) -> float:
-    """Computes the `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf>`_ (FID).
+    """Computes the `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf/>`__ (FID).
     Supports both greyscale and color images with RGB channel order.
-    Implementation taken from `torcheval<https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html>`_.
+    Implementation taken from `torcheval <https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html/>`__.
 
     :param fake: an input image. Can be a torch Tensor, Pillow Image, or NDArray.
     :param real: a target image. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param feature: the layer of the `inceptionv3<https://en.wikipedia.org/wiki/Inceptionv3>`_ model to use for extraction. Can be any of {64, 192, 768, 2048}. Defaults to `64`.
+    :param feature: the layer of the `inceptionv3 <https://en.wikipedia.org/wiki/Inceptionv3/>`__ model to use for extraction. Can be any of {64, 192, 768, 2048}. Defaults to `64`.
 
     :returns: the FID index of similarity between two images.
     """
@@ -192,9 +192,9 @@ def fid_similarity(
 
 
 def vif_similarity(image1: ImageLike, image2: ImageLike) -> float:
-    """Compute `Visual Information Fidelity <https://ieeexplore.ieee.org/abstract/document/1576816>`_ (VIF).
+    """Compute `Visual Information Fidelity <https://ieeexplore.ieee.org/abstract/document/1576816/>`__ (VIF).
     Supports both greyscale and color images with RGB channel order.
-    Implementation taken from `torchmetrics<https://lightning.ai/docs/torchmetrics/stable/image/visual_information_fidelity.html>`_.
+    Implementation taken from `torchmetrics <https://lightning.ai/docs/torchmetrics/stable/image/visual_information_fidelity.html/>`__.
 
     :param image1: an input image. Can be a torch Tensor, Pillow Image, or NDArray.
     :param image2: a target image. Can be a torch Tensor, Pillow Image, or NDArray.
@@ -216,12 +216,11 @@ def dss_similarity(
     sigma_similarity: float = 1.5,
     percentile: float = 0.05,
 ) -> float:
-    """Computes the `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172>`_ (DSS) for a batch of images.
-    Implementation taken from `piqa<https://github.com/photosynthesis-team/piq/blob/master/piq/dss.py#L181>`_
+    """Computes the `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172/>`__ (DSS) for a batch of images.
+    Implementation taken from `piqa <https://github.com/photosynthesis-team/piq/blob/master/piq/dss.py#L181/>`__
     :param x An input image. Can be a torch Tensor, Pillow Image, or NDArray.
     :param y An input image. Can be a torch Tensor, Pillow Image, or NDArray.
-    :reduction Specifies the reduction type:
-        ``'none'`` | ``'mean'`` | ``'sum'``. Default:``'mean'``
+    :reduction Specifies the reduction type as ``'none'`` | ``'mean'`` | ``'sum'``. Defaults to ``'mean'``.
     :param dct_size: Size of blocks in 2D Discrete Cosine Transform. DCT sizes must be in (0, input size].
     :param sigma_weight: STD of gaussian that determines the proportion of weight given to low freq and high freq. Defaults to 1.55.
     :param kernel_size: Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size]. Defaults to 3.

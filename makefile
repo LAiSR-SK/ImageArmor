@@ -28,6 +28,7 @@ help:  ## Show this help. See README.md for more details.
 
 format:  ## Format the project using ruff. References the pyproject.toml file in the project directory. Will require ruff run (see CONTRIBUTING.md).
 	ruff check . --fix
+	ruff format .
 
 check:  ## Check the project formatting and types with ruff and pyright respectively. References the pyproject.toml in the project root directory. WIll require ruff and pyright to run (see CONTRIBUTING.md).
 	$(MAKE) check-format
@@ -35,11 +36,9 @@ check:  ## Check the project formatting and types with ruff and pyright respecti
 
 doc:  ## Build the project documentation and place it in doc/html and doc/rst. Requires the Sphinx package to run (see CONTRIBUTING.md).
 	cd $(CURDIR) &&\
-	if [ -e $(DOC_PATH)html ]; then rm -r $(DOC_PATH)html; fi &&\
-	if [ -e $(DOC_PATH)rst ]; then rm -r $(DOC_PATH)rst; fi &&\
-	sphinx-apidoc $(SRC_PATH) -o $(DOC_PATH)rst &&\
-	sphinx-apidoc . -o $(DOC_PATH)rst &&\
-	sphinx-build -c $(DOC_PATH) $(DOC_PATH)rst $(DOC_PATH)html
+	SPHINX_APIDOC_OPTIONS=members,show-inheritance &&\
+	sphinx-apidoc -o $(DOC_PATH)src $(IMAGE_PATRIOT_PATH) &&\
+	sphinx-build -c $(DOC_PATH) $(DOC_PATH)src $(DOC_PATH)out
 
 clear-output:  ## Clear outputs in the data/ directory. Removes all files in data/mask, data/saliency_maps, data/X_adv, and data/Y.
 	rm $(DATA_MASK_PATH)* || true
