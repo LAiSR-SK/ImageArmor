@@ -27,6 +27,10 @@ data/**/*.pt
 data/X/download/*
 !data/X/download/.gitkeep
 
+# latex intermediates and outputs
+latex/aux
+latex/out
+
 # log files
 log/**/*.csv
 log/**/*.log
