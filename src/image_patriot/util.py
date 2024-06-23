@@ -6,14 +6,14 @@ from typing import Final, Optional, Type
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 import torchvision.transforms as transforms
 from numpy.typing import NDArray
 from PIL import Image
-from torch import Tensor
+from torch import Tensor, nn
 from torch.nn import Module, Sequential
+
 from image_patriot.typing import DeviceLike, ImageLike
-from torch import nn
-import torch.nn.functional as F
 
 
 def as_ndarray(

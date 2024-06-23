@@ -9,19 +9,17 @@ Currently implements the following measures using `skimage`:
 - `DCT Subband Similarity index <https://ieeexplore.ieee.org/document/7351172/>`__ (DSS).
 """
 
+import math
 from typing import Final
 
 import torch
 import torchmetrics
-import math
-
 from numpy.typing import NDArray
 from skimage.metrics import structural_similarity
-
 from torch import Tensor
 from torch.nn import functional as F
-from torchmetrics.image.fid import FrechetInceptionDistance
 from torchmetrics.image import VisualInformationFidelity
+from torchmetrics.image.fid import FrechetInceptionDistance
 
 from image_patriot.typing import DeviceLike, ImageLike
 from image_patriot.util import as_ndarray, as_tensor, rgb_to_yiq

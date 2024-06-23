@@ -9,7 +9,6 @@ import torch
 from torch import Tensor
 from torch.autograd import Variable
 from torch.nn import Module
-
 from tqdm import tqdm
 
 from image_patriot.util import as_tensor
