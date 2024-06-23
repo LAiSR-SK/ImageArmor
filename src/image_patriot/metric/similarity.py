@@ -53,8 +53,8 @@ def gsmd_similarity(
 
     :return: the GSMD score between `reference` and `distortion`.
     """
-    _reference: Tensor = as_tensor(reference, batched=True) * 255
-    _distortion: Tensor = as_tensor(distortion, batched=True) * 255
+    _reference: Final[Tensor] = as_tensor(reference, batched=True) * 255
+    _distortion: Final[Tensor] = as_tensor(distortion, batched=True) * 255
 
     _dtype: torch.dtype = _distortion.dtype
     _device: DeviceLike = _distortion.device
@@ -161,7 +161,7 @@ def fid_similarity(
 ) -> float:
     """Computes the `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf/>`__ (FID).
     Supports both greyscale and color images with RGB channel order.
-    Implementation taken from `torcheval <https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html/>`__.
+    Implementation taken from `torcheval <https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html>`__.
 
     :param fake: an input image. Can be a torch Tensor, Pillow Image, or NDArray.
     :param real: a target image. Can be a torch Tensor, Pillow Image, or NDArray.
