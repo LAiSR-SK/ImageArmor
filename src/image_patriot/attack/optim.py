@@ -1,6 +1,5 @@
 # (c) 2023 MadryLab and (c) 2024 LAiSR-SK
 # This code is licensed under the MIT license (see LICENSE.md for details)
-
 """Includes methods for adversarial attack on images with masks.
 
 Currently included methods are:
