@@ -10,9 +10,8 @@ Currently implements:
 from abc import ABC, abstractmethod
 from typing import Final, Optional
 
-from diffusers import DiffusionPipeline
-
 import torch
+from diffusers import DiffusionPipeline
 from torch import Tensor
 
 from image_patriot.attack.metric import distance

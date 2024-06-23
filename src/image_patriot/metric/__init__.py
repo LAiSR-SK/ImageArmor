@@ -12,12 +12,12 @@ Currently supported similarity methods include:
 """
 
 from image_patriot.metric.similarity import (
-    sr_similarity,
+    dss_similarity,
+    fid_similarity,
     gsmd_similarity,
     psnr_similarity,
-    fid_similarity,
+    sr_similarity,
     vif_similarity,
-    dss_similarity,
 )
 
 __all__ = [

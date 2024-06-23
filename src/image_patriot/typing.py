@@ -9,6 +9,7 @@ Implements the following types:
 """
 
 from typing import Union
+
 from numpy.typing import NDArray
 from PIL.Image import Image
 from torch import Tensor, device

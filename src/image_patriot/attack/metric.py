@@ -6,11 +6,12 @@ Currently implements all p-norm distances as well as the following special dista
 - `cosine similarity <https://en.wikipedia.org/wiki/Cosine_similarity>`_.
 """
 
+from enum import Enum
+from typing import List, Union
+
 import torch
 import torch.nn as nn
-from enum import Enum
 from torch import Tensor
-from typing import List, Union
 
 from image_patriot.typing import MetricLike
 

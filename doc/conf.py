@@ -2,7 +2,7 @@
 # This code is licensed under the MIT license (see LICENSE.md for details)
 import os
 import sys
-from typing import Dict, Final, List, Tuple, Optional
+from typing import Dict, Final, List, Optional, Tuple
 
 sys.path.insert(0, os.path.abspath("../src/"))
 
