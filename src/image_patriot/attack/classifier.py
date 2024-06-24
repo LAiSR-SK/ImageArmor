@@ -11,7 +11,7 @@ from torch.autograd import Variable
 from torch.nn import Module
 from tqdm import tqdm
 
-from image_patriot.util import as_tensor
+from image_patriot.transform import as_tensor
 
 
 def zero_gradients(x: Union[Iterable, Tensor]):

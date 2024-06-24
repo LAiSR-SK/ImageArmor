@@ -21,8 +21,8 @@ from torch.nn import functional as F
 from torchmetrics.image import VisualInformationFidelity
 from torchmetrics.image.fid import FrechetInceptionDistance
 
+from image_patriot.transform import as_ndarray, as_tensor, rgb_to_yiq
 from image_patriot.typing import DeviceLike, ImageLike
-from image_patriot.util import as_ndarray, as_tensor, rgb_to_yiq
 
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
