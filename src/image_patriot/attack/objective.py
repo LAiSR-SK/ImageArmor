@@ -15,8 +15,8 @@ from diffusers import DiffusionPipeline
 from torch import Tensor
 
 from image_patriot.attack.metric import distance
+from image_patriot.transform import as_tensor
 from image_patriot.typing import ImageLike, MetricLike
-from image_patriot.util import as_tensor
 
 
 class ObjectiveFunction(ABC):

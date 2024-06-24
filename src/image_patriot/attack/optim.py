@@ -13,8 +13,8 @@ from torch import Tensor
 from tqdm import tqdm
 
 from image_patriot.attack.objective import ObjectiveFunction
+from image_patriot.transform import as_tensor
 from image_patriot.typing import DeviceLike, ImageLike
-from image_patriot.util import as_tensor
 
 
 def pgd(

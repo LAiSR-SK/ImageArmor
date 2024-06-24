@@ -11,8 +11,8 @@ from numpy.typing import NDArray
 from torch import Tensor
 from torchvision.utils import draw_bounding_boxes
 
+from image_patriot.transform import as_pillow
 from image_patriot.typing import DeviceLike, ImageLike
-from image_patriot.util import as_pillow
 
 
 def face_bounding_box_mask(
