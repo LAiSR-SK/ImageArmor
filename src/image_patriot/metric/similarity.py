@@ -22,7 +22,12 @@ from torchmetrics.image import VisualInformationFidelity
 from torchmetrics.image.fid import FrechetInceptionDistance
 
 from image_patriot.transform import as_ndarray, as_tensor, rgb_to_yiq
+from image_patriot.transform.conv import ColorConv, channel_conv
+from image_patriot.transform.filter import sdsp, sdsp_filter
+from image_patriot.transform.grad import gradient_kernel
+from image_patriot.transform.shape import _downsample
 from image_patriot.typing import DeviceLike, ImageLike
+from image_patriot.util import l2_norm, reduce_tensor
 
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
@@ -453,3 +458,82 @@ def dss_similarity(
             f"image_patriot.similarity.dss_similarity received unknown reduction {reduction}. Expected one of {'none', 'mean', 'sum'}"
         )
     return dss_val.item()
+
+def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, kernel: Tensor = None, reduction: str = 'mean', **kwargs) -> Tensor:
+    """Computes the Visual Saliency-based Index https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8515201`__ (VSI) for image quality assessment.
+    
+    :param x: Input image tensor.
+    :param y: Target image tensor.
+    :param chromatic: Boolean flag to indicate if chromatic conversion is needed. Defaults to True.
+    :param downsample: Boolean flag to indicate if downsampling is needed. Defaults to True.
+    :param kernel: Optional kernel tensor. If None, a gradient kernel is used.
+    :param reduction: Specifies the reduction to apply to the output. Defaults to 'mean'.
+    :param kwargs: Additional keyword arguments.
+    
+    :returns: The VSI index of similarity between two images.
+    """
+    if kernel is None:
+        #To get the Scharr kernel <https://wikipedia.org/wiki/Scharr_operator>_.
+        scharr_kernel = torch.outer(
+        torch.tensor([3.0, 10.0, 3.0]) / 16,
+        torch.tensor([1.0, 0.0, -1.0]),
+        )   
+        kernel = gradient_kernel(scharr_kernel)
+
+    convert = ColorConv('RGB', 'LMN' if chromatic else 'L')
+    value_range: float = kwargs.get('value_range', 1.0)
+
+    # Downsample
+    if downsample:
+        x = _downsample(x, 256)
+        y = _downsample(y, 256)
+
+    # Visual saliency
+    filtr = sdsp_filter(x)
+
+    vs_x = sdsp(x, filtr, value_range)
+    vs_y = sdsp(y, filtr, value_range)
+
+    # RGB to L(MN)
+    x = convert(x)
+    y = convert(y)
+
+    # VSI
+    c1: float = 1.27
+    c2: float = 386 / 255 ** 2
+    c3: float = 130 / 255 ** 2
+    alpha: float = 0.4
+    beta: float = 0.02
+    c2 *= value_range ** 2
+    c3 *= value_range ** 2
+
+    l_x, l_y = x[:, :1], y[:, :1]
+
+    # Visual saliency similarity
+    vs_m = torch.max(vs_x, vs_y)
+    s_vs = (2 * vs_x * vs_y + c1) / (vs_x ** 2 + vs_y ** 2 + c1)
+
+    # Gradient magnitude similarity
+    pad = kernel.shape[-1] // 2
+
+    g_x = l2_norm(channel_conv(l_x, kernel, padding=pad), dim=1)
+    g_y = l2_norm(channel_conv(l_y, kernel, padding=pad), dim=1)
+
+    s_g = (2 * g_x * g_y + c2) / (g_x ** 2 + g_y ** 2 + c2)
+
+    # Chrominance similarity
+    if x.shape[1] == 3:
+        mn_x, mn_y = x[:, 1:], y[:, 1:]
+
+        s_c = (2 * mn_x * mn_y + c3) / (mn_x ** 2 + mn_y ** 2 + c3)
+        s_c = s_c.prod(dim=1)
+
+        s_c = torch.complex(s_c, torch.zeros_like(s_c))
+        s_c_beta = (s_c ** beta).real
+
+        s_vs = s_vs * s_c_beta
+
+    # Visual Saliency-based Index
+    s = s_vs * s_g ** alpha
+    vsi = (s * vs_m).sum(dim=(-1, -2)) / vs_m.sum(dim=(-1, -2))
+    return reduce_tensor(vsi, reduction)
