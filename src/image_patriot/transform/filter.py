@@ -1,0 +1,125 @@
+from typing import Tuple
+
+import torch
+import torch.fft as fft
+from torch import Tensor
+
+from image_patriot.util import l2_norm, rgb_to_xyz, xyz_to_lab
+
+
+def sdsp_filter(
+    x: Tensor,
+    omega_0: float = 0.021,
+    sigma_f: float = 1.34,
+) -> Tensor:
+    """Returns the log-Gabor filter for the sdsp function.
+    
+    :param x: An input tensor of shape (*, H, W).
+    :param omega_0: The center frequency of the log-Gabor filter. Defaults to 0.021.
+    :param sigma_f: The standard deviation of the log-Gabor filter. Defaults to 1.34.
+    
+    :returns: The filter tensor of shape (H, W).
+    """
+    r, _ = filter_grid(x)
+    filtr = log_gabor(r, omega_0, sigma_f)
+    filtr = filtr * (r <= 0.5)  # low-pass filter
+
+    return filtr
+def filter_grid(x: Tensor) -> Tuple[Tensor, Tensor]:
+    """Gets the (quadrant-shifted) frequency grid for the input tensor.
+    
+    :param x: An input tensor of shape (*, H, W).
+    
+    :returns: A tuple of two tensors: the radius and phase tensors, both of shape (H, W).
+    """
+    H, W = x.shape[-2:]
+
+    u = (torch.arange(H).to(x) - H // 2) / (H - H % 2)
+    v = (torch.arange(W).to(x) - W // 2) / (W - W % 2)
+
+    u = fft.ifftshift(u)[:, None]
+    v = fft.ifftshift(v)[None, :]
+
+    r = torch.sqrt(u ** 2 + v ** 2)
+    phi = torch.atan2(-v, u)
+
+    return r, phi
+
+def log_gabor(f: Tensor, f_0: float, sigma_f: float) -> Tensor:
+    """To get the log-Gabor filter of :math:`f` <https://wikipedia.org/wiki/Log_Gabor_filter>_.
+
+        :param f: A frequency tensor, :math:`(*,)`.
+        :param f_0: The center frequency :math:`f_0`.
+        :param sigma_f: The bandwidth (log-)deviation :math:`\sigma_f`.
+
+        :return The filter tensor, :math:`(*,)`.
+    """
+    return torch.exp(-(f / f_0).log() ** 2 / (2 * sigma_f ** 2))
+
+def sdsp_filter(
+    x: Tensor,
+    omega_0: float = 0.021,
+    sigma_f: float = 1.34,
+) -> Tensor:
+    """Returns the log-Gabor filter for the sdsp function.
+    
+    :param x: An input tensor of shape (*, H, W).
+    :param omega_0: The center frequency of the log-Gabor filter. Defaults to 0.021.
+    :param sigma_f: The standard deviation of the log-Gabor filter. Defaults to 1.34.
+    
+    :returns: The filter tensor of shape (H, W).
+    """
+    r, _ = filter_grid(x)
+    filtr = log_gabor(r, omega_0, sigma_f)
+    filtr = filtr * (r <= 0.5)  # low-pass filter
+
+    return filtr
+
+def sdsp(
+    x: Tensor,
+    filtr: Tensor,
+    value_range: float = 1.0,
+    sigma_c: float = 0.001,
+    sigma_d: float = 145.0,
+) -> Tensor:
+    """Detects salient regions from the input tensor.
+    
+    :param x: An input tensor of shape (N, 3, H, W).
+    :param filtr: The frequency domain filter of shape (H, W).
+    :param value_range: The value range L of the input (usually 1 or 255). Defaults to 1.0.
+    :param sigma_c: Parameter for the color prior. Defaults to 0.001.
+    :param sigma_d: Parameter for the location prior. Defaults to 145.0.
+    
+    :returns: The visual saliency tensor of shape (N, H, W).
+    """
+    x_lab = xyz_to_lab(rgb_to_xyz(x, value_range))
+
+    # Frequency prior
+    x_f = fft.ifft2(fft.fft2(x_lab) * filtr).real
+    s_f = l2_norm(x_f, dim=1)
+
+    # Color prior
+    x_ab = x_lab[:, 1:]
+
+    lo = x_ab.flatten(-2).min(dim=-1).values
+    up = x_ab.flatten(-2).max(dim=-1).values
+
+    lo = lo.reshape(lo.shape + (1, 1))
+    up = up.reshape(lo.shape)
+
+    x_ab = (x_ab - lo) / (up - lo + 1e-8)
+
+    s_c = 1 - torch.exp(-x_ab.square().sum(dim=1) / sigma_c ** 2)
+
+    # Location prior
+    a, b = [
+        torch.arange(n).to(x) - (n - 1) / 2
+        for n in x.shape[-2:]
+    ]
+
+    s_d = torch.exp(-(a[None, :] ** 2 + b[:, None] ** 2) / sigma_d ** 2)
+
+    # Visual saliency
+    vs = s_f * s_c * s_d
+
+    return vs
