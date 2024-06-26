@@ -540,7 +540,6 @@ def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, k
 
 def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, reduction: str = 'mean', **kwargs) -> Tensor:
     
-    x = as_tensor(x)
     # Convert the color space of the input images
     convert = ColorConv('RGB', 'YIQ' if chromatic else 'Y')
     value_range = kwargs.get('value_range', 1.0)
