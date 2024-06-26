@@ -537,3 +537,93 @@ def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, k
     s = s_vs * s_g ** alpha
     vsi = (s * vs_m).sum(dim=(-1, -2)) / vs_m.sum(dim=(-1, -2))
     return reduce_tensor(vsi, reduction)
+
+def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, reduction: str = 'mean', **kwargs) -> Tensor:
+    
+    x = as_tensor(x)
+    # Convert the color space of the input images
+    convert = ColorConv('RGB', 'YIQ' if chromatic else 'Y')
+    value_range = kwargs.get('value_range', 1.0)
+
+    # Downsample the input images if required
+    if downsample:
+        x = F.avg_pool2d(x, 2, ceil_mode=True)
+        y = F.avg_pool2d(y, 2, ceil_mode=True)
+
+    # Convert the color space of the input images
+    x = convert(x)
+    y = convert(y)
+
+    # Constants for the calculation
+    n_kernels: int = 3  # Number of kernels
+    c: float = 30 / 255 ** 2  # Constant for the gradient similarity calculation
+    alpha: float = 4.2  # Constant for the sigmoid function
+    c *= value_range ** 2  # Adjust the constant 'c' based on the value range
+
+    # Separate the Y channel from the input images
+    y_x, y_y = x[:, :1], y[:, :1]
+
+    # List to store the gradient similarities
+    gs = []
+
+    # Loop over the number of kernels
+    for j in range(1, n_kernels + 1):
+        kernel_size = int(2 ** j)  # Size of the kernel
+
+        # Calculate the Haar wavelet kernel
+        haar_kernel = torch.outer(
+         torch.ones(kernel_size) / kernel_size,
+        torch.tensor([1.0, -1.0]).repeat_interleave(kernel_size // 2))
+
+        # Apply the gradient to the Haar wavelet kernel
+        kernel = gradient_kernel(haar_kernel).to(x.device)
+
+        # Apply the Haar filter (gradient)
+        pad = kernel_size // 2
+        g_x = channel_conv(y_x, kernel, padding=pad)[..., 1:, 1:].abs()
+        g_y = channel_conv(y_y, kernel, padding=pad)[..., 1:, 1:].abs()
+
+        # Calculate the gradient similarity and add it to the list
+        if j < n_kernels:
+            gs.append((2 * g_x * g_y + c) / (g_x ** 2 + g_y ** 2 + c))
+        else:
+            gs.append(g_x)
+            gs.append(g_y)
+
+    # Calculate the local similarities
+    ls = torch.stack(gs[:-2], dim=-1).mean(dim=-1)  # (N, 2, H, W)
+
+    # Calculate the weights
+    w = torch.maximum(gs[-2], gs[-1])  # (N, 2, H, W)
+
+    # If the input images have 3 channels (RGB)
+    if x.shape[1] == 3:
+        # Separate the IQ channels from the input images
+        iq_x, iq_y = x[:, 1:], y[:, 1:]
+
+        # Apply the mean filter to the IQ channels
+        m_x = F.avg_pool2d(iq_x, 2, stride=1, padding=1)[..., 1:, 1:].abs()
+        m_y = F.avg_pool2d(iq_y, 2, stride=1, padding=1)[..., 1:, 1:].abs()
+
+        # Calculate the chromatic similarities
+        cs = (2 * m_x * m_y + c) / (m_x ** 2 + m_y ** 2 + c)
+
+        # Calculate the local similarities
+        ls = torch.cat((ls, cs.mean(dim=1, keepdim=True)), dim=1)  # (N, 3, H, W)
+
+        # Calculate the weights
+        w = torch.cat((w, w.mean(dim=1, keepdim=True)), dim=1)  # (N, 3, H, W)
+
+    # Apply the sigmoid function to the local similarities
+    hs = torch.sigmoid(ls * alpha)
+
+    # Calculate the HaarPSI
+    hpsi = (hs * w).sum(dim=(-1, -2, -3)) / w.sum(dim=(-1, -2, -3))
+    hpsi_l = (torch.logit(hpsi) / alpha) ** 2
+
+    # Return the reduced tensor
+    return reduce_tensor(hpsi_l, reduction)
+
+
+
+
