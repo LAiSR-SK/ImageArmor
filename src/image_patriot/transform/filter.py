@@ -25,6 +25,7 @@ def sdsp_filter(
     filtr = filtr * (r <= 0.5)  # low-pass filter
 
     return filtr
+
 def filter_grid(x: Tensor) -> Tuple[Tensor, Tensor]:
     """Gets the (quadrant-shifted) frequency grid for the input tensor.
     
