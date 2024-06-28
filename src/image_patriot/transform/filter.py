@@ -4,7 +4,8 @@ import torch
 import torch.fft as fft
 from torch import Tensor
 
-from image_patriot.util import l2_norm, rgb_to_xyz, xyz_to_lab
+from image_patriot.transform.conv import rgb_to_xyz, xyz_to_lab
+from image_patriot.util import l2_norm
 
 
 def filter_grid(x: Tensor) -> Tuple[Tensor, Tensor]:
