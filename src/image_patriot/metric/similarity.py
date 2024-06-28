@@ -10,7 +10,7 @@ Currently implements the following measures using `skimage`:
 """
 
 import math
-from typing import Final
+from typing import Final, Optional
 
 import torch
 import torchmetrics
@@ -459,7 +459,7 @@ def dss_similarity(
         )
     return dss_val.item()
 
-def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, kernel: Tensor = None, reduction: str = 'mean', **kwargs) -> Tensor:
+def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, kernel: Optional[Tensor] = None, reduction: str = 'mean', **kwargs) -> Tensor:
     """Computes the Visual Saliency-based Index https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8515201`__ (VSI) for image quality assessment.
     
     :param x: Input image tensor.

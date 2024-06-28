@@ -7,25 +7,6 @@ from torch import Tensor
 from image_patriot.util import l2_norm, rgb_to_xyz, xyz_to_lab
 
 
-def sdsp_filter(
-    x: Tensor,
-    omega_0: float = 0.021,
-    sigma_f: float = 1.34,
-) -> Tensor:
-    """Returns the log-Gabor filter for the sdsp function.
-    
-    :param x: An input tensor of shape (*, H, W).
-    :param omega_0: The center frequency of the log-Gabor filter. Defaults to 0.021.
-    :param sigma_f: The standard deviation of the log-Gabor filter. Defaults to 1.34.
-    
-    :returns: The filter tensor of shape (H, W).
-    """
-    r, _ = filter_grid(x)
-    filtr = log_gabor(r, omega_0, sigma_f)
-    filtr = filtr * (r <= 0.5)  # low-pass filter
-
-    return filtr
-
 def filter_grid(x: Tensor) -> Tuple[Tensor, Tensor]:
     """Gets the (quadrant-shifted) frequency grid for the input tensor.
     
@@ -51,7 +32,7 @@ def log_gabor(f: Tensor, f_0: float, sigma_f: float) -> Tensor:
 
         :param f: A frequency tensor, :math:`(*,)`.
         :param f_0: The center frequency :math:`f_0`.
-        :param sigma_f: The bandwidth (log-)deviation :math:`\sigma_f`.
+        :param sigma_f: The bandwidth (log-)deviation.
 
         :return The filter tensor, :math:`(*,)`.
     """
