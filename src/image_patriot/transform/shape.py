@@ -32,17 +32,18 @@ def square_crop(image: Tensor, size: int) -> Tensor:
 
     return transform(image)
 
-def _downsample(x: Tensor, resolution: int = 256) -> Tensor:
-    """Downsamples an input tensor to a target resolution.
-    
-    :param x: Input tensor of shape (N, C, H, W).
-    :param resolution: The target resolution R. Defaults to 256.
-    
-    :returns: The downsampled tensor of shape (N, C, H/f, W/f), where f = floor(min(H, W) / R).
-    """
-    N, C, H, W = x.shape
 
-    factor: int = math.floor(min(H, W) / resolution)
+def downsample(x: Tensor, resolution: int = 256) -> Tensor:
+    """Downsamples `x` tensor to a target resolution.
+
+    :param x: input tensor of shape (N, C, H, W).
+    :param resolution: the target resolution R. Defaults to 256.
+
+    :returns: the downsampled tensor of shape (N, C, H/f, W/f), where f = floor(min(H, W) / R).
+    """
+    _, _, H, W = x.shape
+
+    factor: Final[int] = math.floor(min(H, W) / resolution)
 
     if factor > 1:
         return F.avg_pool2d(x, kernel_size=factor, ceil_mode=True)
