@@ -144,11 +144,11 @@ def main() -> None:
 
 
 DATA_SALIENCY_PATH: Final[Path] = (
-    Path("data/X/saliency_map") / "saliency_attack"
+    Path("data/X/saliency_map") / "untargeted_attack"
 )
-DATA_X_ADV_PATH: Final[Path] = Path("data/X_adv/") / "saliency_attack"
+DATA_X_ADV_PATH: Final[Path] = Path("data/X_adv/") / "untargeted_attack"
 DATA_X_PATH: Final[Path] = Path("data/X/")
-DATA_Y_PATH: Final[Path] = Path("data/Y/") / "saliency_attack"
+DATA_Y_PATH: Final[Path] = Path("data/Y/") / "untargeted_attack"
 LOG_PATH: Final[Path] = Path("log")
 
 PROMPT: Final[str] = "{class_name} in the rain"
@@ -200,8 +200,6 @@ DIFFUSER: Final[DiffusionPipeline] = (
         safety_checker=None,
     ).to("cuda")
 )
-
-SALIENCY_MASK_GENERATOR: Final[SaliencyMapGenerator] = SaliencyMapGenerator()
 
 if __name__ == "__main__":
     write_csv(
