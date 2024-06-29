@@ -16,7 +16,7 @@ Jupyter notebooks should be cleared of outputs before being committed. This will
 
 ## Coding Style
 ### Linting and Formatting
-All committed python code (including Jupyter notebooks) should be linted and formatted with `ruff`. The [project makefile](../makefile) contains a recipe for formatting code before committing. An additional pre-commit git hook is provided in the [.githooks](../.githooks/) directory, which can be added with `make init-hooks`.
+All committed python code (including Jupyter notebooks) should be linted and formatted with `ruff`, with the exception of code in the [scripts](scripts) directory. The [project makefile](../makefile) contains a recipe for formatting code before committing. An additional pre-commit git hook is provided in the [.githooks](../.githooks/) directory, which can be added with `make init-hooks`.
 
 ### Documentation
 Code should be documented with both docstrings using [reStructuredText](https://docutils.sourceforge.io/rst.html) and [type annotations](https://peps.python.org/pep-0484/), which are checked by Pyright. A pre-commit git hook is provided in the [.githooks](../.githooks/) directory, which can be added with `make init-hooks`.
