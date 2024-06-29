@@ -1,12 +1,16 @@
 [submodule "photoguard"]
 	path = submodules/photoguard
 	url = https://github.com/MadryLab/photoguard
+	ignore = dirty
 [submodule "submodules/Anti-DreamBooth"]
 	path = submodules/Anti-DreamBooth
 	url = https://github.com/VinAIResearch/Anti-DreamBooth
+	ignore = dirty
 [submodule "submodules/nn_robust_attacks"]
 	path = submodules/nn_robust_attacks
 	url = https://github.com/carlini/nn_robust_attacks.git
+	ignore = dirty
 [submodule "submodules/mist"]
 	path = submodules/mist
 	url = https://github.com/psyker-team/mist.git
+	ignore = dirty
