@@ -10,6 +10,7 @@ from numpy.typing import NDArray
 from PIL import Image
 from torch import Tensor
 
+from image_patriot.transform.conv import color_conv
 from image_patriot.typing import DeviceLike, ImageLike
 
 
@@ -126,22 +127,3 @@ def as_pillow(image: ImageLike) -> Image.Image:
         _image = np.transpose(_image, (1, 2, 0))
 
     return Image.fromarray(_image)
-
-
-def rgb_to_yiq(x: Tensor) -> Tensor:
-    """Converts a batch of RGB images to a batch of YIQ images.
-
-    :param x Batch of images with shape (N, 3, H, W) in RGB colour space.
-
-    :returns: Batch of images with shape (N, 3, H, W) in YIQ colour space.
-    """
-    yiq_weights: Final[Tensor] = torch.tensor(
-        [
-            [0.299, 0.587, 0.114],
-            [0.5959, -0.2746, -0.3213],
-            [0.2115, -0.5227, 0.3112],
-        ],
-        dtype=x.dtype,
-        device=x.device,
-    ).t()
-    return torch.matmul(x.permute(0, 2, 3, 1), yiq_weights).permute(0, 3, 1, 2)
