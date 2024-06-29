@@ -26,17 +26,18 @@ def reduce_tensor(x: Tensor, reduction: Optional[str] = "mean") -> Tensor:
 
     return x
 
+
 def l2_norm(
     x: torch.Tensor,
     dim: int,
     keepdim: bool = False,
 ) -> torch.Tensor:
     """Computes the L2 norm of the input tensor.
-    
+
     :param x: An input tensor of arbitrary shape (*,).
     :param dim: The dimension along which to calculate the norm.
     :param keepdim: Whether the output tensor has `dim` retained or not. Defaults to False.
-    
+
     :returns: The tensor resulting from the L2 normalization.
     """
     x = x.square()

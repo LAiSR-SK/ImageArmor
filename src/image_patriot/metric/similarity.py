@@ -21,13 +21,22 @@ from torch.nn import functional as F
 from torchmetrics.image import VisualInformationFidelity
 from torchmetrics.image.fid import FrechetInceptionDistance
 
-from image_patriot.transform import as_ndarray, as_tensor, rgb_to_yiq
-from image_patriot.transform.conv import ColorConv, channel_conv
-from image_patriot.transform.filter import sdsp, sdsp_filter
-from image_patriot.transform.grad import gradient_kernel
-from image_patriot.transform.shape import _downsample
+import image_patriot.transform
+from image_patriot.transform import (
+    ColorConv,
+    as_ndarray,
+    as_tensor,
+    channel_conv,
+    gradient_kernel,
+    rgb_to_yiq,
+    sdsp,
+    sdsp_filter,
+)
 from image_patriot.typing import DeviceLike, ImageLike
-from image_patriot.util import l2_norm, reduce_tensor
+from image_patriot.util import (  # TODO(Aibak): the `l2_norm` import seems to be missing?
+    l2_norm,
+    reduce_tensor,
+)
 
 
 def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
@@ -249,7 +258,7 @@ def dss_similarity(
         )
     if percentile < 0 or percentile > 1:
         raise ValueError(
-            f"image_patriot.similarity.dss_similarity received percentile {percentile} (must be in the range (0, 1])"
+            f"image_patriot.similarity.dss_similarity received percentile {percentile} (must be in the range (0, 1]"
         )
 
     for size in (dct_size, kernel_size):
@@ -447,6 +456,7 @@ def dss_similarity(
         subband_sim_matrix * (weight / (torch.sum(weight)) + eps), dim=[1, 2]
     )
 
+    # TODO(Aibak): Is there a reason this does not use `image_patriot.util.reduce_tenosr`?
     if reduction == "none":
         dss_val: Tensor = similarity_scores
     elif reduction == "mean":
@@ -459,9 +469,18 @@ def dss_similarity(
         )
     return dss_val.item()
 
-def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, kernel: Optional[Tensor] = None, reduction: str = 'mean', **kwargs) -> Tensor:
+
+def vsi(
+    x: Tensor,
+    y: Tensor,
+    chromatic: bool = True,
+    downsample: bool = True,
+    kernel: Tensor = None,
+    reduction: str = "mean",
+    **kwargs,
+) -> Tensor:
     """Computes the Visual Saliency-based Index https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8515201`__ (VSI) for image quality assessment.
-    
+
     :param x: Input image tensor.
     :param y: Target image tensor.
     :param chromatic: Boolean flag to indicate if chromatic conversion is needed. Defaults to True.
@@ -469,24 +488,24 @@ def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, k
     :param kernel: Optional kernel tensor. If None, a gradient kernel is used.
     :param reduction: Specifies the reduction to apply to the output. Defaults to 'mean'.
     :param kwargs: Additional keyword arguments.
-    
+
     :returns: The VSI index of similarity between two images.
     """
     if kernel is None:
-        #To get the Scharr kernel <https://wikipedia.org/wiki/Scharr_operator>_.
+        # To get the Scharr kernel <https://wikipedia.org/wiki/Scharr_operator>_.
         scharr_kernel = torch.outer(
-        torch.tensor([3.0, 10.0, 3.0]) / 16,
-        torch.tensor([1.0, 0.0, -1.0]),
-        )   
+            torch.tensor([3.0, 10.0, 3.0]) / 16,
+            torch.tensor([1.0, 0.0, -1.0]),
+        )
         kernel = gradient_kernel(scharr_kernel)
 
-    convert = ColorConv('RGB', 'LMN' if chromatic else 'L')
-    value_range: float = kwargs.get('value_range', 1.0)
+    convert = ColorConv("RGB", "LMN" if chromatic else "L")
+    value_range: float = kwargs.get("value_range", 1.0)
 
     # Downsample
     if downsample:
-        x = _downsample(x, 256)
-        y = _downsample(y, 256)
+        x = image_patriot.transform.downsample(x, 256)
+        y = image_patriot.transform.downsample(y, 256)
 
     # Visual saliency
     filtr = sdsp_filter(x)
@@ -500,18 +519,18 @@ def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, k
 
     # VSI
     c1: float = 1.27
-    c2: float = 386 / 255 ** 2
-    c3: float = 130 / 255 ** 2
+    c2: float = 386 / 255**2
+    c3: float = 130 / 255**2
     alpha: float = 0.4
     beta: float = 0.02
-    c2 *= value_range ** 2
-    c3 *= value_range ** 2
+    c2 *= value_range**2
+    c3 *= value_range**2
 
     l_x, l_y = x[:, :1], y[:, :1]
 
     # Visual saliency similarity
     vs_m = torch.max(vs_x, vs_y)
-    s_vs = (2 * vs_x * vs_y + c1) / (vs_x ** 2 + vs_y ** 2 + c1)
+    s_vs = (2 * vs_x * vs_y + c1) / (vs_x**2 + vs_y**2 + c1)
 
     # Gradient magnitude similarity
     pad = kernel.shape[-1] // 2
@@ -519,30 +538,37 @@ def vsi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, k
     g_x = l2_norm(channel_conv(l_x, kernel, padding=pad), dim=1)
     g_y = l2_norm(channel_conv(l_y, kernel, padding=pad), dim=1)
 
-    s_g = (2 * g_x * g_y + c2) / (g_x ** 2 + g_y ** 2 + c2)
+    s_g = (2 * g_x * g_y + c2) / (g_x**2 + g_y**2 + c2)
 
     # Chrominance similarity
     if x.shape[1] == 3:
         mn_x, mn_y = x[:, 1:], y[:, 1:]
 
-        s_c = (2 * mn_x * mn_y + c3) / (mn_x ** 2 + mn_y ** 2 + c3)
+        s_c = (2 * mn_x * mn_y + c3) / (mn_x**2 + mn_y**2 + c3)
         s_c = s_c.prod(dim=1)
 
         s_c = torch.complex(s_c, torch.zeros_like(s_c))
-        s_c_beta = (s_c ** beta).real
+        s_c_beta = (s_c**beta).real
 
         s_vs = s_vs * s_c_beta
 
     # Visual Saliency-based Index
-    s = s_vs * s_g ** alpha
+    s = s_vs * s_g**alpha
     vsi = (s * vs_m).sum(dim=(-1, -2)) / vs_m.sum(dim=(-1, -2))
     return reduce_tensor(vsi, reduction)
 
-def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = True, reduction: str = 'mean', **kwargs) -> Tensor:
-    
+
+def haar_psi(
+    x: Tensor,
+    y: Tensor,
+    chromatic: bool = True,
+    downsample: bool = True,
+    reduction: str = "mean",
+    **kwargs,
+) -> Tensor:  # TODO(Aibak): Add docstrings
     # Convert the color space of the input images
-    convert = ColorConv('RGB', 'YIQ' if chromatic else 'Y')
-    value_range = kwargs.get('value_range', 1.0)
+    convert = ColorConv("RGB", "YIQ" if chromatic else "Y")
+    value_range = kwargs.get("value_range", 1.0)
 
     # Downsample the input images if required
     if downsample:
@@ -555,9 +581,9 @@ def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = Tr
 
     # Constants for the calculation
     n_kernels: int = 3  # Number of kernels
-    c: float = 30 / 255 ** 2  # Constant for the gradient similarity calculation
+    c: float = 30 / 255**2  # Constant for the gradient similarity calculation
     alpha: float = 4.2  # Constant for the sigmoid function
-    c *= value_range ** 2  # Adjust the constant 'c' based on the value range
+    c *= value_range**2  # Adjust the constant 'c' based on the value range
 
     # Separate the Y channel from the input images
     y_x, y_y = x[:, :1], y[:, :1]
@@ -567,12 +593,13 @@ def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = Tr
 
     # Loop over the number of kernels
     for j in range(1, n_kernels + 1):
-        kernel_size = int(2 ** j)  # Size of the kernel
+        kernel_size = int(2**j)  # Size of the kernel
 
         # Calculate the Haar wavelet kernel
         haar_kernel = torch.outer(
-         torch.ones(kernel_size) / kernel_size,
-        torch.tensor([1.0, -1.0]).repeat_interleave(kernel_size // 2))
+            torch.ones(kernel_size) / kernel_size,
+            torch.tensor([1.0, -1.0]).repeat_interleave(kernel_size // 2),
+        )
 
         # Apply the gradient to the Haar wavelet kernel
         kernel = gradient_kernel(haar_kernel).to(x.device)
@@ -584,7 +611,7 @@ def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = Tr
 
         # Calculate the gradient similarity and add it to the list
         if j < n_kernels:
-            gs.append((2 * g_x * g_y + c) / (g_x ** 2 + g_y ** 2 + c))
+            gs.append((2 * g_x * g_y + c) / (g_x**2 + g_y**2 + c))
         else:
             gs.append(g_x)
             gs.append(g_y)
@@ -605,10 +632,12 @@ def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = Tr
         m_y = F.avg_pool2d(iq_y, 2, stride=1, padding=1)[..., 1:, 1:].abs()
 
         # Calculate the chromatic similarities
-        cs = (2 * m_x * m_y + c) / (m_x ** 2 + m_y ** 2 + c)
+        cs = (2 * m_x * m_y + c) / (m_x**2 + m_y**2 + c)
 
         # Calculate the local similarities
-        ls = torch.cat((ls, cs.mean(dim=1, keepdim=True)), dim=1)  # (N, 3, H, W)
+        ls = torch.cat(
+            (ls, cs.mean(dim=1, keepdim=True)), dim=1
+        )  # (N, 3, H, W)
 
         # Calculate the weights
         w = torch.cat((w, w.mean(dim=1, keepdim=True)), dim=1)  # (N, 3, H, W)
@@ -622,7 +651,3 @@ def haar_psi(x: Tensor, y: Tensor, chromatic: bool = True, downsample: bool = Tr
 
     # Return the reduced tensor
     return reduce_tensor(hpsi_l, reduction)
-
-
-
-

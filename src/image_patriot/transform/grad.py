@@ -15,5 +15,3 @@ def gradient_kernel(kernel: Tensor) -> Tensor:
     """
 
     return torch.stack((kernel, kernel.t())).unsqueeze(1)
-
-
