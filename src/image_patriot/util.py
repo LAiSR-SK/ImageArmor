@@ -27,7 +27,7 @@ def reduce_tensor(x: Tensor, reduction: Optional[str] = "mean") -> Tensor:
     return x
 
 
-def l2_norm(
+def l2_norm(  # TODO(Aibak): why not torch.linalg.matrix_norm?
     x: torch.Tensor,
     dim: int,
     keepdim: bool = False,
