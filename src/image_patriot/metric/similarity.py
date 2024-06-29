@@ -33,7 +33,7 @@ from image_patriot.transform import (
     sdsp_filter,
 )
 from image_patriot.typing import DeviceLike, ImageLike
-from image_patriot.util import (  # TODO(Aibak): the `l2_norm` import seems to be missing?
+from image_patriot.util import (
     l2_norm,
     reduce_tensor,
 )
@@ -475,7 +475,7 @@ def vsi(
     y: Tensor,
     chromatic: bool = True,
     downsample: bool = True,
-    kernel: Tensor = None,
+    kernel: Optional[Tensor] = None,
     reduction: str = "mean",
     **kwargs,
 ) -> Tensor:

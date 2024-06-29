@@ -8,12 +8,12 @@ Implements the following types:
 - `MetricLike` for types which can be read as a metric (`float` or `str`).
 """
 
-from typing import Union
+from typing import Literal, Union
 
 from numpy.typing import NDArray
 from PIL.Image import Image
 from torch import Tensor, device
 
-DeviceLike = Union[str, device]
+DeviceLike = Union[Literal["cpu", "cuda"], device]
 ImageLike = Union[Tensor, Image, NDArray]
-MetricLike = Union[float, str]
+MetricLike = Union[float, Literal["cosine", "inf"]]

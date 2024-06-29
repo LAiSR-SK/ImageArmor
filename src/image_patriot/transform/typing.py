@@ -120,6 +120,7 @@ def as_pillow(image: ImageLike) -> Image.Image:
 
     _image: NDArray = as_ndarray(image)
     _image *= 255
+    _image = np.clip(_image, 0, 255)
 
     _image = _image.astype(np.uint8)
 

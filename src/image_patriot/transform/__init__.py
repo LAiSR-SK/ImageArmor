@@ -17,7 +17,6 @@ from image_patriot.transform.typing import (
     as_tensor,
 )
 
-# TODO(Aibak): be sure to export any functions you add to a submodule here, it will let you access them without adding the full path later
 __all__ = [
     "color_conv",
     "ColorConv",
