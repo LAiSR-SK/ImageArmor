@@ -45,6 +45,7 @@ init_links:  ## Initialize repository softlinks in notebook/ and script/. Need o
 		cd '$(CURDIR)/$(root_directory)' &&\
 		if [ ! -e config ]; then ln -s ../config config; fi &&\
 		if [ ! -e data ]; then ln -s ../data data; fi &&\
+		if [ ! -e log ]; then ln -s ../log log; fi &&\
 		if [ ! -e image_patriot ]; then ln -s ../src/image_patriot image_patriot; fi; \
 	)
 
