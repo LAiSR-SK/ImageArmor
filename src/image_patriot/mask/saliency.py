@@ -4,7 +4,7 @@
 
 Much of this code was implemented by Google PAIR's `saliency library <https://pair-code.github.io/saliency/#home>`_.
 """
-
+# TODO(Ezuharad): vectorize all saliency map creation methods
 from typing import Any, Dict, Final, List, Literal, Optional
 
 import numpy as np
@@ -42,7 +42,7 @@ class SaliencyMapGenerator(object):
 
         if not isinstance(call_model_args, Dict):
             raise ValueError(
-                f"{self.__class__.__name__}::call_model_function Received Nonetype invalid call_model_args"
+                f"{self.__class__.__name__}.call_model_function Received Nonetype invalid call_model_args"
             )
 
         target_class_idx: Final[int] = call_model_args["class_idx"]
@@ -62,7 +62,7 @@ class SaliencyMapGenerator(object):
             return {saliency.base.INPUT_OUTPUT_GRADIENTS: gradients}
         else:
             raise ValueError(
-                f"{self.__class__.__name__}::call_model_function received unexpected keys {expected_keys}"
+                f"{self.__class__.__name__}.call_model_function received unexpected keys {expected_keys}"
             )
 
     @staticmethod
@@ -107,7 +107,7 @@ class SaliencyMapGenerator(object):
         :returns: the class of the image as predicted by the `SaliencyMapGenerator`'s model.
         """
         _x: Final[Tensor] = as_tensor(
-            x, batched=True, dtype=self._dtype, device=self._device
+            x, dtype=self._dtype, device=self._device
         )
         return int(torch.argmax(self._model(_x)).item())
 
@@ -129,7 +129,7 @@ class SaliencyMapGenerator(object):
 
         :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
         """
-        _image: NDArray = as_ndarray(x)
+        _image: NDArray = as_ndarray(x).squeeze(0)
         if y is None:
             y = self._predict_class(x)
 
@@ -174,7 +174,7 @@ class SaliencyMapGenerator(object):
 
         :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
         """
-        _image: NDArray = as_ndarray(x)
+        _image: NDArray = as_ndarray(x).squeeze(0)
         if y is None:
             y = self._predict_class(x)
 
@@ -220,7 +220,7 @@ class SaliencyMapGenerator(object):
 
         :returns: an NDArray representing the computed saliency map with dimensions (W H).
         """
-        _image: NDArray = as_ndarray(x)
+        _image: NDArray = as_ndarray(x).squeeze(0)
         if y is None:
             y = self._predict_class(x)
 
@@ -262,7 +262,7 @@ class SaliencyMapGenerator(object):
 
         :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
         """
-        _image: NDArray = as_ndarray(x)
+        _image: NDArray = as_ndarray(x).squeeze(0)
         if y is None:
             y = self._predict_class(x)
 

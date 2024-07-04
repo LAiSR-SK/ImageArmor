@@ -8,7 +8,7 @@ Implements the following types:
 - `MetricLike` for types which can be read as a metric (`float` or `str`).
 """
 
-from typing import Literal, Union
+from typing import List, Literal, Union
 
 from numpy.typing import NDArray
 from PIL.Image import Image
@@ -16,4 +16,5 @@ from torch import Tensor, device
 
 DeviceLike = Union[Literal["cpu", "cuda"], device]
 ImageLike = Union[Tensor, Image, NDArray]
+ImageSeriesLike = Union[Tensor, List[Image], NDArray]
 MetricLike = Union[float, Literal["cosine", "inf"]]

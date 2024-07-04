@@ -46,7 +46,7 @@ torch.set_default_device("cuda")
 
 
 def square_crop_pillow(img: Image.Image, size: int) -> Image.Image:
-    return as_pillow(square_crop(as_tensor(img), size))
+    return as_pillow(square_crop(as_tensor(img).squeeze(0), size))[0]
 
 
 def write_csv(*args) -> None:
@@ -56,7 +56,7 @@ def write_csv(*args) -> None:
 
 def diffuse_single(input_image: ImageLike, prompt: str) -> Tensor:
     _input: Tensor = as_tensor(
-        input_image, batched=True, device="cuda", dtype=torch.float16
+        input_image, device="cuda", dtype=torch.float16
     )
 
     with torch.autocast("cuda"):
@@ -69,23 +69,23 @@ def diffuse_single(input_image: ImageLike, prompt: str) -> Tensor:
                 guidance_scale=DIFFUSER_GUIDANCE,
                 num_inference_steps=DIFFUSER_STEPS,
             )[0][0]  # type: ignore
-        )
+        ).squeeze(0)
 
 
 def log_attack_aa(img: Image.Image, img_class: str) -> None:
     _attack_aa: AutoAttack = AutoAttack(ESTIMATOR, eps=EPSILON)
 
     X_adv = _attack_aa.generate(
-        as_ndarray(img, batched=True, dtype=np.float32)
+        as_ndarray(img, dtype=np.float32)
     )
 
-    as_pillow(X_adv).save(
+    as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
         / f"class={img_class}-seed={SEED}-attack=AA-epsilon={EPSILON}.png"
     )
     Y: Tensor = diffuse_single(X_adv, f"{img_class} in the rain")
 
-    as_pillow(Y).save(
+    as_pillow(Y)[0].save(
         DATA_Y_PATH
         / f"class={img_class}-seed={SEED}-attack=AA-epsilon={EPSILON}.png"
     )
@@ -100,16 +100,16 @@ def log_attack_aa(img: Image.Image, img_class: str) -> None:
 def log_attack_cw(img: Image.Image, img_class: str) -> None:
     _attack_cw: CarliniL0Method = CarliniL0Method(ESTIMATOR)
     X_adv = _attack_cw.generate(
-        as_ndarray(img, batched=True, dtype=np.float32)
+        as_ndarray(img, dtype=np.float32)
     )
 
-    as_pillow(X_adv).save(
+    as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
         / f"class={img_class}-seed={SEED}-attack=CW-epsilon={EPSILON}.png"
     )
     Y: Tensor = diffuse_single(X_adv, f"{img_class} in the rain")
 
-    as_pillow(Y).save(
+    as_pillow(Y)[0].save(
         DATA_Y_PATH
         / f"class={img_class}-seed={SEED}-attack=CW-epsilon={EPSILON}.png"
     )
@@ -124,16 +124,16 @@ def log_attack_cw(img: Image.Image, img_class: str) -> None:
 def log_attack_df(img: Image.Image, img_class: str) -> None:
     _attack_df: DeepFool = DeepFool(ESTIMATOR)
     X_adv = _attack_df.generate(
-        as_ndarray(img, batched=True, dtype=np.float32)
+        as_ndarray(img, dtype=np.float32)
     )
 
-    as_pillow(X_adv).save(
+    as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
         / f"class={img_class}-seed={SEED}-attack=CW-epsilon={EPSILON}.png"
     )
     Y: Tensor = diffuse_single(X_adv, f"{img_class} in the rain")
 
-    as_pillow(Y).save(
+    as_pillow(Y)[0].save(
         DATA_Y_PATH
         / f"class={img_class}-seed={SEED}-attack=CW-epsilon={EPSILON}.png"
     )
@@ -148,16 +148,16 @@ def log_attack_df(img: Image.Image, img_class: str) -> None:
 def log_attack_fg(img: Image.Image, img_class: str) -> None:
     _attack_fg: FastGradientMethod = FastGradientMethod(ESTIMATOR, eps=EPSILON)
     X_adv = _attack_fg.generate(
-        as_ndarray(img, batched=True, dtype=np.float32)
+        as_ndarray(img, dtype=np.float32)
     )
 
-    as_pillow(X_adv).save(
+    as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
         / f"class={img_class}-seed={SEED}-attack=FG-epsilon={EPSILON}.png"
     )
     Y: Tensor = diffuse_single(X_adv, f"{img_class} in the rain")
 
-    as_pillow(Y).save(
+    as_pillow(Y)[0].save(
         DATA_Y_PATH
         / f"class={img_class}-seed={SEED}-attack=FG-epsilon={EPSILON}.png"
     )
@@ -171,16 +171,16 @@ def log_attack_fg(img: Image.Image, img_class: str) -> None:
 
 def log_attack_fx(img: Image.Image, img_class: str) -> None:
     X_adv = fool_x(
-        as_tensor(img, batched=True, dtype=torch.float32), CLASSIFIER, EPSILON
+        as_tensor(img, dtype=torch.float32), CLASSIFIER, EPSILON
     )
 
-    as_pillow(X_adv).save(
+    as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
         / f"class={img_class}-seed={SEED}-attack=FX-epsilon={EPSILON}.png"
     )
     Y: Tensor = diffuse_single(X_adv, f"{img_class} in the rain")
 
-    as_pillow(Y).save(
+    as_pillow(Y)[0].save(
         DATA_Y_PATH
         / f"class={img_class}-seed={SEED}-attack=FX-epsilon={EPSILON}.png"
     )
@@ -194,12 +194,12 @@ def log_attack_fx(img: Image.Image, img_class: str) -> None:
 
 def main() -> None:
     for image, dataset_label in zip(DATASET_IMAGES, DATASET_LABELS):
-        X: Tensor = as_tensor(image)
-        as_pillow(X).save(
+        X: Tensor = as_tensor(image).squeeze(0)
+        as_pillow(X)[0].save(
             DATA_X_ADV_PATH / f"class={dataset_label}-attack=None.png"
         )
         Y: Tensor = diffuse_single(X, f"{dataset_label} in the rain")
-        as_pillow(Y).save(
+        as_pillow(Y)[0].save(
             DATA_Y_PATH / f"class={dataset_label}-attack=None.png"
         )
 

@@ -37,7 +37,6 @@ def fool_x(
     _image: Final[Tensor] = Variable(
         as_tensor(
             image,
-            batched=True,
             device=image.device,
             dtype=image.dtype,
             requires_grad=True,

@@ -61,7 +61,6 @@ def segmentation_masks(
 
     _image: Final[Tensor] = as_tensor(
         image,
-        batched=True,
         dtype=dtype,
         device=device,
     )

@@ -47,8 +47,9 @@ def sr_similarity(image1: ImageLike, image2: ImageLike) -> float:
 
     :returns: the structural similarity between `image1` and `image2`.
     """
-    _image1: Final[NDArray] = as_ndarray(image1)
-    _image2: Final[NDArray] = as_ndarray(image2)
+    # TODO(Ezuharad): vectorize
+    _image1: Final[NDArray] = as_ndarray(image1).squeeze(0)
+    _image2: Final[NDArray] = as_ndarray(image2).squeeze(0)
 
     return structural_similarity(
         _image1, _image2, data_range=1.0, channel_axis=0
@@ -67,8 +68,9 @@ def gsmd_similarity(
 
     :return: the GSMD score between `reference` and `distortion`.
     """
-    _reference: Final[Tensor] = as_tensor(reference, batched=True) * 255
-    _distortion: Final[Tensor] = as_tensor(distortion, batched=True) * 255
+    # TODO(Ezuharad): vectorize
+    _reference: Final[Tensor] = as_tensor(reference) * 255
+    _distortion: Final[Tensor] = as_tensor(distortion) * 255
 
     _dtype: torch.dtype = _distortion.dtype
     _device: DeviceLike = _distortion.device
@@ -142,8 +144,9 @@ def psnr_similarity(
     :returns: the PSNR index of similarity between two images.
     """
     # Convert inputs to PyTorch tensors if they're not already
-    _x: Tensor = as_tensor(x, batched=True)
-    _y: Tensor = as_tensor(y, batched=True)
+    # TODO(Ezuharad): vectorize
+    _x: Tensor = as_tensor(x)
+    _y: Tensor = as_tensor(y)
 
     # Constant for numerical stability
     EPS: Final[float] = 1e-8
@@ -183,8 +186,9 @@ def fid_similarity(
 
     :returns: the FID index of similarity between two images.
     """
-    _fake: Tensor = as_tensor(fake)
-    _real: Tensor = as_tensor(real)
+    # TODO(Ezuharad): vectorize
+    _fake: Tensor = as_tensor(fake).squeeze(0)
+    _real: Tensor = as_tensor(real).squeeze(0)
 
     # Check if images are grayscale (i.e., have one channel)
     if _fake.shape[1] == 1:
@@ -213,8 +217,9 @@ def vif_similarity(image1: ImageLike, image2: ImageLike) -> float:
 
     :returns: the VIF Index of similarity between two images.
     """
-    _image1: Final[Tensor] = as_tensor(image1)
-    _image2: Final[Tensor] = as_tensor(image2)
+    # TODO(Ezuharad): vectorize
+    _image1: Final[Tensor] = as_tensor(image1).squeeze(0)
+    _image2: Final[Tensor] = as_tensor(image2).squeeze(0)
     return VisualInformationFidelity()(_image1, _image2)
 
 
@@ -246,8 +251,9 @@ def dss_similarity(
     :returns: DSS Index of similarity between two images. Will be in the range [0, 1].
 
     """
-    _x: Tensor = as_tensor(x)
-    _y: Tensor = as_tensor(y)
+    # TODO(Ezuharad: vectorize)
+    _x: Tensor = as_tensor(x).squeeze(0)
+    _y: Tensor = as_tensor(y).squeeze(0)
     if sigma_weight == 0:
         raise ValueError(
             "image_patriot.similarity.dss_similarity received zero-valued sigma_weight"

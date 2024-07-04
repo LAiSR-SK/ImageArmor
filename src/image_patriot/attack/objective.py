@@ -109,7 +109,6 @@ class EncodedDist(ObjectiveFunction):
         elif self._sample:
             _target_tensor: Tensor = as_tensor(
                 self._target,
-                batched=True,
                 dtype=_encoded.dtype,
                 device=_encoded.device,
             )
@@ -119,7 +118,6 @@ class EncodedDist(ObjectiveFunction):
         else:
             _target_tensor: Tensor = as_tensor(
                 self._target,
-                batched=True,
                 dtype=_encoded.dtype,
                 device=_encoded.device,
             )
@@ -182,7 +180,6 @@ class DecodedDist(ObjectiveFunction):
         else:
             _target: Tensor = as_tensor(
                 self._target,
-                batched=True,
                 dtype=_decoded.dtype,
                 device=_decoded.device,
             )

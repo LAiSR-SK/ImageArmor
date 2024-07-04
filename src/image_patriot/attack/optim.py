@@ -57,7 +57,7 @@ def pgd(
     if not torch.cuda.is_available():
         raise RuntimeError("image_patriot.optim.pgd requires cuda!")
 
-    _X: Tensor = as_tensor(X, batched=True, dtype=dtype, device="cuda")
+    _X: Tensor = as_tensor(X, dtype=dtype, device="cuda")
 
     with torch.autocast(
         "cuda"

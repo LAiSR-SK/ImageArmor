@@ -33,6 +33,7 @@ def face_bounding_box_mask(
     if dtype is None:
         dtype = torch.get_default_dtype()
 
+    # TODO(Ezuharad): vectorize
     _image: NDArray = np.array(  # face_recognition does this weird
         as_pillow(image)
     )
