@@ -1,0 +1,21 @@
+# (c) 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
+type: "adversarial_diffusion.config.setup"
+
+meta:
+  revision: 0
+
+dir:
+  data_input: "data/X/"
+  data_input_download: "data/X/download/"
+
+  data_diffused: "data/Y/"
+  data_diffused_adversarial: "data/X_adv/"
+
+  data_mask: "data/mask/"
+  data_saliency_map: "data/saliency_map/"
+
+  data_test_color: "data/test/color/"
+  data_test_grayscale: "data/test/grayscale/"
+
+  log: "log/"

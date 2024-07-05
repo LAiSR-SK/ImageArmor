@@ -55,9 +55,7 @@ def write_csv(*args) -> None:
 
 
 def diffuse_single(input_image: ImageLike, prompt: str) -> Tensor:
-    _input: Tensor = as_tensor(
-        input_image, device="cuda", dtype=torch.float16
-    )
+    _input: Tensor = as_tensor(input_image, device="cuda", dtype=torch.float16)
 
     with torch.autocast("cuda"):
         torch.manual_seed(SEED)
@@ -75,9 +73,7 @@ def diffuse_single(input_image: ImageLike, prompt: str) -> Tensor:
 def log_attack_aa(img: Image.Image, img_class: str) -> None:
     _attack_aa: AutoAttack = AutoAttack(ESTIMATOR, eps=EPSILON)
 
-    X_adv = _attack_aa.generate(
-        as_ndarray(img, dtype=np.float32)
-    )
+    X_adv = _attack_aa.generate(as_ndarray(img, dtype=np.float32))
 
     as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
@@ -99,9 +95,7 @@ def log_attack_aa(img: Image.Image, img_class: str) -> None:
 
 def log_attack_cw(img: Image.Image, img_class: str) -> None:
     _attack_cw: CarliniL0Method = CarliniL0Method(ESTIMATOR)
-    X_adv = _attack_cw.generate(
-        as_ndarray(img, dtype=np.float32)
-    )
+    X_adv = _attack_cw.generate(as_ndarray(img, dtype=np.float32))
 
     as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
@@ -123,9 +117,7 @@ def log_attack_cw(img: Image.Image, img_class: str) -> None:
 
 def log_attack_df(img: Image.Image, img_class: str) -> None:
     _attack_df: DeepFool = DeepFool(ESTIMATOR)
-    X_adv = _attack_df.generate(
-        as_ndarray(img, dtype=np.float32)
-    )
+    X_adv = _attack_df.generate(as_ndarray(img, dtype=np.float32))
 
     as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
@@ -147,9 +139,7 @@ def log_attack_df(img: Image.Image, img_class: str) -> None:
 
 def log_attack_fg(img: Image.Image, img_class: str) -> None:
     _attack_fg: FastGradientMethod = FastGradientMethod(ESTIMATOR, eps=EPSILON)
-    X_adv = _attack_fg.generate(
-        as_ndarray(img, dtype=np.float32)
-    )
+    X_adv = _attack_fg.generate(as_ndarray(img, dtype=np.float32))
 
     as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH
@@ -170,9 +160,7 @@ def log_attack_fg(img: Image.Image, img_class: str) -> None:
 
 
 def log_attack_fx(img: Image.Image, img_class: str) -> None:
-    X_adv = fool_x(
-        as_tensor(img, dtype=torch.float32), CLASSIFIER, EPSILON
-    )
+    X_adv = fool_x(as_tensor(img, dtype=torch.float32), CLASSIFIER, EPSILON)
 
     as_pillow(X_adv)[0].save(
         DATA_X_ADV_PATH

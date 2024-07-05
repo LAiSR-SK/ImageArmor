@@ -4,6 +4,7 @@
 - `Fool-X`
 - `Target-X <https://ieeexplore.ieee.org/document/10197071>`__
 """
+
 from image_patriot.attack.classifier.fool_x import fool_x
 from image_patriot.attack.classifier.target_x import target_x
 

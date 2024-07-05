@@ -28,7 +28,9 @@ class ObjectiveFunction(ABC):
     @abstractmethod
     def __init__(self) -> None:
         """Initializes the objective function."""
-        raise NotImplementedError("image_patriot.attack.objective.ObjectiveFunction.__init__ is abstract!")
+        raise NotImplementedError(
+            "image_patriot.attack.objective.ObjectiveFunction.__init__ is abstract!"
+        )
 
     @abstractmethod
     def __call__(self, x: Tensor) -> None:
@@ -36,7 +38,9 @@ class ObjectiveFunction(ABC):
 
         :param x: the `Tensor` to measure with this objective function.
         """
-        raise NotImplementedError("image_patriot.attack.objective.ObjectiveFunction.__call__ is abstract!")
+        raise NotImplementedError(
+            "image_patriot.attack.objective.ObjectiveFunction.__call__ is abstract!"
+        )
 
     def x_grad(self) -> Tensor:
         """Returns the gradient of the computed objective function with respect to `x` passed in `__call__`.

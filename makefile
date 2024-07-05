@@ -41,7 +41,7 @@ init_git_config:  ## Initialize repository git configuration. Need only run once
 	git config --local include.path ./.gitconfig
 
 init_links:  ## Initialize repository softlinks in notebook/ and script/. Need only run once if you want to contribute.
-	$(foreach root_directory, 'notebook' 'script', \
+	$(foreach root_directory, 'notebook' 'script' , \
 		cd '$(CURDIR)/$(root_directory)' &&\
 		if [ ! -e config ]; then ln -s ../config config; fi &&\
 		if [ ! -e data ]; then ln -s ../data data; fi &&\
