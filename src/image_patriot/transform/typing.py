@@ -30,9 +30,7 @@ def as_ndarray(
     :raises TypeError: `image` must be an NDArray, torch Tensor, Pillow Image or List of Pillow Images.
     """
     if isinstance(image, List):
-        _image_pil_list: List[NDArray] = [
-            np.array(img.copy().convert("RGB")) for img in image
-        ]
+        _image_pil_list: List[NDArray] = [np.array(img.copy().convert("RGB")) for img in image]
         _image: NDArray = np.asarray(_image_pil_list)
     elif isinstance(image, Image.Image):
         _image_pil: Image.Image = image.copy().convert("RGB")
@@ -62,7 +60,6 @@ def as_ndarray(
         _image = np.transpose(_image, (0, 3, 1, 2))
 
     return _image
-
 
 def as_tensor(
     image: Union[ImageLike, ImageSeriesLike],
@@ -122,6 +119,10 @@ def as_pillow(image: ImageLike) -> List[Image.Image]:
     _image *= 255
     _image = np.clip(_image, 0, 255)
     _image = np.transpose(_image, (0, 2, 3, 1))
+
+    # grayscale case
+    if _image.shape[3] == 1:
+        _image = _image.squeeze(3)
 
     _image = _image.astype(np.uint8)
 

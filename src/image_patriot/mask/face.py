@@ -33,9 +33,8 @@ def face_bounding_box_mask(
     if dtype is None:
         dtype = torch.get_default_dtype()
 
-    # TODO(Ezuharad): vectorize
     _image: NDArray = np.array(  # face_recognition does this weird
-        as_pillow(image)
+        as_pillow(image)[0]
     )
 
     face_locations: List[Tuple[int, int, int, int]] = (
@@ -60,6 +59,6 @@ def face_bounding_box_mask(
         )
 
     image_result = (  # rescale down from 100 to 1
-        image_result.to(dtype=torch.float64) / 100
+        image_result.to(dtype=torch.float64)
     ).to(dtype=dtype, device=device)
     return image_result

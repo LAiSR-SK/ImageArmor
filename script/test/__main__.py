@@ -5,6 +5,7 @@ from typing import Final, List
 
 from PIL import Image
 
+from test.mask.face import test_face_bounding_box_mask
 from test.mask.saliency import test_SaliencyMapGenerator
 from test.transform.typing import (
     test_as_ndarray,
@@ -12,7 +13,7 @@ from test.transform.typing import (
     test_as_tensor,
 )
 
-from ..util import (
+from util import (
     Config,
     load_images_from_path,
     load_yaml_config,
@@ -29,12 +30,13 @@ def test_battery_transform(images: List[Image.Image]) -> None:
 
 
 def test_battery_saliency(images: List[Image.Image]) -> None:
+    test_face_bounding_box_mask(images)
     test_SaliencyMapGenerator(images)
 
 
 def main() -> None:
     config: Final[Config] = load_yaml_config(CONFIG_PATH)
-    revision: Final[int] = config["meta"]["revision"]
+    revision: Final[int] = config["meta"]["revision"]  # type: ignore
 
     if revision != 0:
         print(
@@ -43,7 +45,7 @@ def main() -> None:
         exit()
 
     color_images: List[Image.Image] = load_images_from_path(
-        config["dir"]["data_test_color"]
+        config["dir"]["data_test_color"]  # type: ignore
     )
     color_images = square_crop_images(color_images)
 

@@ -5,7 +5,6 @@
 Much of this code was implemented by Google PAIR's `saliency library <https://pair-code.github.io/saliency/#home>`_.
 """
 
-# TODO(Ezuharad): vectorize all saliency map creation methods
 from typing import Any, Dict, Final, List, Literal, Optional
 
 import numpy as np
