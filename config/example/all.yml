@@ -1,0 +1,11 @@
+# This is an example of a unittest configuration file
+meta:
+  type: "image_patriot.config.unit_test"  # identifies that this is a unit test configuration (version 0)
+  revision: 0
+
+dir:  # identifies different directories used in test
+  data_test_color: "data/X/test/color/"
+  data_test_grayscale: "data/X/test/grayscale/"
+
+image_size: 244
+show_image: False

@@ -1,8 +1,5 @@
-# (c) 2024 LAiSR-SK
-# This code is licensed under the MIT license (see LICENSE.md for details)
-type: "adversarial_diffusion.config.setup"
-
 meta:
+  type: "image_patriot.config.unit_test"
   revision: 0
 
 dir:
@@ -15,7 +12,10 @@ dir:
   data_mask: "data/mask/"
   data_saliency_map: "data/saliency_map/"
 
-  data_test_color: "data/test/color/"
-  data_test_grayscale: "data/test/grayscale/"
+  data_test_color: "data/X/test/color/"
+  data_test_grayscale: "data/X/test/grayscale/"
 
   log: "log/"
+
+image_size: 244
+show_image: False
