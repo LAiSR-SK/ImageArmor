@@ -30,7 +30,11 @@ def as_ndarray(
     :raises TypeError: `image` must be an NDArray, torch Tensor, Pillow Image or List of Pillow Images.
     """
     if isinstance(image, List):
-        _image_pil_list: List[NDArray] = [np.array(img.copy().convert("RGB")) for img in image]
+        if len(image) == 0:
+            return np.empty(0)
+        _image_pil_list: List[NDArray] = [
+            np.array(img.copy().convert("RGB")) for img in image
+        ]
         _image: NDArray = np.asarray(_image_pil_list)
     elif isinstance(image, Image.Image):
         _image_pil: Image.Image = image.copy().convert("RGB")
@@ -45,7 +49,6 @@ def as_ndarray(
         )
 
     _image = _image.astype(dtype)
-
     if _image.min() <= -1.1:  # if in [-1, 1], move to [0, 255]
         _image += 1
         _image /= 2
@@ -60,6 +63,7 @@ def as_ndarray(
         _image = np.transpose(_image, (0, 3, 1, 2))
 
     return _image
+
 
 def as_tensor(
     image: Union[ImageLike, ImageSeriesLike],
@@ -111,9 +115,7 @@ def as_pillow(image: ImageLike) -> List[Image.Image]:
     :raises TypeError: `image` must be an NDArray, torch Tensor, Pillow Image or list of Pillow Images.
     """
     if not isinstance(image, (Image.Image, np.ndarray, Tensor, List)):
-        raise TypeError(
-            f"image_patriot.transform.typing.as_pillow() received image of invalid type {type(image)}"
-        )
+        raise TypeError(f"received image of invalid type {type(image)}")
 
     _image: NDArray = as_ndarray(image)
     _image *= 255

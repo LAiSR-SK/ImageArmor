@@ -41,9 +41,7 @@ class SaliencyMapGenerator(object):
         )
 
         if not isinstance(call_model_args, Dict):
-            raise ValueError(
-                f"{self.__class__.__name__}.call_model_function Received Nonetype invalid call_model_args"
-            )
+            raise ValueError(f"received Nonetype invalid call_model_args")
 
         target_class_idx: Final[int] = call_model_args["class_idx"]
         output: Tensor = call_model_args["model"](_images)
@@ -109,7 +107,8 @@ class SaliencyMapGenerator(object):
         _x: Final[Tensor] = as_tensor(
             x, dtype=self._dtype, device=self._device
         )
-        return int(torch.argmax(self._model(_x)).item())
+        logits: Final[Tensor] = self._model(_x)
+        return int(torch.argmax(logits, dim=1).item())
 
     def gradient(
         self,
@@ -117,7 +116,7 @@ class SaliencyMapGenerator(object):
         y: Optional[int] = None,
         smooth: bool = True,
         grayscale: bool = True,
-    ) -> NDArray:
+    ) -> Tensor:
         """Implements the Vanilla and SmoothGrad method for saliency.
 
         Implements the `Vanilla <https://scholar.google.com/scholar?q=Visualizing+higher-layer+features+of+a+deep+network&btnG=&hl=en&as_sdt=0%2C22>`_ and `SmoothGrad <https://arxiv.org/abs/1706.03825>`_ methods for saliency maps using the `saliency` library. Returns an NDArray with dimensions (W H) if greyscale or (C W H) otherwise.
@@ -127,11 +126,17 @@ class SaliencyMapGenerator(object):
         :param smooth: `True` to enable gradient smoothing and `False` otherwise.
         :param grayscale: `True` to output the image as single-channel grayscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
 
-        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
+        :returns: a Tensor representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
+
+        :raises RuntimeError: `x` must represent exactly 1 image.
         """
         _image: NDArray = as_ndarray(x).squeeze(0)
+        if _image.shape[0] != 1:
+            raise RuntimeError(
+                f"Received x with multiple images ({_image.shape}). Consider using a for loop"
+            )
         if y is None:
-            y = self._predict_class(x)
+            y = self._predict_class(_image)
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -150,9 +155,9 @@ class SaliencyMapGenerator(object):
             )
 
         if grayscale:
-            return SaliencyMapGenerator._as_grayscale(attrs)
+            return torch.from_numpy(SaliencyMapGenerator._as_grayscale(attrs))
         else:
-            return np.transpose(attrs, (2, 0, 1))
+            return torch.from_numpy(np.transpose(attrs, (2, 0, 1)))
 
     def integrated(
         self,
@@ -161,7 +166,7 @@ class SaliencyMapGenerator(object):
         smooth: bool = True,
         grayscale: bool = True,
         x_steps: int = 25,
-    ) -> NDArray:
+    ) -> Tensor:
         """Implements the Integrated method for saliency.
 
         Implements the `Integrated Gradients <https://arxiv.org/abs/1703.01365>`_ method for saliency maps using the `saliency` library. Returns an NDArray with dimensions (W H) if greyscale or (C W H) otherwise.
@@ -172,11 +177,17 @@ class SaliencyMapGenerator(object):
         :param grayscale: `True` to output the image as single-channel grayscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
         :param x_steps: number of steps to take during the saliency integration. Defaults to `25`.
 
-        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
+        :returns: a Tensor representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
+
+        :raises RuntimeError: `x` must represent exactly 1 image.
         """
-        _image: NDArray = as_ndarray(x).squeeze(0)
+        _image: NDArray = as_ndarray(x)
+        if _image.shape[0] != 1:
+            raise RuntimeError(
+                f"Received x with multiple images ({_image.shape}). Consider using a for loop"
+            )
         if y is None:
-            y = self._predict_class(x)
+            y = self._predict_class(_image)
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -200,16 +211,16 @@ class SaliencyMapGenerator(object):
             )
 
         if grayscale:
-            return SaliencyMapGenerator._as_grayscale(attrs)
+            return torch.from_numpy(SaliencyMapGenerator._as_grayscale(attrs))
         else:
-            return np.transpose(attrs, (2, 0, 1))
+            return torch.from_numpy(np.transpose(attrs, (2, 0, 1)))
 
     def xrai(
         self,
         x: ImageLike,
         y: Optional[int] = None,
         smooth: bool = False,  # TODO(Ezuharad): set back to `True` when `smooth=True` is fixed.
-    ) -> NDArray:
+    ) -> Tensor:
         """Implements the XRAI method for saliency.
 
         Implements the `XRAI <https://arxiv.org/abs/1906.02825>`_ method for saliency maps using the `saliency` library. Returns an NDArray with dimensions (W H).
@@ -218,11 +229,17 @@ class SaliencyMapGenerator(object):
         :param y: optionally the class index of the image. If `None`, the generator's model will make a prediction and use its output as the class.
         :param smooth: `True` to enable gradient smoothing and `False` otherwise.
 
-        :returns: an NDArray representing the computed saliency map with dimensions (W H).
+        :returns: a Tensor representing the computed saliency map with dimensions (W H).
+
+        :raises RuntimeError: `x` must represent exactly 1 image.
         """
         _image: NDArray = as_ndarray(x).squeeze(0)
+        if _image.shape[0] != 1:
+            raise RuntimeError(
+                f"Received x with multiple images ({_image.shape}). Consider using a for loop"
+            )
         if y is None:
-            y = self._predict_class(x)
+            y = self._predict_class(_image)
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -240,7 +257,7 @@ class SaliencyMapGenerator(object):
                 {"class_idx": y, "model": self._model},
             )
 
-        return attrs
+        return torch.from_numpy(attrs)
 
     def blur_integrated(
         self,
@@ -249,7 +266,7 @@ class SaliencyMapGenerator(object):
         smooth: bool = True,
         grayscale: bool = True,
         batch_size: int = 20,
-    ) -> NDArray:
+    ) -> Tensor:
         """Implements the Blur Integrated Gradients method for saliency.
 
         Implements the `Blur Integrated Gradients <https://arxiv.org/abs/2004.03383>`_ method for saliency maps using the `saliency` library. Returns an NDArray with dimensions (W H).
@@ -260,11 +277,17 @@ class SaliencyMapGenerator(object):
         :param grayscale: `True` to output the image as single-channel grayscale ((H, W)), and `False` otherwise ((C, H, W)). Defaults to `True`.
         :param batch_size: size of batches for the saliency calculation. Defaults to `25`.
 
-        :returns: an NDArray representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
+        :returns: a Tensor representing the computed saliency map with dimensions (H, W) if grayscale or (C, H, W) otherwise.
+
+        :raises RuntimeError: `x` must represent exactly 1 image.
         """
         _image: NDArray = as_ndarray(x).squeeze(0)
+        if _image.shape[0] != 1:
+            raise RuntimeError(
+                f"Received x with multiple images ({_image.shape}). Consider using a for loop"
+            )
         if y is None:
-            y = self._predict_class(x)
+            y = self._predict_class(_image)
 
         _image = np.transpose(_image, (1, 2, 0))
 
@@ -285,6 +308,6 @@ class SaliencyMapGenerator(object):
             )
 
         if grayscale:
-            return SaliencyMapGenerator._as_grayscale(attrs)
+            return torch.from_numpy(SaliencyMapGenerator._as_grayscale(attrs))
         else:
-            return np.transpose(attrs, (2, 0, 1))
+            return torch.from_numpy(np.transpose(attrs, (2, 0, 1)))

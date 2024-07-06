@@ -7,24 +7,25 @@ from typing import Optional
 import torch
 from torch import Tensor
 
-from image_patriot.transform.conv import color_conv
 
-
-def reduce_tensor(x: Tensor, reduction: Optional[str] = "mean") -> Tensor:
+def reduce_tensor(
+    x: Tensor, reduction: Optional[str] = "mean", dim: int = 0
+) -> Tensor:
     """Returns `reduction` of `x`.
 
-    :param x: A tensor.
-    :param reduction: Specifies the reduction type: `mean`, `sum`, or `None`. Defaults to `mean`.
+    :param x: a tensor.
+    :param reduction: specifies the reduction type: `mean`, `sum`, or `None`. Defaults to `mean`.
+    :param dim: the dimension to perform the reduction along. Defaults to `0`.
 
     :return `reduction` of `x`.
     """
 
     if reduction == "mean":
-        return x.mean()
+        return x.mean(dim=dim)
     elif reduction == "sum":
-        return x.sum()
-
-    return x
+        return x.sum(dim=dim)
+    else:
+        return x
 
 
 def l2_norm(  # TODO(Aibak): why not torch.linalg.matrix_norm?

@@ -13,10 +13,11 @@ from tqdm import tqdm
 
 from image_patriot.attack.classifier.util import zero_gradients
 from image_patriot.transform import as_tensor
+from image_patriot.typing import ImageLike
 
 
 def fool_x(
-    image: Tensor,
+    image: ImageLike,
     net: Module,
     eps: float = 0.05,
     n_classes: int = 10,
@@ -33,15 +34,20 @@ def fool_x(
     :param max_iter: the maximum number of iterations for Fool-X. Defaults to 50.
 
     :returns: a new perturbed image using the Fool-X method.
+
+    :raises RuntimeError: `image` must represent exactly 1 image.
     """
     _image: Final[Tensor] = Variable(
         as_tensor(
             image,
-            device=image.device,
-            dtype=image.dtype,
             requires_grad=True,
         )
     )
+    if _image.shape[0] != 1:
+        raise RuntimeError(
+            f"Received x with multiple images ({_image.shape}). Consider using a for loop"
+        )
+
     _perturbed_image: Tensor = Variable(
         copy.deepcopy(_image), requires_grad=True
     )

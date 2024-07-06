@@ -8,6 +8,7 @@ import face_recognition
 import numpy as np
 import torch
 from numpy.typing import NDArray
+from PIL import Image
 from torch import Tensor
 from torchvision.utils import draw_bounding_boxes
 
@@ -27,14 +28,21 @@ def face_bounding_box_mask(
     :param dtype: the dtype to be used for the output. Defaults to torch's default dtype.
 
     :returns: a mask allowing operation on regions containing human faces in `image`.
+
+    :raises RuntimeError: `image` must represent exactly 1 image.
     """
     if device is None:
         device = torch.get_default_device()
     if dtype is None:
         dtype = torch.get_default_dtype()
 
+    _image_pillows: List[Image.Image] = as_pillow(image)
+    if len(_image_pillows) != 1:  # TODO(Ezuhrad): could this be vectorized?
+        raise RuntimeError(
+            f"Received image with multiple images ({len(_image_pillows)}). Consider using a for loop"
+        )
     _image: NDArray = np.array(  # face_recognition does this weird
-        as_pillow(image)[0]
+        _image_pillows.pop()
     )
 
     face_locations: List[Tuple[int, int, int, int]] = (
@@ -59,6 +67,6 @@ def face_bounding_box_mask(
         )
 
     image_result = (  # rescale down from 100 to 1
-        image_result.to(dtype=torch.float64)
+        image_result.to(dtype=torch.float64) / 100
     ).to(dtype=dtype, device=device)
     return image_result

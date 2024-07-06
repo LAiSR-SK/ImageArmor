@@ -48,7 +48,7 @@ def distance(
     """
     if torch.numel(x1) != torch.numel(x2):
         raise ValueError(
-            f"image_patriot.attack.metric.distance received inputs of incompatible dimensions {torch.numel(x1)} and {torch.numel(x2)}"
+            f"received inputs of incompatible dimensions {torch.numel(x1)} and {torch.numel(x2)}"
         )
 
     if isinstance(metric, float) or metric == "inf":
@@ -62,9 +62,7 @@ def distance(
             x1.unsqueeze(0).flatten(1), x2.unsqueeze(0).flatten(1)
         )
     else:
-        raise ValueError(
-            f"image_patriot.attack.metric.distance received unsupported metric {metric}"
-        )
+        raise ValueError(f"received unsupported metric {metric}")
 
     if output_tensor:
         return result
