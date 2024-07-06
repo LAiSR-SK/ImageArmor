@@ -1,9 +1,27 @@
 [project]
 name = "ImagePatriot"
 description = "Methods for minimally perturbing images to fool diffusion models"
+
 readme = "README.md"
-# license
+version = "0.1"
 requires-python= "==3.10"
+
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3.10",
+  "License :: OSI Approved :: MIT License"
+]
+
+authors = [
+  { name = "Steven Chiacchira" },
+  { name = "Aibak Polish" },
+  { name = "Others (see AUTHORS.md)" }
+]
+
+[project.urls]
+Repository = "https://github.com/LAiSR-SK/ImagePatriot.git"
+Issues = "https://github.com/LAiSR-SK/ImagePatriot/issues"
+Changelog = "https://github.com/LAiSR-SK/ImagePatriot/blob/main/.github/CHANGELOG.md"
 
 [tool.ruff]
 target-version = "py38"
@@ -30,3 +48,12 @@ pythonPlatform = "Linux"
 
 include = ["src"]
 exclude = [".conda", "notebook", "submodules"]
+
+[tool.pytest.ini_options]
+addopts = [
+  "--import-mode=importlib", "--ignore=submodules"
+]
+pythonpath = "src"
+testpaths = [
+  "test/test_image_patriot"
+]
