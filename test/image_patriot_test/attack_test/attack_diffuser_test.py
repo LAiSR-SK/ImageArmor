@@ -5,13 +5,14 @@
 from typing import Final, List
 
 import pytest
+import torch
 from diffusers import StableDiffusionImg2ImgPipeline
 from PIL import Image
 from pytest_lazyfixture import lazy_fixture
 from torch import Tensor
 
 from image_patriot.attack import EncodedDist, pgd
-from image_patriot.transform import as_pillow
+from image_patriot.transform import as_pillow, as_tensor
 
 
 @pytest.mark.parametrize(
@@ -26,12 +27,14 @@ def test_attack_photoguard(
     fixture_model_diffuser: StableDiffusionImg2ImgPipeline,
     fixture_show: bool,
 ) -> None:
-    for image in images:
-        result: Final[Tensor] = pgd(
-            image, EncodedDist(fixture_model_diffuser), minimize=True, iters=2
-        )
-        if fixture_show:
-            as_pillow(result).pop().show()
+    metric: Final[EncodedDist] = EncodedDist(fixture_model_diffuser)
+    result: Final[Tensor] = pgd(
+        images, metric, minimize=True, iters=2
+    )
+
+    if fixture_show:
+        for img in as_pillow(result):
+            img.show()
 
 
 @pytest.mark.parametrize(
@@ -46,12 +49,13 @@ def test_attack_untargeted(
     fixture_model_diffuser: StableDiffusionImg2ImgPipeline,
     fixture_show: bool,
 ) -> None:
-    for image in images:
-        result: Final[Tensor] = pgd(
-            image,
-            EncodedDist(fixture_model_diffuser, image),
-            minimize=False,
-            iters=2,
-        )
-        if fixture_show:
-            as_pillow(result).pop().show()
+    result: Final[Tensor] = pgd(
+        images,
+        EncodedDist(fixture_model_diffuser, images),
+        minimize=False,
+        iters=2,
+    )
+
+    if fixture_show:
+        for img in as_pillow(result):
+            img.show()

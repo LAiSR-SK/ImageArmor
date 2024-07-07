@@ -14,17 +14,15 @@ from tqdm import tqdm
 
 from image_patriot.attack.objective import ObjectiveFunction
 from image_patriot.transform import as_tensor
-from image_patriot.typing import DeviceLike, ImageLike
+from image_patriot.typing import DeviceLike, ImageSeriesLike
 
 
 def pgd(
-    X: ImageLike,
+    x: ImageSeriesLike,
     objective: ObjectiveFunction,
     eps: float = 0.1,
     step_size: float = 0.015,
     iters: int = 40,
-    clamp_min: float = 0,
-    clamp_max: float = 1,
     mask: Optional[Tensor] = None,
     device: Optional[DeviceLike] = None,
     dtype: Optional[torch.dtype] = None,
@@ -32,14 +30,12 @@ def pgd(
 ) -> Tensor:
     """Creates an adversarial example within `eps` of `X` by iteratively subtracting (minimize=True) or adding (minimize=False) the gradients obtained by `grad_calc` from `X`.
 
-    :param X: the example to start with. Can be a Pillow image, torch Tensor, or NDArray.
+    :param x: the examples to start with. Can be a List of Pillow images, torch Tensor, or NDArray.
     :param grad_calc: an ObjectiveFunction object.
     :param eps: the maximum l_infinity distance from `X` allowed.
     :param step_size: the size of steps to take during projected gradient descent.
     :param iters: the number of steps to take during projected gradient descent:
-    :param clamp_min: the minimum value for elements of the adversarial example.
-    :param clamp_max: the maximum value for elements of the adversarial example.
-    :param mask: a mask with '1' where pixels can be edited and '0' otherwise.
+    :param mask: a batched set of masks with '1' where pixels can be edited and '0' otherwise.
     :param device: the device to use ('cuda' or 'cpu'). Defaults to torch's default device.
     :param dtype: the torch dtype to use for the adversarial example. Should be the same as any models used to create `grad_calc`. Defaults to torch's default dtype.
     :param minimize: `True` to minimize the objective expressed by `grad_calc`, and `False` to maximize.
@@ -57,11 +53,12 @@ def pgd(
     if not torch.cuda.is_available():
         raise RuntimeError("image_patriot.optim.pgd requires cuda!")
 
-    _X: Tensor = as_tensor(X, dtype=dtype, device="cuda")
+    _X: Tensor = as_tensor(x, dtype=dtype, device="cuda")
 
+    # something is wrong with the model and this autocast fixes it
     with torch.autocast(
         "cuda"
-    ):  # something is wrong with the model and this autocast fixes it
+    ):
         X_adv: Tensor = _X + (torch.rand(*_X.shape) * 2 * eps - eps).to("cuda")
 
         progress: tqdm = tqdm(range(iters))
@@ -79,7 +76,7 @@ def pgd(
             grad: Final[Tensor] = objective.x_grad()
 
             progress.set_description(
-                f"[Running PGD]: Loss {loss.item():.5f} | step size: {actual_step_size:.4}"
+                f"[Running PGD]: Loss {loss.mean().item():.5f} | step size: {actual_step_size:.4}"
             )
 
             if minimize:
@@ -90,7 +87,7 @@ def pgd(
             X_adv: Tensor = torch.minimum(
                 torch.maximum(X_adv, _X - eps), _X + eps
             )
-            X_adv.data = torch.clamp(X_adv, min=clamp_min, max=clamp_max)
+            X_adv.data = torch.clamp(X_adv, 0.0, 1.0)
 
             X_adv.grad = None
 
