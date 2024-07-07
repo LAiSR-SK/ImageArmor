@@ -105,7 +105,7 @@ def as_tensor(
     return _image
 
 
-def as_pillow(image: ImageLike) -> List[Image.Image]:
+def as_pillow(image: Union[ImageLike, ImageSeriesLike]) -> List[Image.Image]:
     """Converts `image` to a list of Pillow RGB images.
 
     :param image: the image to convert to a list of Pillow images.
