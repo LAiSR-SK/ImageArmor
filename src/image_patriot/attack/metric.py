@@ -34,7 +34,9 @@ class MetricEnum(Enum):
 
 
 def distance(
-    x1: Tensor, x2: Tensor, metric: MetricLike,
+    x1: Tensor,
+    x2: Tensor,
+    metric: MetricLike,
 ) -> Tensor:
     """Measures the distance between two torch Tensors.
 
@@ -59,7 +61,7 @@ def distance(
         )
     elif metric == "cosine":
         result: Tensor = F.cosine_similarity(
-            x1.flatten(1), x2.flatten(1), dim = 1
+            x1.flatten(1), x2.flatten(1), dim=1
         )
     else:
         raise ValueError(f"received unsupported metric {metric}")

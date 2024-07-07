@@ -56,9 +56,7 @@ def pgd(
     _X: Tensor = as_tensor(x, dtype=dtype, device="cuda")
 
     # something is wrong with the model and this autocast fixes it
-    with torch.autocast(
-        "cuda"
-    ):
+    with torch.autocast("cuda"):
         X_adv: Tensor = _X + (torch.rand(*_X.shape) * 2 * eps - eps).to("cuda")
 
         progress: tqdm = tqdm(range(iters))

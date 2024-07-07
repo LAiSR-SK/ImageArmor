@@ -125,9 +125,7 @@ class EncodedDist(ObjectiveFunction):
                 _target_tensor
             ).latent_dist.mean
 
-        loss: Final[Tensor] = Tensor(
-            distance(_encoded, _target, self._metric)
-        )
+        loss: Final[Tensor] = Tensor(distance(_encoded, _target, self._metric))
 
         (grad,) = torch.autograd.grad(loss.mean(), [x])
 
@@ -184,9 +182,7 @@ class DecodedDist(ObjectiveFunction):
                 device=_decoded.device,
             )
 
-        loss: Final[Tensor] = Tensor(
-            distance(_decoded, _target, self._metric)
-        )
+        loss: Final[Tensor] = Tensor(distance(_decoded, _target, self._metric))
 
         (grad,) = torch.autograd.grad(loss.mean(), [x])
 
