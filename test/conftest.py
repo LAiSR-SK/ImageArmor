@@ -24,14 +24,14 @@ from util.typing import Config
 def pytest_addoption(parser: Parser) -> None:
     """Adds an extra configuration file option to the pytest CLI.
 
-    See `config/example` for more details regarding configuration file formats.
+    See `config/*/example.yml` for more details regarding configuration file formats.
     :param parser: dummy argument added by pytest.
     """
     parser.addoption(
         "--conf",
         action="store",
         type=Path,
-        help="Path to the configuration file to use. See config/example for more details.",
+        help="Path to the configuration file to use. See config/*/example.yml for more details.",
     )
 
 
