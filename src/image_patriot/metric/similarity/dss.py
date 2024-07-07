@@ -121,7 +121,7 @@ def dss(
         subband_sim_matrix * (weight / (torch.sum(weight)) + eps), dim=[1, 2]
     )
 
-    return reduce_tensor(similarity_scores, reduction)
+    return reduce_tensor(similarity_scores, reduction).detach()
 
 
 def _subband_similarity(

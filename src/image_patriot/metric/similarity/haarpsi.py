@@ -122,4 +122,4 @@ def haarpsi(
     )
     hpsi_l: Final[Tensor] = (torch.logit(hpsi) / alpha) ** 2
 
-    return reduce_tensor(hpsi_l, reduction)
+    return reduce_tensor(hpsi_l, reduction).detach()

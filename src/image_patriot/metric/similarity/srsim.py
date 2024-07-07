@@ -27,4 +27,4 @@ def srsim(x: ImageSeriesLike, y: ImageSeriesLike) -> Tensor:
             structural_similarity(_x_i, _y_i, data_range=1.0, channel_axis=0)
             for _x_i, _y_i in zip(_x, _y)
         ]
-    )
+    ).detach()

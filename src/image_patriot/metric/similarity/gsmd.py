@@ -77,4 +77,4 @@ def gsmd(
         quality_map.reshape(quality_map.shape[0], -1), dim=1
     )
 
-    return scores
+    return scores.detach()

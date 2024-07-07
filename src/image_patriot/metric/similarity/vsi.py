@@ -103,4 +103,4 @@ def vsi(
     # Visual Saliency-based Index
     s: Final[Tensor] = s_vs * s_g**alpha
     vsi: Final[Tensor] = (s * vs_m).sum(dim=(-1, -2)) / vs_m.sum(dim=(-1, -2))
-    return reduce_tensor(vsi, reduction)
+    return reduce_tensor(vsi, reduction).detach()

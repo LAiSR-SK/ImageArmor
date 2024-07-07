@@ -46,4 +46,4 @@ def psnr(
     mse: Final[Tensor] = torch.mean((_x - _y) ** 2, dim=[1, 2, 3])
     score: Final[Tensor] = -10 * torch.log10(mse + EPS)
 
-    return reduce_tensor(score, reduction)
+    return reduce_tensor(score, reduction).detach()

@@ -21,4 +21,4 @@ def vif(image1: ImageSeriesLike, image2: ImageSeriesLike) -> Tensor:
     """
     _image1: Final[Tensor] = as_tensor(image1)
     _image2: Final[Tensor] = as_tensor(image2)
-    return VisualInformationFidelity()(_image1, _image2)
+    return VisualInformationFidelity()(_image1, _image2).detach()
