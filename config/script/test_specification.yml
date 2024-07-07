@@ -3,11 +3,8 @@
 
 # # Transferability Test Specification
 # This file describes a test to run with the AdversarialDiffusion framework.
-
-type: "adversarial_diffusion.config.test"
-
-
 meta:
+  - type: "image_patriot.config.test"
   - revision: 0
 
 

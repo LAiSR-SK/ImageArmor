@@ -5,6 +5,9 @@
 # pycache
 __pycache__
 
+# pytest
+.pytest_cache
+
 # ruff
 .ruff_cache
 
@@ -16,6 +19,7 @@ asset/example
 asset/figure
 
 # data files
+data/**/*.bmp
 data/**/*.jpeg
 data/**/*.jpg
 data/**/*.png
@@ -49,9 +53,18 @@ notebook/config
 notebook/data
 notebook/image_patriot
 notebook/log
+notebook/util
 
-# test softlinks
+# script softlinks
+test/config
+test/data
+test/image_patriot
+test/log
+test/util
+
+# script softlinks
 script/config
 script/data
 script/image_patriot
 script/log
+script/util

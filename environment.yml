@@ -1,4 +1,3 @@
-name: ImagePatriot
 channels:
   - pytorch
   - nvidia
@@ -37,7 +36,7 @@ dependencies:
   - bzip2=1.0.8
   - c-ares=1.28.1
   - ca-certificates=2024.3.11
-  - certifi=2024.2.2
+  - certifi=2024.6.2
   - charset-normalizer=2.0.4
   - click=8.1.7
   - colorama=0.4.6
@@ -73,7 +72,7 @@ dependencies:
   - fonttools=4.51.0
   - freetype=2.12.1
   - frozenlist=1.4.1
-  - fsspec=2024.3.1
+  - fsspec=2023.9.2
   - gettext=0.21.1
   - gflags=2.2.2
   - glib=2.78.4
@@ -92,6 +91,7 @@ dependencies:
   - idna=3.7
   - importlib-metadata=7.0.1
   - importlib_metadata=7.0.1
+  - iniconfig=1.1.1
   - intel-openmp=2023.1.0
   - ipykernel=6.28.0
   - ipython=8.20.0
@@ -199,6 +199,7 @@ dependencies:
   - pillow=10.3.0
   - pip=24.0
   - platformdirs=3.10.0
+  - pluggy=1.0.0
   - ply=3.11
   - prompt-toolkit=3.0.43
   - prompt_toolkit=3.0.43
@@ -207,11 +208,14 @@ dependencies:
   - ptyprocess=0.7.0
   - pure_eval=0.2.2
   - pyarrow=14.0.2
+  - pybind11-abi=4
   - pygments=2.15.1
   - pyparsing=3.0.9
   - pyqt=5.15.10
   - pyqt5-sip=12.13.0
   - pysocks=1.7.1
+  - pytest=7.4.4
+  - pytest-lazy-fixture=0.6.3
   - python=3.10.14
   - python-dateutil=2.9.0post0
   - python-xxhash=3.4.1
@@ -227,6 +231,8 @@ dependencies:
   - readline=8.2
   - regex=2023.10.3
   - requests=2.31.0
+  - ruamel.yaml.clib=0.2.6
+  - ruamel_yaml=0.17.21
   - s2n=1.3.27
   - safetensors=0.4.2
   - setuptools=69.5.1
@@ -241,6 +247,7 @@ dependencies:
   - tk=8.6.14
   - tokenizers=0.15.1
   - tomli=2.0.1
+  - torch-fidelity=0.3.0
   - torchaudio=2.3.0
   - torchmetrics=1.1.2
   - torchtriton=2.3.0

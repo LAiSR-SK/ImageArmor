@@ -24,7 +24,7 @@ def mask_from_percentile(image: NDArray, percentile: float) -> NDArray:
 
     if percentile < 0 or percentile > 1.000001:
         raise ValueError(
-            f"mask::mask_from_percentile received percentile of invalid value {percentile} (should be in [0, 1])"
+            f"mask.mask_from_percentile received percentile of invalid value {percentile} (should be in [0, 1])"
         )
 
     _percentile: Final[float] = float(

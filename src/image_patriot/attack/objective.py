@@ -16,7 +16,7 @@ from torch import Tensor
 
 from image_patriot.attack.metric import distance
 from image_patriot.transform import as_tensor
-from image_patriot.typing import ImageLike, MetricLike
+from image_patriot.typing import ImageSeriesLike, MetricLike
 
 
 class ObjectiveFunction(ABC):
@@ -28,7 +28,7 @@ class ObjectiveFunction(ABC):
     @abstractmethod
     def __init__(self) -> None:
         """Initializes the objective function."""
-        raise NotImplementedError("image_patriot.attack.objective.ObjectiveFunction.__init__ is abstract!")
+        raise NotImplementedError("This class is abstract!")
 
     @abstractmethod
     def __call__(self, x: Tensor) -> None:
@@ -36,7 +36,7 @@ class ObjectiveFunction(ABC):
 
         :param x: the `Tensor` to measure with this objective function.
         """
-        raise NotImplementedError("image_patriot.attack.objective.ObjectiveFunction.__call__ is abstract!")
+        raise NotImplementedError("This class is abstract!")
 
     def x_grad(self) -> Tensor:
         """Returns the gradient of the computed objective function with respect to `x` passed in `__call__`.
@@ -71,20 +71,20 @@ class EncodedDist(ObjectiveFunction):
     def __init__(
         self,
         model: DiffusionPipeline,
-        target: Optional[ImageLike] = None,
+        target: Optional[ImageSeriesLike] = None,
         metric: MetricLike = 2.0,
         sample: bool = False,
     ):
         """Initializes the objective function.
 
         :param model: the latent diffusion model to use for encoding.
-        :param target: an image to be encoded and measured against. Defaults to the theoretical image yielding the zero vector as an encoding.
+        :param target: a set of images to be encoded and measured against. Defaults to the theoretical image yielding the zero vector as an encoding.
         :param metric: the metric to use for measuring the distance between the encodings. Defaults to the l2-norm (Euclidean distance). See `image_patriot.attack.metric.MetricEnum` for a list of supported metrics.
         :param sample: `True` to use monte carlo sampling to yield the encodings of `target` and the sample passed in `__call__` and `False` to use the mean encoding. Defaults to `False`.
         """
         self._model: Final[DiffusionPipeline] = model
         self._metric: Final[MetricLike] = metric
-        self._target: Optional[ImageLike] = target
+        self._target: Optional[ImageSeriesLike] = target
 
         self._sample: Final[bool] = sample
 
@@ -109,7 +109,6 @@ class EncodedDist(ObjectiveFunction):
         elif self._sample:
             _target_tensor: Tensor = as_tensor(
                 self._target,
-                batched=True,
                 dtype=_encoded.dtype,
                 device=_encoded.device,
             )
@@ -119,7 +118,6 @@ class EncodedDist(ObjectiveFunction):
         else:
             _target_tensor: Tensor = as_tensor(
                 self._target,
-                batched=True,
                 dtype=_encoded.dtype,
                 device=_encoded.device,
             )
@@ -127,11 +125,9 @@ class EncodedDist(ObjectiveFunction):
                 _target_tensor
             ).latent_dist.mean
 
-        loss: Final[Tensor] = Tensor(
-            distance(_encoded, _target, self._metric, output_tensor=True)
-        )
+        loss: Final[Tensor] = Tensor(distance(_encoded, _target, self._metric))
 
-        (grad,) = torch.autograd.grad(loss, [x])
+        (grad,) = torch.autograd.grad(loss.mean(), [x])
 
         self._x_grad = grad
         self._value = loss
@@ -148,13 +144,13 @@ class DecodedDist(ObjectiveFunction):
         """Initializes the objective function.
 
         :param model: the latent diffusion model to use for autoencoding.
-        :param target: an image to be encoded and measured against. Defaults to a black image.
+        :param target: a set of images to be encoded and measured against. Defaults to a black image.
         :param metric: the metric to use for measuring the distance between the outputs of `model`'s autoencoder. Defaults to the l2-norm (Euclidean distance). See `image_patriot.attack.metric.MetricEnum` for a list of supported metrics.
         :param sample: `True` to use monte carlo sampling to yield the outputs of `model` given `target` and the sample passed in `__call__` and `False` to use the mean autoencodings. Defaults to `False`.
         """
         self._model: Final[DiffusionPipeline] = model
         self._metric: Final[MetricLike] = metric
-        self._target: Optional[ImageLike] = target
+        self._target: Optional[ImageSeriesLike] = target
 
         self._sample: Final[bool] = sample
 
@@ -182,16 +178,13 @@ class DecodedDist(ObjectiveFunction):
         else:
             _target: Tensor = as_tensor(
                 self._target,
-                batched=True,
                 dtype=_decoded.dtype,
                 device=_decoded.device,
             )
 
-        loss: Final[Tensor] = Tensor(
-            distance(_decoded, _target, self._metric, output_tensor=True)
-        )
+        loss: Final[Tensor] = Tensor(distance(_decoded, _target, self._metric))
 
-        (grad,) = torch.autograd.grad(loss, [x])
+        (grad,) = torch.autograd.grad(loss.mean(), [x])
 
         self._x_grad = grad
         self._value = loss

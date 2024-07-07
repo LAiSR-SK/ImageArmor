@@ -51,6 +51,8 @@ def segmentation_masks(
         - "labels": the predicted label of each object instance batched along the 0th axis.
         - "scores": the prediction confidence of each object instance batched along the 0th axis. Will be greater than or equal to `threshold`.
         - "masks" : the masks for each object instance batched along the 0th axis.
+
+    :raises RuntimeError: `image` must represent exactly 1 image.
     """
     if device is None:
         device = torch.get_default_device()
@@ -61,10 +63,15 @@ def segmentation_masks(
 
     _image: Final[Tensor] = as_tensor(
         image,
-        batched=True,
         dtype=dtype,
         device=device,
     )
+
+    if _image.shape[0] != 1:  # TODO(Ezuhrad): could this be vectorized?
+        raise RuntimeError(
+            f"Received image with multiple images ({_image.shape}). Consider using a for loop"
+        )
+
     with torch.no_grad():
         outputs: Final[Dict[str, Any]] = model(_image)[0]
 

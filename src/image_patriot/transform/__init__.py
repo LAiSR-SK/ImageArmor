@@ -8,7 +8,7 @@ from image_patriot.transform.conv import (
     rgb_to_yiq,
     xyz_to_lab,
 )
-from image_patriot.transform.filter import sdsp, sdsp_filter
+from image_patriot.transform.filter import gaussian_filter, sdsp, sdsp_filter
 from image_patriot.transform.grad import gradient_kernel
 from image_patriot.transform.shape import downsample, square_crop
 from image_patriot.transform.typing import (
@@ -25,6 +25,7 @@ __all__ = [
     "sdsp_filter",
     "downsample",
     "gradient_kernel",
+    "gaussian_filter",
     "square_crop",
     "as_ndarray",
     "as_pillow",

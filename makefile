@@ -39,14 +39,16 @@ init_hooks:  ## Initialize repository git hooks. Need only run once if you want 
 
 init_git_config:  ## Initialize repository git configuration. Need only run once if you want to contribute.
 	git config --local include.path ./.gitconfig
+	git config --local core.symlinks false
 
-init_links:  ## Initialize repository softlinks in notebook/ and script/. Need only run once if you want to contribute.
-	$(foreach root_directory, 'notebook' 'script', \
+init_links:  ## Initialize repository softlinks in notebook/, script/, and test/. Need only run once if you want to contribute.
+	$(foreach root_directory, 'notebook' 'script' 'test' , \
 		cd '$(CURDIR)/$(root_directory)' &&\
 		if [ ! -e config ]; then ln -s ../config config; fi &&\
 		if [ ! -e data ]; then ln -s ../data data; fi &&\
 		if [ ! -e log ]; then ln -s ../log log; fi &&\
-		if [ ! -e image_patriot ]; then ln -s ../src/image_patriot image_patriot; fi; \
+		if [ ! -e image_patriot ]; then ln -s ../src/image_patriot image_patriot; fi &&\
+		if [ ! -e util ]; then ln -s ../src/util util; fi; \
 	)
 
 init_submodules:  ## Initialize submodules of the repository. Need only run once if you want to contribute.

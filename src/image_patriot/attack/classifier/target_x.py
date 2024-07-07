@@ -13,10 +13,11 @@ from tqdm import tqdm
 
 from image_patriot.attack.classifier.util import zero_gradients
 from image_patriot.transform import as_tensor
+from image_patriot.typing import ImageLike
 
 
 def target_x(
-    image: Tensor,
+    image: ImageLike,
     net: Module,
     target_label: int,
     eps: float = 0.05,
@@ -64,16 +65,19 @@ def target_x(
     :param max_iter: the maximum number of iterations for Target-X. Defaults to 50.
 
     :returns: a new perturbed image using the Target-X algorithm.
+
+    :raises RuntimeError: `image` must represent exactly `1` image.
     """
     _image: Final[Tensor] = Variable(
         as_tensor(
             image,
-            batched=True,
-            device=image.device,
-            dtype=image.dtype,
             requires_grad=True,
         )
     )
+    if _image.shape[0] != 1:
+        raise RuntimeError(
+            f"Received x with multiple images ({_image.shape}). Consider using a for loop"
+        )
     _perturbed_image: Tensor = Variable(
         copy.deepcopy(_image), requires_grad=True
     )
@@ -92,7 +96,7 @@ def target_x(
     _target_idx = int(_labels[_target_idx].item())
 
     # preallocation of w
-    _perturbation: Tensor = torch.zeros(_image.shape, device=image.device)
+    _perturbation: Tensor = torch.zeros(_image.shape)
 
     # while n <= N
     for _ in tqdm(range(max_iter), desc="Target-X"):
@@ -136,9 +140,7 @@ def target_x(
         # x' <- x' + w
         _perturbed_image = _image + (1 + overshoot) * _perturbation
 
-        _perturbed_image = torch.clamp(
-            _perturbed_image, 0.0, 1.0
-        )  #! original algorithm did not clamp the image
+        _perturbed_image = torch.clamp(_perturbed_image, 0.0, 1.0)
         _perturbed_image.retain_grad()
 
     return _perturbed_image.detach()

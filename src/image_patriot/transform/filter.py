@@ -1,13 +1,13 @@
 # (c) 2024 LAiSR-SK
 # This code is licensed under the MIT license (see LICENSE.md for details)
-from typing import Final, Tuple
+from typing import Final, Optional, Tuple
 
 import torch
 import torch.fft as fft
 from torch import Tensor
 
 from image_patriot.transform import rgb_to_xyz, xyz_to_lab
-from image_patriot.util import l2_norm
+from image_patriot.typing import DeviceLike
 
 
 def sdsp_filter(
@@ -51,16 +51,16 @@ def filter_grid(x: Tensor) -> Tuple[Tensor, Tensor]:
     return r, phi
 
 
-def log_gabor(f: Tensor, f_0: float, sigma_f: float) -> Tensor:
-    """To get the log-Gabor filter of `f <https://wikipedia.org/wiki/Log_Gabor_filter>_`.
+def log_gabor(freq: Tensor, f_0: float, sigma_f: float) -> Tensor:
+    """Returns the ` log-Gabor <https://wikipedia.org/wiki/Log_filter`__ filter of `freq`.
 
-    :param f: A frequency tensor, `(*,)`.
+    :param freq: A frequency tensor.
     :param f_0: The center frequency `f_0`.
     :param sigma_f: The bandwidth (log-)deviation `sigma_f`.
 
-    :return The filter tensor, `(*,)`.
+    :return The filter tensor.
     """
-    return torch.exp(-((f / f_0).log() ** 2) / (2 * sigma_f**2))
+    return torch.exp(-((freq / f_0).log() ** 2) / (2 * sigma_f**2))
 
 
 def sdsp(
@@ -84,7 +84,7 @@ def sdsp(
 
     # Frequency prior
     x_f = fft.ifft2(fft.fft2(x_lab) * filter).real
-    s_f = l2_norm(x_f, dim=1)
+    s_f = torch.linalg.norm(x_f, dim=1, ord=2)
 
     # Color prior
     x_ab = x_lab[:, 1:]
@@ -110,3 +110,30 @@ def sdsp(
     vs: Final[Tensor] = s_f * s_c * s_d
 
     return vs
+
+
+def gaussian_filter(
+    kernel_size: int,
+    sigma: float,
+    device: Optional[DeviceLike] = None,
+    dtype: Optional[torch.dtype] = None,
+) -> Tensor:
+    """Returns 2D Gaussian kernel defining the distribution N(0,`sigma`^2).
+    Code taken from `photosynthesis team <https://github.com/photosynthesis-team/piq/blob/master/piq/functional/filters.py#L38>`__.
+
+    :param size: size of the kernel (`1` x `size` x `size`).
+    :param sigma: std of the kernel distribtion.
+    :param device: target device for kernel generation. Defaults to the default torch device.
+    :param dtype: target data type for kernel generation. Defaults to the default torch dtype.
+
+    :returns: The computed Gaussian kernel.
+    """
+    coords: Tensor = torch.arange(kernel_size, dtype=dtype, device=device)
+    coords -= (kernel_size - 1) / 2.0
+
+    g: Tensor = coords**2
+    g = (-(g.unsqueeze(0) + g.unsqueeze(1)) / (2 * sigma**2)).exp()
+
+    g /= g.sum()
+
+    return g.unsqueeze(0)
