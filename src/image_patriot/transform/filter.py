@@ -8,7 +8,6 @@ from torch import Tensor
 
 from image_patriot.transform import rgb_to_xyz, xyz_to_lab
 from image_patriot.typing import DeviceLike
-from image_patriot.util import l2_norm
 
 
 def sdsp_filter(
@@ -85,7 +84,7 @@ def sdsp(
 
     # Frequency prior
     x_f = fft.ifft2(fft.fft2(x_lab) * filter).real
-    s_f = l2_norm(x_f, dim=1)
+    s_f = torch.linalg.norm(x_f, dim=1, ord=2)
 
     # Color prior
     x_ab = x_lab[:, 1:]
