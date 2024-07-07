@@ -103,4 +103,8 @@ def fixture_model_classifier() -> Module:
 @pytest.fixture(scope="session")
 def fixture_model_diffuser() -> StableDiffusionImg2ImgPipeline:
     """Diffuser model used for `image_patriot` tests."""
-    return StableDiffusionImg2ImgPipeline.from_pretrained("stabilityai/stable-diffusion-2-1", revision="fp16", torch_dtype=torch.float16).to("cuda")  # type: ignore
+    return StableDiffusionImg2ImgPipeline.from_pretrained(
+        "stabilityai/stable-diffusion-2-1",
+        revision="fp16",
+        torch_dtype=torch.float16,
+    ).to("cuda")  # type: ignore

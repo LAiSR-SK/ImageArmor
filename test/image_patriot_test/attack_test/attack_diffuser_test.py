@@ -28,9 +28,7 @@ def test_attack_photoguard(
     fixture_show: bool,
 ) -> None:
     metric: Final[EncodedDist] = EncodedDist(fixture_model_diffuser)
-    result: Final[Tensor] = pgd(
-        images, metric, minimize=True, iters=2
-    )
+    result: Final[Tensor] = pgd(images, metric, minimize=True, iters=2)
 
     if fixture_show:
         for img in as_pillow(result):
