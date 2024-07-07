@@ -4,8 +4,8 @@ meta:
   revision: 0
 
 dir:  # identifies different directories used in test
-  data_test_color: "data/X/test/color/"
-  data_test_grayscale: "data/X/test/grayscale/"
+  data_test_color: "data/X/test/color/"  # a directory containing color images. Tests will use all images contained in this folder
+  data_test_grayscale: "data/X/test/grayscale/"  # a directory containing grayscale images. Tests will use all images contained in this folder
 
-image_size: 244
-show_image: False
+image_size: 244  # the size images are cropped to
+show_image: False  # whether or not output images should be shown from tests
