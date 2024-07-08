@@ -24,7 +24,7 @@ def diffuse(
     strength: float = 0.5,
     guidance: float = 7.5,
     seed: Optional[int] = None,
-    batch_size: int = 8
+    batch_size: int = 8,
 ) -> List[Image.Image]:
     """Diffuses all images in `images` with prompts in `prompts`.
 
@@ -52,13 +52,17 @@ def diffuse(
         for batch_idx in range(ceil(len(_prompts) / 8)):
             first: Final[int] = batch_idx * batch_size
             last: Final[int] = min(first + batch_size, len(_prompts))
-            result.extend(as_pillow(model(
-                _prompts[first:last],
-                _images[first:last],
-                strength=strength,
-                guidance_scale=guidance,
-                num_inference_steps=steps,
-            )[0]))
+            result.extend(
+                as_pillow(
+                    model(
+                        _prompts[first:last],
+                        _images[first:last],
+                        strength=strength,
+                        guidance_scale=guidance,
+                        num_inference_steps=steps,
+                    )[0]
+                )
+            )
 
     return result
 
