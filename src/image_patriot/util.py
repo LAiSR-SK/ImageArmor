@@ -24,5 +24,9 @@ def reduce_tensor(
         return x.mean(dim=dim)
     elif reduction == "sum":
         return x.sum(dim=dim)
-    else:
+    elif reduction == "none":
         return x
+    else:
+        raise ValueError(
+            f"image_patriot.util.reduction_tensor received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}"
+        )

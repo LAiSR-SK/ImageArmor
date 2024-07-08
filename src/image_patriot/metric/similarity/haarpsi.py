@@ -23,17 +23,18 @@ def haarpsi(
     downsample: bool = True,
     reduction: str = "mean",
 ) -> Tensor:  # TODO(Aibak): finish Docstrings
-    """Computes the ``Haar Perceptual Similarity Index <https://arxiv.org/abs/1607.06140>`__.
-    Implementation taken from ???
-
+    """Computes the ``A Haar Wavelet-Based Perceptual Similarity Index <https://arxiv.org/abs/1607.06140>`__ (HaarPsi).
+    Implementation taken from https://github.com/francois-rozet/piqa/blob/master/piqa/haarpsi.py
+    
     :param x: a set of input images. Can be a torch Tensor, List of Pillow Images, or NDArray.
     :param y: a set of input images. Can be a torch Tensor, List of Pillow Images, or NDArray.
-    :param chromatic: ???
-    :param downsample: ???
-    :param reduction: ???
+    :param chromatic: If True, converts the color space of the input images to 'YIQ'. If False, converts to 'Y'.
+    :param downsample: If True, downsamples the input images.
+    :param reduction: Determines the reduction operation to be applied to the output tensor. Could be 'mean', 'sum', etc.
 
     :returns: the FID between two images.
     """
+
     _x: Tensor = as_tensor(x)
     _y: Tensor = as_tensor(y)
 
