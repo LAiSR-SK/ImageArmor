@@ -15,7 +15,6 @@ from image_patriot.transform import (
     sdsp_filter,
 )
 from image_patriot.typing import ImageSeriesLike
-from image_patriot.util import reduce_tensor
 
 
 def vsi(
@@ -24,7 +23,6 @@ def vsi(
     chromatic: bool = True,
     downsample: bool = True,
     kernel: Optional[Tensor] = None,
-    reduction: str = "mean",
 ) -> Tensor:
     """Computes the Visual Saliency-based Index https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8515201`__ (VSI) for image quality assessment.
 
@@ -33,7 +31,6 @@ def vsi(
     :param chromatic: flag to indicate if chromatic conversion is needed. Defaults to `True`.
     :param downsample: boolean flag to indicate if downsampling is needed. Defaults to `True`.
     :param kernel: optional kernel tensor. If None, the gradient of the `Scharr kernel <https://wikipedia.org/wiki/Scharr_operator>`__ is used.
-    :param reduction: specifies the reduction to apply to the output. Defaults to 'mean'.
 
     :returns: The VSI indices of similarity between `x` and `y`.
     """
@@ -45,10 +42,12 @@ def vsi(
         )
         kernel = gradient_kernel(scharr_kernel)
 
-    convert: ColorConv = ColorConv("RGB", "LMN" if chromatic else "L")
-
     _x: Tensor = as_tensor(x)
     _y: Tensor = as_tensor(y)
+
+    convert: ColorConv = ColorConv("RGB", "LMN" if chromatic else "L").to(
+        _x.device, _x.dtype
+    )
 
     # Downsample
     if downsample:
@@ -103,4 +102,4 @@ def vsi(
     # Visual Saliency-based Index
     s: Final[Tensor] = s_vs * s_g**alpha
     vsi: Final[Tensor] = (s * vs_m).sum(dim=(-1, -2)) / vs_m.sum(dim=(-1, -2))
-    return reduce_tensor(vsi, reduction).detach()
+    return vsi.detach()
