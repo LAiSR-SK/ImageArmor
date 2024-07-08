@@ -2,6 +2,7 @@
 # This code is licensed under the MIT license (see LICENSE.md for details)
 """Utilities for loading from files or directories."""
 
+import os
 from glob import iglob
 from os import PathLike
 from pathlib import Path
@@ -13,7 +14,7 @@ from ruamel_yaml import YAML
 from util.typing import Config
 
 
-def load_images_from_path(
+def load_images(
     path: PathLike,
     recursive: bool = False,
     allowed_extensions: Set[str] = {"bmp", "jpeg", "jpg", "png"},
@@ -32,7 +33,25 @@ def load_images_from_path(
     return [
         Image.open(img_path)
         for img_path in iglob(str(_path), recursive=recursive)
-        if img_path.split(".")[-1] in allowed_extensions
+        if img_path.split(".")[-1].lower() in allowed_extensions
+        and not os.path.isdir(img_path)
+    ]
+
+
+def load_image_file_names(
+    path: PathLike,
+    recursive: bool = False,
+    allowed_extensions: Set[str] = {"bmp", "jpeg", "jpg", "png"},
+) -> List[str]:
+    _path: Path = Path(path)
+    if str(_path)[-1] != "*":
+        _path /= "*"
+
+    return [
+        img_path
+        for img_path in iglob(str(_path), recursive=recursive)
+        if img_path.split(".")[-1].lower() in allowed_extensions
+        and not os.path.isdir(img_path)
     ]
 
 

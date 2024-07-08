@@ -2,10 +2,13 @@
 # This code is licensed under the MIT license (see LICENSE.md for details)
 """Utilities for transforming images."""
 
+from math import ceil
 from typing import Final, List, Optional, Union
 
+import numpy as np
 import torch
 from diffusers import StableDiffusionImg2ImgPipeline
+from numpy.typing import NDArray
 from PIL import Image
 from torch import Tensor
 
@@ -21,7 +24,19 @@ def diffuse(
     strength: float = 0.5,
     guidance: float = 7.5,
     seed: Optional[int] = None,
+    batch_size: int = 8
 ) -> List[Image.Image]:
+    """Diffuses all images in `images` with prompts in `prompts`.
+
+    :param images: A series of images to diffuse. Can be a List of Pillow images, torch Tensor, or NDArray.
+    :param prompts: either a single string or a list of strings to be used as prompts. If `prompts` is a single string it will be used for all `images`.
+    :param model: the Stable Diffusion model to be used for image generation.
+    :param steps: the number of steps for diffusion.
+    :param strength: the strength of diffusion.
+    :param guidance: the guidance of diffusion.
+    :param seed: the seed to use. If `None` a random seed will be used.
+    :param batch_size: the number of samples to generate at once.
+    """
     _images: Final[List[Image.Image]] = as_pillow(images)
     if seed is not None:
         torch.manual_seed(seed)
@@ -31,16 +46,21 @@ def diffuse(
     else:
         _prompts: List[str] = prompts
 
+    result: List[Image.Image] = []
+
     with torch.autocast("cuda"):
-        return as_pillow(
-            model(
-                _prompts,
-                _images,
+        for batch_idx in range(ceil(len(_prompts) / 8)):
+            first: Final[int] = batch_idx * batch_size
+            last: Final[int] = min(first + batch_size, len(_prompts))
+            result.extend(as_pillow(model(
+                _prompts[first:last],
+                _images[first:last],
                 strength=strength,
                 guidance_scale=guidance,
                 num_inference_steps=steps,
-            )[0]
-        )
+            )[0]))
+
+    return result
 
 
 def square_crop_images(
