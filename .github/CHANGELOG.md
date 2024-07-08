@@ -1,4 +1,19 @@
 # ImagePatriot Changelog
+## Version 0.2
+This release mostly involves adding our toolchain to the environment.
+
+> TLDR; update your conda environment with the new `environment.yml`: 
+>
+> `conda activate <environment>`
+>
+> `conda env update --file environment.yml --prune`
+
+Specifically added packages include:
+```
+- ruff (formatter and linter)
+- pyright (Type checker)
+```
+
 ## Version 0.1
 This release contains a number of repo-wide changes, all of which are detailed here.
 
