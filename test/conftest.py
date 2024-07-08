@@ -16,7 +16,7 @@ from pytest import Parser
 from torch.nn import Module
 from torchvision.models.resnet import resnet34
 
-from util.load import load_images_from_path, load_yaml_config
+from util.load import load_images, load_yaml_config
 from util.transform import square_crop_images
 from util.typing import Config
 
@@ -69,7 +69,7 @@ def fixture_show(fixture_config: Config) -> bool:
 @pytest.fixture(scope="session")
 def fixture_color_images(fixture_config: Config) -> List[Image.Image]:
     """Colored images used for `image_patriot` tests."""
-    color_images: List[Image.Image] = load_images_from_path(
+    color_images: List[Image.Image] = load_images(
         fixture_config["dir"]["data_test_color"]  # type: ignore
     )
     color_images = square_crop_images(
@@ -83,7 +83,7 @@ def fixture_color_images(fixture_config: Config) -> List[Image.Image]:
 @pytest.fixture(scope="session")
 def fixture_grayscale_images(fixture_config: Config) -> List[Image.Image]:
     """Grayscale images used for `image_patriot` tests."""
-    grayscale_images: List[Image.Image] = load_images_from_path(
+    grayscale_images: List[Image.Image] = load_images(
         fixture_config["dir"]["data_test_grayscale"]  # type: ignore
     )
     grayscale_images = square_crop_images(

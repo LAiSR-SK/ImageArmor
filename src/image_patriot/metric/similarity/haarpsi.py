@@ -13,7 +13,6 @@ from image_patriot.transform import (
     gradient_kernel,
 )
 from image_patriot.typing import ImageSeriesLike
-from image_patriot.util import reduce_tensor
 
 
 def haarpsi(
@@ -21,7 +20,6 @@ def haarpsi(
     y: ImageSeriesLike,
     chromatic: bool = True,
     downsample: bool = True,
-    reduction: str = "mean",
 ) -> Tensor:  # TODO(Aibak): finish Docstrings
     """Computes the ``A Haar Wavelet-Based Perceptual Similarity Index <https://arxiv.org/abs/1607.06140>`__ (HaarPsi).
     Implementation taken from https://github.com/francois-rozet/piqa/blob/master/piqa/haarpsi.py
@@ -30,16 +28,17 @@ def haarpsi(
     :param y: a set of input images. Can be a torch Tensor, List of Pillow Images, or NDArray.
     :param chromatic: If True, converts the color space of the input images to 'YIQ'. If False, converts to 'Y'.
     :param downsample: If True, downsamples the input images.
-    :param reduction: Determines the reduction operation to be applied to the output tensor. Could be 'mean', 'sum', etc.
 
-    :returns: the FID between two images.
+    :returns: the ?? between two images.
     """
 
     _x: Tensor = as_tensor(x)
     _y: Tensor = as_tensor(y)
 
     # Convert the color space of the input images
-    convert: Final[ColorConv] = ColorConv("RGB", "YIQ" if chromatic else "Y")
+    convert: Final[ColorConv] = ColorConv(
+        "RGB", "YIQ" if chromatic else "Y"
+    ).to(_x.device, _x.dtype)
 
     # Downsample the input images if required
     if downsample:
@@ -123,4 +122,4 @@ def haarpsi(
     )
     hpsi_l: Final[Tensor] = (torch.logit(hpsi) / alpha) ** 2
 
-    return reduce_tensor(hpsi_l, reduction).detach()
+    return hpsi_l.detach()

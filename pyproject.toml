@@ -46,7 +46,7 @@ convention = "google"
 pythonVersion = "3.6"
 pythonPlatform = "Linux"
 
-include = ["src"]
+include = ["src", "test", "script"]
 exclude = [".conda", "notebook", "submodules"]
 
 [tool.pytest.ini_options]

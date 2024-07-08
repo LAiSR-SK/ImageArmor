@@ -30,3 +30,4 @@ def reduce_tensor(
         raise ValueError(
             f"image_patriot.util.reduction_tensor received invalid reduction {reduction}. Expected one of {'none', 'mean', 'sum'}"
         )
+

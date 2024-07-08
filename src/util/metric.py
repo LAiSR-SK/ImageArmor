@@ -35,13 +35,13 @@ def all_similarity_metrics(
     _y: Final[Tensor] = as_tensor(y)
     return DataFrame(
         {
-            "dss": np.asarray(dss(_x, _y)),
-            # 'fid': np.asarray(fid(_x, _y)),
-            "gsmd": np.asarray(gsmd(_x, _y)),
-            "haarpsi": np.asarray(haarpsi(_x, _y)),
-            "psnr": np.asarray(psnr(_x, _y)),
-            "srsim": np.asarray(srsim(_x, _y)),
-            "vif": np.asarray(vif(_x, _y)),
-            "vsi": np.asarray(vsi(_x, _y)),
+            "dss": np.asarray(dss(_x, _y).cpu()),
+            # 'fid': np.asarray(fid(_x, _y).cpu()),
+            "gsmd": np.asarray(gsmd(_x, _y).cpu()),
+            "haarpsi": np.asarray(haarpsi(_x, _y).cpu()),
+            "psnr": np.asarray(psnr(_x, _y).cpu()),
+            "srsim": np.asarray(srsim(_x, _y).cpu()),
+            "vif": np.asarray(vif(_x, _y).cpu()),
+            "vsi": np.asarray(vsi(_x, _y).cpu()),
         }
     )

@@ -9,13 +9,11 @@ from torch import Tensor
 
 from image_patriot.transform import as_tensor, gaussian_filter, rgb_to_yiq
 from image_patriot.typing import DeviceLike, ImageSeriesLike
-from image_patriot.util import reduce_tensor
 
 
 def dss(
     x: ImageSeriesLike,
     y: ImageSeriesLike,
-    reduction: str = "mean",
     dct_size: int = 8,
     sigma_weight: float = 1.55,
     kernel_size: int = 3,
@@ -27,7 +25,6 @@ def dss(
 
     :param x: a set of input images. Can be a torch Tensor, Pillow Image, or NDArray.
     :param y: a set of input images. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param reduction: Specifies the reduction type as ``'none'`` | ``'mean'`` | ``'sum'``. Defaults to ``'mean'``.
     :param dct_size: Size of blocks in 2D Discrete Cosine Transform. DCT sizes must be in (0, input size].
     :param sigma_weight: STD of gaussian that determines the proportion of weight given to low freq and high freq. Defaults to 1.55.
     :param kernel_size: Size of gaussian kernel for computing subband similarity. Kernels size must be in (0, input size]. Defaults to 3.
@@ -121,7 +118,7 @@ def dss(
         subband_sim_matrix * (weight / (torch.sum(weight)) + eps), dim=[1, 2]
     )
 
-    return reduce_tensor(similarity_scores, reduction).detach()
+    return similarity_scores.detach()
 
 
 def _subband_similarity(
@@ -151,6 +148,7 @@ def _subband_similarity(
     kernel: Tensor = gaussian_filter(
         kernel_size=kernel_size, sigma=sigma, dtype=x.dtype, device=x.device
     )
+
     kernel = kernel.view(1, 1, kernel_size, kernel_size)
     mu_x: Tensor = F.conv2d(x, kernel, padding=kernel_size // 2)
     mu_y = F.conv2d(y, kernel, padding=kernel_size // 2)
@@ -164,6 +162,7 @@ def _subband_similarity(
 
     sigma_xx[sigma_xx < 0] = 0
     sigma_yy[sigma_yy < 0] = 0
+
     left_term: Tensor = (2 * torch.sqrt(sigma_xx * sigma_yy) + c) / (
         sigma_xx + sigma_yy + c
     )
