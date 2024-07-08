@@ -49,10 +49,10 @@ def as_ndarray(
         )
 
     _image = _image.astype(dtype)
-    if _image.min() <= -1.1:  # if in [-1, 1], move to [0, 255]
+    if _image.min() <= -1.1:  # if in [-1, 1], move to [0, 1]
         _image += 1
         _image /= 2
-    if _image.max() >= 1.1:  # if in [0, 1], move to [0, 255]
+    if _image.max() >= 1.1:  # if in [0, 255], move to [0, 1]
         _image /= 255  #! is it best to heuristically assume this is the range?
 
     while len(_image.shape) < 4:
@@ -61,6 +61,8 @@ def as_ndarray(
     # if channels are not in (B, C, W, H)
     if _image.shape[1] not in {1, 3}:
         _image = np.transpose(_image, (0, 3, 1, 2))
+
+    _image = _image.clip(0, 1)
 
     return _image
 
