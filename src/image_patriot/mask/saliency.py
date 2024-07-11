@@ -130,11 +130,14 @@ class SaliencyMapGenerator(object):
 
         :raises RuntimeError: `x` must represent exactly 1 image.
         """
-        _image: NDArray = as_ndarray(x).squeeze(0)
+        _image: NDArray = as_ndarray(x)
         if _image.shape[0] != 1:
             raise RuntimeError(
                 f"Received x with multiple images ({_image.shape}). Consider using a for loop"
             )
+
+        _image = _image.squeeze(0)
+
         if y is None:
             y = self._predict_class(_image)
 
@@ -186,6 +189,9 @@ class SaliencyMapGenerator(object):
             raise RuntimeError(
                 f"Received x with multiple images ({_image.shape}). Consider using a for loop"
             )
+
+        _image = _image.squeeze(0)
+
         if y is None:
             y = self._predict_class(_image)
 
@@ -233,11 +239,13 @@ class SaliencyMapGenerator(object):
 
         :raises RuntimeError: `x` must represent exactly 1 image.
         """
-        _image: NDArray = as_ndarray(x).squeeze(0)
+        _image: NDArray = as_ndarray(x)
         if _image.shape[0] != 1:
             raise RuntimeError(
                 f"Received x with multiple images ({_image.shape}). Consider using a for loop"
             )
+        _image = _image.squeeze(0)
+
         if y is None:
             y = self._predict_class(_image)
 
@@ -281,11 +289,12 @@ class SaliencyMapGenerator(object):
 
         :raises RuntimeError: `x` must represent exactly 1 image.
         """
-        _image: NDArray = as_ndarray(x).squeeze(0)
+        _image: NDArray = as_ndarray(x)
         if _image.shape[0] != 1:
             raise RuntimeError(
                 f"Received x with multiple images ({_image.shape}). Consider using a for loop"
             )
+        _image = _image.squeeze(0)
         if y is None:
             y = self._predict_class(_image)
 

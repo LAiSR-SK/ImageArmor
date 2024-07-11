@@ -23,7 +23,7 @@ def pgd(
     eps: float = 0.1,
     step_size: float = 0.015,
     iters: int = 40,
-    mask: Optional[Tensor] = None,
+    mask: Optional[ImageSeriesLike] = None,
     device: Optional[DeviceLike] = None,
     dtype: Optional[torch.dtype] = None,
     minimize: bool = True,
@@ -54,6 +54,10 @@ def pgd(
         raise RuntimeError("image_patriot.optim.pgd requires cuda!")
 
     _X: Tensor = as_tensor(x, dtype=dtype, device="cuda")
+    if mask is not None:
+        _mask: Optional[Tensor] = as_tensor(mask, requires_grad=True)
+    else:
+        _mask = None
 
     # something is wrong with the model and this autocast fixes it
     with torch.autocast("cuda"):
@@ -89,10 +93,10 @@ def pgd(
 
             X_adv.grad = None
 
-            if mask is not None:
-                X_adv = (X_adv * mask) + ((1 - mask) * _X)
+            if _mask is not None:
+                X_adv = (X_adv * mask) + ((1 - _mask) * _X)
 
                 X_adv.grad = None
-                mask.grad = None
+                _mask.grad = None
 
         return X_adv
