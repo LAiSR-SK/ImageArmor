@@ -3,6 +3,7 @@
 from typing import Final
 
 import torch
+from torch import Tensor
 from torch.nn import functional as F
 
 from image_patriot.transform import as_tensor
@@ -10,8 +11,8 @@ from image_patriot.transform.filter import fspecial_gauss
 from image_patriot.typing import ImageSeriesLike
 
 
-def vifs(img1, img2, channels=3):
-    """Compute `Visual Information Fidelity <https://ieeexplore.ieee.org/abstract/document/1576816/>`__ (VIF).
+def vifs(img1:ImageSeriesLike, img2:ImageSeriesLike, channels:int = 3):
+    """Compute `Visual Information Fidelity <https://ieeexplore.ieee.org/abstract/document/1576816/>`__ (VIFs).
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `IQA-optimization <https://github.com/dingkeyan93/IQA-optimization/blob/master/IQA_pytorch/VIFs.py>`__.
 
@@ -19,13 +20,15 @@ def vifs(img1, img2, channels=3):
     :param img2: a set of target images. Can be a torch Tensor, List of Pillow Images, or NDArray.
     :param channels: the number of channels.
 
-    :returns: the VIF similarities between two image sets.
+    :returns: the VIFs similarities between two image sets.
     """
     eps = 1e-10
     num = 0
     den = 0
     sigma_nsq=2
 
+    img1 = as_tensor(img1)
+    img2 = as_tensor(img2)
     # Scale the images, suposed that the image was normalized [0-1]
     img1 = img1 * 255
     img2 = img2 * 255

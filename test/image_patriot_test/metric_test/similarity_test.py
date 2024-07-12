@@ -9,7 +9,16 @@ from PIL import Image
 from pytest_lazyfixture import lazy_fixture
 from torch import Tensor
 
-from image_patriot.metric import dss, fid, gsmd, haarpsi, psnr, srsim, vif, vsi
+from image_patriot.metric import (
+    dss,
+    fid,
+    gsmd,
+    haarpsi,
+    psnr,
+    srsim,
+    vifs,
+    vsi,
+)
 
 
 @pytest.mark.parametrize(
@@ -99,8 +108,8 @@ def test_srsim(images: List[Image.Image]) -> None:
         lazy_fixture("fixture_grayscale_images"),
     ],
 )
-def test_vif(images: List[Image.Image]) -> None:
-    scores: Final[Tensor] = vif(images, images)
+def test_vifs(images: List[Image.Image]) -> None:
+    scores: Final[Tensor] = vifs(images, images)
 
     assert scores.max().item() == pytest.approx(1)
     assert scores.min().item() == pytest.approx(1)

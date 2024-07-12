@@ -8,7 +8,7 @@ import numpy as np
 from pandas import DataFrame
 from torch import Tensor
 
-from image_patriot.metric import dss, gsmd, haarpsi, psnr, srsim, vif, vsi
+from image_patriot.metric import dss, gsmd, haarpsi, psnr, srsim, vifs, vsi
 from image_patriot.transform import as_tensor
 from image_patriot.typing import ImageSeriesLike
 
@@ -23,7 +23,7 @@ def all_similarity_metrics(
     - `haarpsi`
     - `psnr`
     - `srsim`
-    - `vif`
+    - `vifs`
     - `vsi`
 
     :param x: the first set of images to compare
@@ -41,7 +41,7 @@ def all_similarity_metrics(
             "haarpsi": np.asarray(haarpsi(_x, _y).cpu()),
             "psnr": np.asarray(psnr(_x, _y).cpu()),
             "srsim": np.asarray(srsim(_x, _y).cpu()),
-            "vif": np.asarray(vif(_x, _y).cpu()),
+            "vifs": np.asarray(vifs(_x, _y).cpu()),
             "vsi": np.asarray(vsi(_x, _y).cpu()),
         }
     )
