@@ -9,7 +9,7 @@ from image_patriot.metric.similarity import (
     haarpsi,
     psnr,
     srsim,
-    vif,
+    vifs,
     vsi,
 )
 
@@ -20,6 +20,6 @@ __all__ = [
     "haarpsi",
     "psnr",
     "srsim",
-    "vif",
+    "vifs",
     "vsi",
 ]

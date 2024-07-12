@@ -2,6 +2,7 @@
 # This code is licensed under the MIT license (see LICENSE.md for details)
 from typing import Final, Optional, Tuple
 
+import numpy as np
 import torch
 import torch.fft as fft
 from torch import Tensor
@@ -137,3 +138,15 @@ def gaussian_filter(
     g /= g.sum()
 
     return g.unsqueeze(0)
+
+def fspecial_gauss(size, sigma, channels):
+    """Function to mimic the 'fspecial' gaussian MATLAB function taken from IQA-optimizatin <https://github.com/dingkeyan93/IQA-optimization/blob/master/IQA_pytorch/utils.py#L137>_
+    :param size: The size of the output filter. It determines the height and width of the output filter.
+    :param sigma: The standard deviation of the Gaussian distribution. It determines the spread of the Gaussian function.
+    :param channels: The number of channels in the input image. The output filter is replicated for each channel.
+    
+    """
+    x, y = np.mgrid[-size//2 + 1:size//2 + 1, -size//2 + 1:size//2 + 1]
+    g = np.exp(-((x**2 + y**2)/(2.0*sigma**2)))
+    g = torch.from_numpy(g/g.sum()).float().unsqueeze(0).unsqueeze(0)
+    return g.repeat(channels,1,1,1)

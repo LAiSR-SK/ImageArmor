@@ -19,7 +19,7 @@ from image_patriot.metric.similarity.gsmd import gsmd
 from image_patriot.metric.similarity.haarpsi import haarpsi
 from image_patriot.metric.similarity.psnr import psnr
 from image_patriot.metric.similarity.srsim import srsim
-from image_patriot.metric.similarity.vif import vif
+from image_patriot.metric.similarity.vifs import vifs
 from image_patriot.metric.similarity.vsi import vsi
 
-__all__ = ["dss", "fid", "gsmd", "haarpsi", "psnr", "srsim", "vif", "vsi"]
+__all__ = ["dss", "fid", "gsmd", "haarpsi", "psnr", "srsim", "vifs", "vsi"]
