@@ -5,12 +5,10 @@
 from math import ceil
 from typing import Final, List, Optional, Union
 
-import numpy as np
 import torch
 from diffusers import StableDiffusionImg2ImgPipeline
 from numpy.typing import NDArray
 from PIL import Image
-from torch import Tensor
 
 from image_patriot.transform import as_pillow, as_tensor, square_crop
 from image_patriot.typing import ImageSeriesLike
