@@ -139,14 +139,20 @@ def gaussian_filter(
 
     return g.unsqueeze(0)
 
-def fspecial_gauss(size, sigma, channels):
-    """Function to mimic the 'fspecial' gaussian MATLAB function taken from IQA-optimizatin <https://github.com/dingkeyan93/IQA-optimization/blob/master/IQA_pytorch/utils.py#L137>_
-    :param size: The size of the output filter. It determines the height and width of the output filter.
-    :param sigma: The standard deviation of the Gaussian distribution. It determines the spread of the Gaussian function.
-    :param channels: The number of channels in the input image. The output filter is replicated for each channel.
-    
+
+def fspecial_gauss(size: int, sigma: float, channels: int) -> Tensor:
+    """Function to mimic the 'fspecial' gaussian MATLAB.
+    Function taken from IQA-optimizatin <https://github.com/dingkeyan93/IQA-optimization/blob/master/IQA_pytorch/utils.py#L137>_
+
+    :param size: the size of the output filter. It determines the height and width of the output filter.
+    :param sigma: the standard deviation of the Gaussian distribution. It determines the spread of the Gaussian function.
+    :param channels: the number of channels in the input image. The output filter is replicated for each channel.
+
+    :returns: the Gaussian kernel with mean 0 and standard deviation `sigma`.
     """
-    x, y = np.mgrid[-size//2 + 1:size//2 + 1, -size//2 + 1:size//2 + 1]
-    g = np.exp(-((x**2 + y**2)/(2.0*sigma**2)))
-    g = torch.from_numpy(g/g.sum()).float().unsqueeze(0).unsqueeze(0)
-    return g.repeat(channels,1,1,1)
+    x, y = np.mgrid[
+        -size // 2 + 1 : size // 2 + 1, -size // 2 + 1 : size // 2 + 1
+    ]
+    g = np.exp(-((x**2 + y**2) / (2.0 * sigma**2)))
+    g = torch.from_numpy(g / g.sum()).float().unsqueeze(0).unsqueeze(0)
+    return g.repeat(channels, 1, 1, 1)

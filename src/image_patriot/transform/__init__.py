@@ -10,7 +10,10 @@ from image_patriot.transform.conv import (
 )
 from image_patriot.transform.filter import gaussian_filter, sdsp, sdsp_filter
 from image_patriot.transform.grad import gradient_kernel
-from image_patriot.transform.shape import downsample, square_crop
+from image_patriot.transform.shape import (
+    downsample,
+    square_crop,
+)
 from image_patriot.transform.typing import (
     as_ndarray,
     as_pillow,

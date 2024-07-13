@@ -1,4 +1,16 @@
 # ImagePatriot Changelog
+## Version 0.3
+With this release the `util.experiment` submodule was added, with the `script/` directory now containing a command line tool for running experiments with configuration files.
+
+> TLDR; no developer action is required.
+
+### Added `util.experiment`
+Experiments for ImagePatriot novel attacks are now live. Included items include:
+- `attack.ClassifierTransferExperiment`: tests the transferability of classifier-based attacks.
+- `attack.FaceAttackExperiment`: tests the viability of only targeting faces.
+- `attack.SaliencyAttackExperment`: tests the use of a saliency map to target specific features of an image.
+- `attack.UntargetedAttackExperiment`: tests a novel attack which pushes a latent vector away from its target encoding.
+
 ## Version 0.2
 This release mostly involves adding our toolchain to the environment.
 

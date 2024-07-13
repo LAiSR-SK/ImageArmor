@@ -8,23 +8,24 @@ from torch import Tensor
 from torchmetrics.image.fid import FrechetInceptionDistance
 
 from image_patriot.transform import as_tensor
-from image_patriot.typing import ImageLike
+from image_patriot.typing import ImageSeriesLike
 
 
-def fid(fake: ImageLike, real: ImageLike, feature: int = 64) -> float:
+def fid(
+    fake: ImageSeriesLike, real: ImageSeriesLike, feature: int = 64
+) -> Tensor:
     """Computes the `Fréchet inception distance <https://arxiv.org/pdf/1706.08500.pdf/>`__ (FID).
     Supports both greyscale and color images with RGB channel order.
     Implementation taken from `torcheval <https://pytorch.org/torcheval/main/generated/torcheval.metrics.FrechetInceptionDistance.html>`__.
 
-    :param fake: an input image. Can be a torch Tensor, Pillow Image, or NDArray.
-    :param real: a target image. Can be a torch Tensor, Pillow Image, or NDArray.
+    :param fake: a set of input images. Can be a torch Tensor, List of Pillow Images, or NDArray.
+    :param real: a set of target images. Can be a torch Tensor, List of Pillow Images, or NDArray.
     :param feature: the layer of the `inceptionv3 <https://en.wikipedia.org/wiki/Inceptionv3/>`__ model to use for extraction. Can be any of {64, 192, 768, 2048}. Defaults to `64`.
 
-    :returns: the FID between two images.
+    :returns: the FID between two sets of images.
     """
-    # TODO(Ezuharad): vectorize
-    _fake: Tensor = as_tensor(fake).squeeze(0)
-    _real: Tensor = as_tensor(real).squeeze(0)
+    _fake: Tensor = as_tensor(fake)
+    _real: Tensor = as_tensor(real)
 
     # Check if images are grayscale (i.e., have one channel)
     if _fake.shape[1] == 1:
@@ -40,4 +41,4 @@ def fid(fake: ImageLike, real: ImageLike, feature: int = 64) -> float:
 
     fid_score: Final[Tensor] = fid.compute()
 
-    return fid_score.item()
+    return fid_score

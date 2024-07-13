@@ -24,7 +24,6 @@ def pgd(
     step_size: float = 0.015,
     iters: int = 40,
     mask: Optional[ImageSeriesLike] = None,
-    device: Optional[DeviceLike] = None,
     dtype: Optional[torch.dtype] = None,
     minimize: bool = True,
 ) -> Tensor:
@@ -36,7 +35,6 @@ def pgd(
     :param step_size: the size of steps to take during projected gradient descent.
     :param iters: the number of steps to take during projected gradient descent:
     :param mask: a batched set of masks with '1' where pixels can be edited and '0' otherwise.
-    :param device: the device to use ('cuda' or 'cpu'). Defaults to torch's default device.
     :param dtype: the torch dtype to use for the adversarial example. Should be the same as any models used to create `grad_calc`. Defaults to torch's default dtype.
     :param minimize: `True` to minimize the objective expressed by `grad_calc`, and `False` to maximize.
 
@@ -44,9 +42,6 @@ def pgd(
 
     :returns: an adversarial example within `eps` of `X` clamped to [`clamp_min`, `clamp_max`].
     """
-    if device is None:
-        device = torch.get_default_device()
-
     if dtype is None:
         dtype = torch.get_default_dtype()
 
@@ -55,9 +50,14 @@ def pgd(
 
     _X: Tensor = as_tensor(x, dtype=dtype, device="cuda")
     if mask is not None:
-        _mask: Optional[Tensor] = as_tensor(mask, requires_grad=True)
+        _mask: Optional[Tensor] = as_tensor(
+            mask, requires_grad=True, device="cuda"
+        )
     else:
         _mask = None
+
+    if isinstance(_mask, Tensor) and _mask.shape[1] == 1 and _X.shape[1] == 3:
+        _mask = _mask.expand([-1, 3, -1, -1])
 
     # something is wrong with the model and this autocast fixes it
     with torch.autocast("cuda"):
@@ -94,7 +94,7 @@ def pgd(
             X_adv.grad = None
 
             if _mask is not None:
-                X_adv = (X_adv * mask) + ((1 - _mask) * _X)
+                X_adv = (X_adv * _mask) + ((1 - _mask) * _X)
 
                 X_adv.grad = None
                 _mask.grad = None
