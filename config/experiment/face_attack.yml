@@ -1,0 +1,29 @@
+meta:
+  type: "image_patriot.config.FaceAttackExperiment"
+  revision: 0
+
+diffuser:
+  slug: "stabilityai/stable-diffusion-2-1"
+  revision: "fp16"
+
+  guidance: 7.5
+  strength: 0.5
+  steps: 100
+
+data:
+  in_directory: "data/X/face"
+  out_x_directory: "data/X_adv/face"
+  out_y_directory: "data/Y/face"
+  out_mask_directory: "data/mask/face"
+
+  size: 512
+
+  prompt: "{} on fire"
+
+log:
+  out_log_directory: "log/"
+
+attack:
+  steps: 40
+  epsilon:
+    - 0.05
