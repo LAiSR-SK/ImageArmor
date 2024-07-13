@@ -47,24 +47,3 @@ log/**/*.tsv
 
 # testing file
 notebook/test.ipynb
-
-# notebook softlinks
-notebook/config
-notebook/data
-notebook/image_patriot
-notebook/log
-notebook/util
-
-# script softlinks
-test/config
-test/data
-test/image_patriot
-test/log
-test/util
-
-# script softlinks
-script/config
-script/data
-script/image_patriot
-script/log
-script/util
