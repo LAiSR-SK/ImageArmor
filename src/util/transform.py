@@ -6,8 +6,10 @@ from math import ceil
 from typing import Final, List, Optional, Union
 
 import torch
-from diffusers import StableDiffusionImg2ImgPipeline
-from numpy.typing import NDArray
+from diffusers import (
+    StableDiffusionImg2ImgPipeline,
+    StableDiffusionXLImg2ImgPipeline,
+)
 from PIL import Image
 
 from image_patriot.transform import as_pillow, as_tensor, square_crop
@@ -17,12 +19,13 @@ from image_patriot.typing import ImageSeriesLike
 def diffuse(
     images: ImageSeriesLike,
     prompts: Union[List[str], str],
-    model: StableDiffusionImg2ImgPipeline,
+    model: StableDiffusionXLImg2ImgPipeline,  # DEV: change
     steps: int = 100,
     strength: float = 0.5,
     guidance: float = 7.5,
     seed: Optional[int] = None,
     batch_size: int = 8,
+    negative_prompts: Union[List[str], str] = "poor quality",
 ) -> List[Image.Image]:
     """Diffuses all images in `images` with prompts in `prompts`.
 
@@ -44,20 +47,26 @@ def diffuse(
     else:
         _prompts: List[str] = prompts
 
+    if isinstance(negative_prompts, str):
+        _negative_prompts: List[str] = [negative_prompts] * len(_images)
+    else:
+        _negative_prompts: List[str] = negative_prompts
+
     result: List[Image.Image] = []
 
     with torch.autocast("cuda"):
-        for batch_idx in range(ceil(len(_prompts) / 8)):
+        for batch_idx in range(ceil(len(_prompts) / batch_size)):
             first: Final[int] = batch_idx * batch_size
             last: Final[int] = min(first + batch_size, len(_prompts))
             result.extend(
                 as_pillow(
-                    model(
+                    model(  # type: ignore
                         _prompts[first:last],
                         _images[first:last],
-                        strength=strength,
+                        strength=strength,  # DEV: REMOVE
                         guidance_scale=guidance,
                         num_inference_steps=steps,
+                        negative_prompt=_negative_prompts[first:last],
                     )[0]
                 )
             )

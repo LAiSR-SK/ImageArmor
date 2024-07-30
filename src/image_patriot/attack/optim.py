@@ -14,7 +14,7 @@ from tqdm import tqdm
 
 from image_patriot.attack.objective import ObjectiveFunction
 from image_patriot.transform import as_tensor
-from image_patriot.typing import DeviceLike, ImageSeriesLike
+from image_patriot.typing import ImageSeriesLike
 
 
 def pgd(
@@ -64,7 +64,6 @@ def pgd(
         X_adv: Tensor = _X + (torch.rand(*_X.shape) * 2 * eps - eps).to("cuda")
 
         progress: tqdm = tqdm(range(iters))
-
         for iter in progress:
             actual_step_size: Final[float] = (
                 step_size - (step_size - step_size / 100) / iters * iter
@@ -90,7 +89,6 @@ def pgd(
                 torch.maximum(X_adv, _X - eps), _X + eps
             )
             X_adv.data = torch.clamp(X_adv, 0.0, 1.0)
-
             X_adv.grad = None
 
             if _mask is not None:

@@ -9,7 +9,11 @@ from typing import Final, List, Optional
 
 import numpy as np
 import torch
-from diffusers import DiffusionPipeline, StableDiffusionImg2ImgPipeline
+from diffusers import (
+    AutoencoderKL,
+    DiffusionPipeline,
+    StableDiffusionXLImg2ImgPipeline,
+)
 from numpy.typing import NDArray
 from pandas import DataFrame
 from PIL import Image
@@ -53,14 +57,25 @@ class FaceAttackExperiment:
             )
 
         conf_diffuser: Final[Config] = conf["diffuser"]  # type: ignore
+
+        default_device: Final[torch.device] = torch.get_default_device()
+        torch.set_default_device("cpu")
+        vae = vae = AutoencoderKL.from_pretrained(
+            conf_diffuser["autoencoder"],  # type: ignore
+            torch_dtype=torch.float16,
+        )
         self._diffuser: DiffusionPipeline = (
-            StableDiffusionImg2ImgPipeline.from_pretrained(
+            StableDiffusionXLImg2ImgPipeline.from_pretrained(
                 conf_diffuser["slug"],  # type: ignore
-                revision=conf_diffuser["revision"],  # type: ignore
+                variant=conf_diffuser["revision"],  # type: ignore
                 torch_dtype=torch.float16,
                 safety_checker=None,
-            ).to(torch.get_default_device())
+                vae=vae,
+            ).to(default_device)
         )
+
+        torch.set_default_device(default_device)
+
         self._diffuse_guidance: float = conf_diffuser["guidance"]  # type: ignore
         self._diffuse_strength: float = conf_diffuser["strength"]  # type: ignore
         self._diffuse_steps: int = conf_diffuser["steps"]  # type: ignore

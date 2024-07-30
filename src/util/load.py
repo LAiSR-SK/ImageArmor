@@ -19,7 +19,7 @@ def load_images(
     recursive: bool = False,
     allowed_extensions: Set[str] = {"bmp", "jpeg", "jpg", "png"},
 ) -> List[Image.Image]:
-    """Loads all of the images in `path` and returns them in a list.
+    """Loads all of the images in `path` and returns them in a sorted list.
     :param path: the path to load images from.
     :param recursive: `True` to load images recursively, and `False` to load only those in `path`.
     :param allowed_extensions: the list of file extensions to load.
@@ -32,7 +32,7 @@ def load_images(
 
     return [
         Image.open(img_path)
-        for img_path in iglob(str(_path), recursive=recursive)
+        for img_path in sorted(iglob(str(_path), recursive=recursive))
         if img_path.split(".")[-1].lower() in allowed_extensions
         and not os.path.isdir(img_path)
     ]
