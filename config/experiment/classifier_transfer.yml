@@ -3,6 +3,7 @@ meta:
   revision: 0
 
 diffuser:
+  autoencoder: "madebyollin/sdxl-vae-fp16-fix"
   slug: "stabilityai/stable-diffusion-2-1"
   revision: "fp16"
 

@@ -3,7 +3,8 @@ meta:
   revision: 0
 
 diffuser:
-  slug: "stabilityai/stable-diffusion-2-1"
+  autoencoder: "madebyollin/sdxl-vae-fp16-fix"
+  slug: "stabilityai/stable-diffusion-xl-refiner-1.0"
   revision: "fp16"
 
   guidance: 7.5
@@ -16,7 +17,7 @@ data:
   out_y_directory: "data/Y/face"
   out_mask_directory: "data/mask/face"
 
-  size: 512
+  size: 768
 
   prompt: "{} on fire"
 
