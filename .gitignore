@@ -23,7 +23,9 @@ data/**/*.bmp
 data/**/*.jpeg
 data/**/*.jpg
 data/**/*.png
+data/**/*.webp
 data/**/*.tiff
+data/**/*.tsv
 
 data/**/*.pt
 
