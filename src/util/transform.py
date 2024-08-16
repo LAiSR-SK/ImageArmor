@@ -6,10 +6,7 @@ from math import ceil
 from typing import Final, List, Optional, Union
 
 import torch
-from diffusers import (
-    StableDiffusionImg2ImgPipeline,
-    StableDiffusionXLImg2ImgPipeline,
-)
+from diffusers import DiffusionPipeline
 from PIL import Image
 
 from image_patriot.transform import as_pillow, as_tensor, square_crop
@@ -19,12 +16,12 @@ from image_patriot.typing import ImageSeriesLike
 def diffuse(
     images: ImageSeriesLike,
     prompts: Union[List[str], str],
-    model: StableDiffusionXLImg2ImgPipeline,  # DEV: change
+    model: DiffusionPipeline,
     steps: int = 100,
     strength: float = 0.5,
     guidance: float = 7.5,
     seed: Optional[int] = None,
-    batch_size: int = 8,
+    batch_size: int = 1,
     negative_prompts: Union[List[str], str] = "poor quality",
 ) -> List[Image.Image]:
     """Diffuses all images in `images` with prompts in `prompts`.
@@ -48,7 +45,7 @@ def diffuse(
         _prompts: List[str] = prompts
 
     if isinstance(negative_prompts, str):
-        _negative_prompts: List[str] = [negative_prompts] * len(_images)
+        _negative_prompts: List[str] = [negative_prompts] * len(_prompts)
     else:
         _negative_prompts: List[str] = negative_prompts
 
@@ -63,7 +60,7 @@ def diffuse(
                     model(  # type: ignore
                         _prompts[first:last],
                         _images[first:last],
-                        strength=strength,  # DEV: REMOVE
+                        strength=strength,
                         guidance_scale=guidance,
                         num_inference_steps=steps,
                         negative_prompt=_negative_prompts[first:last],

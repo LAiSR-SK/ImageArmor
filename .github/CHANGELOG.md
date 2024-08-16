@@ -1,4 +1,14 @@
 # ImagePatriot Changelog
+## Version 0.4
+With this release the `util.experiment` submodule was removed and replaced with shell-friendly scripts present in the `script/` directory. Additionally, configuration files in `config/model/` are now completely different and specify models via functions.
+
+> TLDR: any code using the original experiments module and configuration files is now deprecated.
+
+### Added `script/..`
+Included items are:
+- `compare.py`: compares two directories of images and gives their similarities.
+- `crop.py`: 
+
 ## Version 0.3
 With this release the `util.experiment` submodule was added, with the `script/` directory now containing a command line tool for running experiments with configuration files.
 
