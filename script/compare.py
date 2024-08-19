@@ -7,16 +7,21 @@ See ```compare.py -h``` for details.
 
 import sys
 
+from regex import W
+
 sys.stdout = sys.__stderr__
 
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 from typing import Final, List
 
+import numpy as np
 import torch
+from numpy.typing import NDArray
 from pandas import DataFrame
 from PIL import Image
 
+from image_patriot.transform import as_ndarray
 from util.metric import all_similarity_metrics
 
 
@@ -57,6 +62,11 @@ def main() -> None:
     images_y: List[Image.Image] = [Image.open(img) for img in sorted_y]
 
     data: DataFrame = all_similarity_metrics(images_x, images_y)
+
+    delta: Final[NDArray] = np.abs(as_ndarray(images_x) - as_ndarray(images_y))
+    eps: Final[NDArray] = np.max(delta, axis=tuple(range(1, delta.ndim)))
+    data.insert(0, "epsilon", eps)
+    
     data.insert(0, "image x", sorted_x)
     data.insert(0, "image y", sorted_y)
 
