@@ -7,7 +7,13 @@ With this release the `util.experiment` submodule was removed and replaced with 
 ### Added `script/..`
 Included items are:
 - `compare.py`: compares two directories of images and gives their similarities.
-- `crop.py`: 
+- `crop.py`: crops a directory of images to a specified size.
+- `diffuse.py`: diffuses a directory of images with a prompt and model.
+- `gray.py`: transforms a directory of images to grayscale.
+- `mask.py`: creates masks from directories of images.
+- `perturb.py`: perturbs directories of images.
+- `round.py`: rounds a directory of images with a given threshold.
+- `segment.py`: segments a directory of images.
 
 ## Version 0.3
 With this release the `util.experiment` submodule was added, with the `script/` directory now containing a command line tool for running experiments with configuration files.
