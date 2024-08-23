@@ -1,4 +1,4 @@
-# ImagePatriot
+# ImagePatriot (PUT THE FULL NAME, add some results (PICs) in the results section and compare it with other methods)
 
 ![License](https://img.shields.io/github/license/LAiSR-SK/ImagePatriot) ![Code Style](https://img.shields.io/badge/code_style-Ruff-orange)
 
