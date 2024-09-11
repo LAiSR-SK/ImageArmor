@@ -7,11 +7,11 @@ from torch import Tensor
 
 
 def gradient_kernel(kernel: Tensor) -> Tensor:
-    """To get a `kernel` transformed into a gradient.
+    """Returns `kernel` concatenated with its gradient.
 
     :param kernel: A convolution kernel, ;math:`(K, K)`.
 
-    :return The gradient kernel, :math:`(2, 1, K, K)`.
+    :returns: The gradient kernel with shape `(2, 1, K, K)`.
     """
 
     return torch.stack((kernel, kernel.t())).unsqueeze(1)

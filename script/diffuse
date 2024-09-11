@@ -2,7 +2,7 @@
 # (c) 2024 LAiSR-SK
 # This code is licensed under the MIT license (see LICENSE.md for details)
 """Script for diffusing images from one directory to another.
-See ```diffuse.py -h``` for details.
+See ```diffuse -h``` for details.
 """
 
 import sys

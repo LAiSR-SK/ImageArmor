@@ -5,12 +5,10 @@
 import math
 from typing import Final
 
-import torch
 import torch.nn.functional as F
 from torch import Tensor
 from torch.nn import Module, Sequential
 from torchvision import transforms
-from torchvision.transforms import Compose, Grayscale, ToPILImage, ToTensor
 
 from image_patriot.typing import ImageSeriesLike
 

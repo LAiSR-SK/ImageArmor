@@ -49,7 +49,9 @@ def as_ndarray(
         )
 
     _image = _image.astype(dtype)
-    if _image.min() <= -2.0:  # if in [-1, 1], move to [0, 1]. There is a lot of variability introduced by dtypes, so 2.0 is deemed a "safe" threshold
+    if (
+        _image.min() <= -2.0
+    ):  # if in [-1, 1], move to [0, 1]. There is a lot of variability introduced by dtypes, so 2.0 is deemed a "safe" threshold
         _image += 1
         _image /= 2
     if _image.max() >= 2.0:  # if in [0, 255], move to [0, 1]
@@ -123,7 +125,7 @@ def as_pillow(image: Union[ImageLike, ImageSeriesLike]) -> List[Image.Image]:
     # TODO(Ezuharad): this is a big hack; we should find the root cause of these weird numbers
     while _image.max() < 2.0:
         _image *= 255
-    
+
     _image = np.clip(_image, 0, 255)
     _image = np.transpose(_image, (0, 2, 3, 1))
 

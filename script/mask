@@ -2,7 +2,7 @@
 # (c) 2024 LAiSR-SK
 # This code is licensed under the MIT license (see LICENSE.md for details)
 """Script for getting a mask isolating faces.
-See ```mask.py -h``` for details.
+See ```mask -h``` for details.
 """
 
 import sys
@@ -77,7 +77,7 @@ def generate_saliency() -> None:
         masks: List[Image.Image] = as_pillow(torch.stack([generator.integrated(img, grayscale=False) for img in images]))
     elif args.type == "gradient":
         masks: List[Image.Image] = as_pillow(torch.stack([generator.gradient(img, grayscale=False) for img in images]))
-    else:  # elif args.type == "xrai":
+    else:
         masks: List[Image.Image] = as_pillow(torch.stack([generator.xrai(img).unsqueeze(0) for img in images]))
 
     for mask, name in zip(masks, names):

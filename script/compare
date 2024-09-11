@@ -2,7 +2,7 @@
 # (c) 2024 LAiSR-SK
 # This code is licensed under the MIT license (see LICENSE.md for details)
 """Script for comparing two batches of images.
-See ```compare.py -h``` for details.
+See ```compare -h``` for details.
 """
 
 import sys

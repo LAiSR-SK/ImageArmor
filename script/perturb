@@ -2,7 +2,7 @@
 # (c) 2024 LAiSR-SK
 # This code is licensed under the MIT license (see LICENSE.md for details)
 """Script for perturbing images.
-See ```perturb.py -h``` for details.
+See ```perturb -h``` for details.
 """
 
 import sys
@@ -222,7 +222,7 @@ def main_diffuser() -> None:
                 eps=args.epsilon,
                 step_size=args.step_size,
                 iters=args.steps,
-                mask=args.masks,
+                mask=masks,
                 minimize=False,
             )
         )

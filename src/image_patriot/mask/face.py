@@ -50,7 +50,7 @@ def face_bounding_box_mask(
     )
 
     image_result: Tensor = torch.zeros(
-        torch.Size([1]) + _image.shape[:2], dtype=torch.uint8
+        torch.Size([3]) + _image.shape[:2], dtype=torch.uint8
     )
 
     for loc in face_locations:
@@ -60,7 +60,7 @@ def face_bounding_box_mask(
             loc[1],
             loc[2],
         ]
-        box: Final[Tensor] = torch.tensor(_loc).unsqueeze(0)
+        box: Tensor = torch.tensor(_loc).unsqueeze(0)
 
         image_result = draw_bounding_boxes(
             image_result, box, width=0, colors="white", fill=True

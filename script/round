@@ -2,7 +2,7 @@
 # (c) 2024 LAiSR-SK
 # This code is licensed under the MIT license (see LICENSE.md for details)
 """Script for rounding image pixel values at a certain threshhold or percentile.
-See ```round.py -h``` for details.
+See ```round -h``` for details.
 """
 
 import sys
