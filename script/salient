@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+# 2024 LAiSR-SK
+# This code is licensed under the MIT license (see LICENSE.md for details)
+"""Script for getting a saliency map from an image
+See ```salient -h``` for details.
+"""
+
+import sys
+
+sys.stdout = sys.__stderr__
+
+import os
+from argparse import ArgumentParser, Namespace
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, Dict, Final, Tuple, Union
+
+import numpy as np
+import saliency.core as saliency
+import torch
+import torchvision
+from numpy.typing import NDArray
+from PIL import Image
+from torch import Tensor
+from torchvision import models
+
+
+def preprocess_images(images: NDArray) -> Tensor:
+    result: Union[NDArray, Tensor] = np.array(images)
+    result = result / 255
+    result = np.transpose(result, (0, 3, 1, 2))
+    result = torch.tensor(result, dtype=torch.float32)
+    return result.requires_grad_(True)
+
+
+def get_saliency_method(args: Namespace) -> Callable:
+    model: Final[Any] = torchvision.models.resnet34(pretrained=True)
+    model.eval()
+
+    def call_model_function(
+        images, call_model_args, expected_keys=None
+    ) -> Dict[str, NDArray]:
+        images = preprocess_images(images)
+        target_class_idx: Final[int] = call_model_args["class_idx"]
+
+        output: Final[Tensor] = torch.nn.functional.softmax(
+            model(images), dim=1
+        )
+        if (
+            expected_keys is not None
+            and saliency.base.INPUT_OUTPUT_GRADIENTS in expected_keys
+        ):
+            outputs: Final[Tensor] = output[:, target_class_idx]
+            grads = torch.autograd.grad(
+                outputs, images, grad_outputs=torch.ones_like(outputs)
+            )
+            grads = torch.movedim(grads[0], 1, 3)
+            gradients: Final[NDArray] = grads.cpu().detach().numpy()
+            return {saliency.base.INPUT_OUTPUT_GRADIENTS: gradients}
+        else:
+            print("Encountered a fatal error in call_model_function")
+            exit(1)
+
+    def get_call_model_args(img: NDArray) -> Dict[str, Any]:
+        output = model(preprocess_images(np.array([img])))
+        return {
+            "class_idx": np.argmax(
+                model(preprocess_images(np.array([img])))
+                .cpu()
+                .detach()
+                .numpy()[0]
+            ),
+        }
+
+    if args.smooth:
+        return {
+            "blur-integrated": lambda img: saliency.BlurIG().GetSmoothedMask(
+                img,
+                call_model_function,
+                get_call_model_args(img),
+                batch_size=args.batch_size,
+            ),
+            "gradient": lambda img: saliency.GradientSaliency().GetSmoothedMask(
+                img,
+                call_model_function,
+                get_call_model_args(img),
+            ),
+            "integrated": lambda img: saliency.IntegratedGradients().GetSmoothedMask(
+                torch.from_numpy(img),
+                call_model_function,
+                get_call_model_args(img),
+                x_steps=25,
+                x_baseline=np.zeros(img.shape),
+                batch_size=args.batch_size,
+            ),
+            "xrai": lambda img: saliency.XRAI().GetSmoothedMask(
+                torch.from_numpy(img),
+                call_model_function,
+                get_call_model_args(img),
+                batch_size=args.batch_size,
+                extra_params=saliency.XRAIParameters(),
+            ),
+        }[args.method]
+    else:
+        return {
+            "blur-integrated": lambda img: saliency.BlurIG().GetMask(
+                img,
+                call_model_function,
+                get_call_model_args(img),
+                batch_size=args.batch_size,
+            ),
+            "gradient": lambda img: saliency.GradientSaliency().GetMask(
+                img,
+                call_model_function,
+                get_call_model_args(img),
+            ),
+            "integrated": lambda img: saliency.IntegratedGradients().GetMask(
+                img,
+                call_model_function,
+                get_call_model_args(img),
+                x_steps=25,
+                x_baseline=np.zeros(img.shape),
+                batch_size=args.batch_size,
+            ),
+            "xrai": lambda img: saliency.XRAI().GetMask(
+                img,
+                call_model_function,
+                get_call_model_args(img),
+                batch_size=args.batch_size,
+            ),
+        }[args.method]
+
+
+def get_args() -> Namespace:
+    """Get arguments from argparser"""
+    parser: Final[ArgumentParser] = ArgumentParser(
+        "salient",
+        description="Command line tool for getting saliency maps from images",
+        epilog="v0.1.0. Designed by Steven Chiacchira at LAiSR",
+    )
+    parser.add_argument(
+        "images",
+        type=Path,
+        nargs="+",
+        help="paths of image files to isolate saliency maps from. Use file globs to pass multiple images.",
+    )
+    parser.add_argument(
+        "--out",
+        "-o",
+        type=Path,
+        default=".",
+        help="directory output images will be saved to. Defaults to the current working directory",
+    )
+    parser.add_argument(
+        "--method",
+        "-m",
+        type=str,
+        required=True,
+        choices=["blur-integrated", "gradient", "integrated", "xrai"],
+        help="saliency map method to use",
+    )
+    parser.add_argument(
+        "--smooth",
+        action="store_true",
+        help="switch to use gradient smoothing",
+    )
+    parser.add_argument(
+        "--sep",
+        type=str,
+        default="\t",
+        help="separator for output. Defaults to the tab character (\\t)",
+    )
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=16,
+        help="batch size for image processing. Defaults to 16",
+    )
+
+    return parser.parse_args()
+
+
+def validate_args(args: Namespace) -> Tuple[bool, str]:
+    """Validate arguments from argparser"""
+    if not os.path.exists(args.out):
+        return (True, f"Got nonexistant output path {args.out}")
+    elif not os.path.isdir(args.out):
+        return (True, f"Got non directory output path {args.out}")
+
+    if args.batch_size < 1:
+        return (True, f"Got nonpositive batch size {args.batch_size}")
+    if not len(args.sep) == 1:
+        return (
+            True,
+            f"Got separator with a non-one number of characters ({args.sep})",
+        )
+
+    for path in args.images:
+        if not os.path.exists(path):
+            return (True, f"Got nonexistant image path {path}")
+        if not os.path.isfile(path):
+            return (True, f"Got non-file image {path}")
+
+    return (False, "")
+
+
+def main() -> None:
+    args: Final[Namespace] = get_args()
+
+    status, message = validate_args(args)
+    if status:
+        print(message)
+        exit(1)
+
+    saliencymethod: Final[Callable] = get_saliency_method(args)
+
+    print(
+        args.sep.join(["INPUT IMAGE", "OUTPUT IMAGE", "SALIENCY METHOD"]),
+        file=sys.__stdout__,
+    )
+    sys.__stdout__.flush()  # type: ignore
+
+    for path in sorted(args.images):
+        image: NDArray = np.asarray(Image.open(path))
+        image = image.astype(np.float32)
+        mask = saliencymethod(image)
+
+        output_path: Path = args.out / (path.stem + ".png")
+
+        Image.fromarray(np.uint8(mask * 255)).save(output_path)
+        print(
+            args.sep.join([str(path), str(output_path), args.method]),
+            file=sys.__stdout__,
+        )
+        sys.__stdout__.flush()  # type: ignore
+
+
+if __name__ == "__main__":
+    torch.set_default_device("cuda" if torch.cuda.is_available() else "cpu")
+    main()
+else:
+    raise ImportError("This file cannot be imported!")

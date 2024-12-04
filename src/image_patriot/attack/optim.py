@@ -65,7 +65,7 @@ def pgd(
 
         progress: tqdm = tqdm(range(iters))
         for iter in progress:
-            actual_step_size: Final[float] = (
+            actual_step_size: float = (
                 step_size - (step_size - step_size / 100) / iters * iter
             )
 
@@ -73,8 +73,8 @@ def pgd(
 
             objective(X_adv)
 
-            loss: Final[Tensor] = objective.value()
-            grad: Final[Tensor] = objective.x_grad()
+            loss: Tensor = objective.value()
+            grad: Tensor = objective.x_grad()
 
             progress.set_description(
                 f"[Running PGD]: Loss {loss.mean().item():.5f} | step size: {actual_step_size:.4}"

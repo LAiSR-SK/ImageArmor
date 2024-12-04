@@ -91,7 +91,7 @@ def get_args() -> Namespace:
         "-e",
         type=int,
         default=None,
-        help="Random seed for diffusion. Defaults to None, indicating a random seet.",
+        help="Random seed for diffusion. Defaults to None, indicating a random seed.",
     )
 
     return parser.parse_args()

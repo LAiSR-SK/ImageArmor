@@ -4,6 +4,7 @@
 """Script for segmenting images into distinct parts.
 See ```segment -h``` for details.
 """
+
 import sys
 
 sys.stdout = sys.__stderr__
@@ -23,34 +24,78 @@ from image_patriot.transform import as_pillow
 
 
 def get_args() -> Namespace:
-    parser: Final[ArgumentParser] = ArgumentParser("segment", description="Command line tool for segmenting images.")
-    parser.add_argument("images", type=Path, nargs="+", help="Paths of image files to segment. Use file globs to pass multiple arguments.")
-    parser.add_argument("--out", "-o", type=Path, required=True,
-                        help="Directory output images will be saved to. Created if it does not already exist.")
-    parser.add_argument("--category", "-c", type=int, nargs="+", required=True,
-                        help="Categories of objects to keep in the segmentation mask. See the COCO image dataset for category names.")
-    parser.add_argument("--threshold", "-t", type=float, default="0.5", help="Minimum confidence required to keep an object in the segmentation mask.")
+    parser: Final[ArgumentParser] = ArgumentParser(
+        "segment", description="Command line tool for segmenting images."
+    )
+    parser.add_argument(
+        "images",
+        type=Path,
+        nargs="+",
+        help="Paths of image files to segment. Use file globs to pass multiple arguments.",
+    )
+    parser.add_argument(
+        "--out",
+        "-o",
+        type=Path,
+        required=True,
+        help="Directory output images will be saved to. Created if it does not already exist.",
+    )
+    parser.add_argument(
+        "--category",
+        "-c",
+        type=int,
+        nargs="+",
+        required=False,
+        default=None,
+        help="Categories of objects to keep in the segmentation mask. See the COCO image dataset for category names. Defaults to the highest confidence mask",
+    )
+    parser.add_argument(
+        "--threshold",
+        "-t",
+        type=float,
+        default="0.5",
+        help="Minimum confidence required to keep an object in the segmentation mask.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args: Final[Namespace] = get_args()
-    
+
     sorted_image_paths: Final[List[Path]] = sorted(args.images)
-    images: Final[List[Image.Image]] = [Image.open(img) for img in sorted_image_paths]
-    
+    images: Final[List[Image.Image]] = [
+        Image.open(img) for img in sorted_image_paths
+    ]
+
     names: Final[List[str]] = [img.stem for img in sorted_image_paths]
-    
+
     if not os.path.exists(args.out):
         os.mkdir(args.out)
 
+    threshold: Final[float] = 0.0 if args.threshold is None else args.threshold
     for image, name in zip(images, names):
-        segments: Final[Dict[str, Tensor]] = segmentation_masks(image, args.threshold)
-        selected: Final[List[Tensor]] = [img for img, label in zip(segments['masks'], segments['labels']) if label in args.category]
-        mask: Final[Tensor] = torch.sum(torch.stack(selected), dim=0).clamp(0, 1)
-        
+        segments: Dict[str, Tensor] = segmentation_masks(image, threshold)
+        if args.category is not None:
+            selected: List[Tensor] = [
+                img
+                for img, label in zip(segments["masks"], segments["labels"])
+                if label in args.category
+            ]
+        elif len(segments["scores"]) > 0:
+            max_idx: int = int(segments["scores"].argmax().item())
+            selected: List[Tensor] = [segments["masks"][max_idx]]
+        else:
+            selected: List[Tensor] = []
+
+        if len(selected) > 0:
+            mask: Tensor = torch.sum(torch.stack(selected), dim=0).clamp(0, 1)
+        else:
+            mask: Tensor = torch.zeros(
+                (1, image.size[0], image.size[1]), dtype=torch.uint8
+            )
+
         as_pillow(mask).pop().save(args.out / f"{name}.png")
-    
+
     data: Final[DataFrame] = DataFrame(
         {
             "input image": sorted_image_paths,

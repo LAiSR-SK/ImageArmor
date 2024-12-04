@@ -127,7 +127,7 @@ class EncodedDist(ObjectiveFunction):
 
         loss: Final[Tensor] = Tensor(distance(_encoded, _target, self._metric))
 
-        (grad,) = torch.autograd.grad(loss.mean(), [x])
+        (grad,) = torch.autograd.grad([torch.sum(loss)], [x])
 
         self._x_grad = grad
         self._value = loss

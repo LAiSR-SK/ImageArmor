@@ -53,13 +53,13 @@ def diffuse(
 
     with torch.autocast("cuda"):
         for batch_idx in range(ceil(len(_prompts) / batch_size)):
-            first: Final[int] = batch_idx * batch_size
-            last: Final[int] = min(first + batch_size, len(_prompts))
+            first: int = batch_idx * batch_size
+            last: int = min(first + batch_size, len(_prompts))
             result.extend(
                 as_pillow(
                     model(  # type: ignore
                         _prompts[first:last],
-                        _images[first:last],
+                        image=_images[first:last],
                         strength=strength,
                         guidance_scale=guidance,
                         num_inference_steps=steps,

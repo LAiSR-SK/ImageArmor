@@ -1,0 +1,8 @@
+<subject> screaming at the camera
+<subject> at the beach
+<subject> solving a differential equation
+<subject> floating in space
+<subject> exploring a cavern
+<subject> driving a car
+<subject> playing a videogame
+<subject> eating spaghetti
