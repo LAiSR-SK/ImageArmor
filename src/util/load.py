@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Final, Iterable, List, Set
 
 from PIL import Image
-from ruamel_yaml import YAML
+from yaml import safe_load
 
 from util.typing import Config
 
@@ -97,4 +97,4 @@ def load_yaml_config(path: PathLike) -> Config:
 
     :returns: the parsed yaml file.
     """
-    return YAML(typ="safe").load(open(path))
+    return safe_load(open(path))

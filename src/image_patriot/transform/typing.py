@@ -121,9 +121,10 @@ def as_pillow(image: Union[ImageLike, ImageSeriesLike]) -> List[Image.Image]:
 
     _image: NDArray = as_ndarray(image)
     # TODO(Ezuharad): this is a big hack; we should find the root cause of these weird numbers
-    while _image.max() < 2.0:
+    while _image.max() < 2.0 and _image.max() != 0:
+        print(_image.max())
         _image *= 255
-    
+
     _image = np.clip(_image, 0, 255)
     _image = np.transpose(_image, (0, 2, 3, 1))
 

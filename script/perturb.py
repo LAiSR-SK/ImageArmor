@@ -72,7 +72,14 @@ def get_args() -> Namespace:
         "--objective",
         "-j",
         type=str,
-        choices=["untargeted", "photoguard", "carlinil0", "autoattack", "deepfool", "fgsm"],
+        choices=[
+            "untargeted",
+            "photoguard",
+            "carlinil0",
+            "autoattack",
+            "deepfool",
+            "fgsm",
+        ],
         default="photoguard",
         help="Objective function to use. See our publication, Photoguard, or ADR-ARES for more details. Defaults to `photoguard`.",
     )
@@ -104,7 +111,7 @@ def get_args() -> Namespace:
 def main_classifier() -> None:
     args: Final[Namespace] = get_args()
     n_images: Final[int] = len(args.images)
-    
+
     sorted_image_paths: Final[List[Path]] = sorted(args.images)
     images: List[Image.Image] = [Image.open(img) for img in sorted_image_paths]
     if args.masks is not None:
@@ -114,37 +121,47 @@ def main_classifier() -> None:
         ]
     else:
         masks = None
-        
-    imported: Final[ModuleType] = importlib.import_module(path_to_module_name(args.model_file))
+
+    imported: Final[ModuleType] = importlib.import_module(
+        path_to_module_name(args.model_file)
+    )
     if not hasattr(imported, "img_classifier"):
         print(f"File {args.model_file} has no function img_classifier")
         exit(1)
-        
-    classifier: Final[Module] = imported.img_classifier().to(torch.get_default_device())
+
+    classifier: Final[Module] = imported.img_classifier().to(
+        torch.get_default_device()
+    )
     if not isinstance(classifier, Module):
-        print(f"File {args.model_file}.img_classifier returns type {type(classifier)} (expected torch.nn.Module)")
+        print(
+            f"File {args.model_file}.img_classifier returns type {type(classifier)} (expected torch.nn.Module)"
+        )
         exit(1)
-    
+
     img_size: Final[int] = images[0].size[0]
     estimator: Final[PyTorchClassifier] = PyTorchClassifier(
         classifier,
         input_shape=(3, img_size, img_size),
         loss=CrossEntropyLoss(),
         nb_classes=list(classifier.modules())[-1].out_features,
-        clip_values=(0, 1)
+        clip_values=(0, 1),
     )
-    
+
     if args.objective == "carlinil0":
         attack: EvasionAttack = CarliniL0Method(estimator)
     elif args.objective == "autoattack":
-        attack: EvasionAttack = AutoAttack(estimator, args.step_size, args.epsilon)
+        attack: EvasionAttack = AutoAttack(
+            estimator, args.step_size, args.epsilon
+        )
     elif args.objective == "deepfool":
-        attack: EvasionAttack = DeepFool(estimator, args.step_size, args.epsilon)
-    else:  # args.objective == "fgsm":
+        attack: EvasionAttack = DeepFool(
+            estimator, args.step_size, args.epsilon
+        )
+    elif args.objective == "fgsm":
         attack: EvasionAttack = FastGradientMethod(estimator, eps=args.epsilon)
-    
-    perturbed: NDArray = attack.generate(as_ndarray(images, dtype=np.float32))    
-    
+
+    perturbed: NDArray = attack.generate(as_ndarray(images, dtype=np.float32))
+
     if masks is not None:
         masks_ndarray: Final[NDArray] = as_ndarray(masks)
         perturbed[masks_ndarray == 0] = as_ndarray(images)
@@ -171,7 +188,7 @@ def main_classifier() -> None:
     data.to_csv(sys.stdout, sep="\t", index=False)
     sys.stdout.flush()  # type: ignore
     sys.stdout = sys.__stderr__
-    
+
 
 def main_diffuser() -> None:
     args: Final[Namespace] = get_args()
@@ -187,8 +204,10 @@ def main_diffuser() -> None:
         ]
     else:
         masks = None
-         
-    imported: Final[ModuleType] = importlib.import_module(path_to_module_name(args.model_file))
+
+    imported: Final[ModuleType] = importlib.import_module(
+        path_to_module_name(args.model_file)
+    )
     if not hasattr(imported, "img_to_img_diffuser"):
         print(f"File {args.model_file} has no function img_to_img_diffuser")
         exit(1)
@@ -201,8 +220,10 @@ def main_diffuser() -> None:
     torch.set_default_device(default_device)
 
     if not isinstance(diffuser, DiffusionPipeline):
-        print(f"Function {args.model_file}.img_to_img_diffuser returns type {type(diffuser)} (expected DiffusionPipeline)")
-    
+        print(
+            f"Function {args.model_file}.img_to_img_diffuser returns type {type(diffuser)} (expected DiffusionPipeline)"
+        )
+
     if args.objective == "photoguard":
         perturbed: List[Image.Image] = as_pillow(
             pgd(
@@ -214,7 +235,7 @@ def main_diffuser() -> None:
                 mask=masks,
             )
         )
-    else:  # elif args.objective == "untargeted":
+    elif args.objective == "untargeted":
         perturbed: List[Image.Image] = as_pillow(
             pgd(
                 images,
@@ -222,7 +243,7 @@ def main_diffuser() -> None:
                 eps=args.epsilon,
                 step_size=args.step_size,
                 iters=args.steps,
-                mask=args.masks,
+                mask=masks,
                 minimize=False,
             )
         )
@@ -269,8 +290,10 @@ if __name__ == "__main__":
     try:
         importlib.import_module(path_to_module_name(args.model_file))
     except ImportError:
-        print(f"Module{path_to_module_name(args.model_file)} could not be imported")
-    
+        print(
+            f"Module{path_to_module_name(args.model_file)} could not be imported"
+        )
+
     if args.objective in {"photoguard", "untargeted"}:
         main_diffuser()
     else:

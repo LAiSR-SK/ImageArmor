@@ -69,9 +69,12 @@ def generate_saliency() -> None:
     names: Final[List[str]] = [img.stem for img in sorted_image_paths]
     images: Final[List[Image.Image]] = [Image.open(img) for img in sorted_image_paths]
 
-    # TODO(Ezuharad): the saliency map code is not written well; only XRAI works right now.
     generator: Final[SaliencyMapGenerator] = SaliencyMapGenerator()
     if args.type == "blur-integrated":  # TODO(Ezuharad): maybe these torch.stack() expressions should be bundled into as_X?
+        for img, name in zip(images, names):
+            pil_img = as_pillow(generator.blur_integrated(img, grayscale=False).unsqueeze(0))
+            pil_img[0].save(args.out / f"{name}.png")
+            print(f"saved {name}")
         masks: List[Image.Image] = as_pillow(torch.stack([generator.blur_integrated(img, grayscale=False).unsqueeze(0) for img in images]))
     elif args.type == "integrated":
         masks: List[Image.Image] = as_pillow(torch.stack([generator.integrated(img, grayscale=False) for img in images]))

@@ -51,7 +51,7 @@ def main() -> None:
     
     names: Final[List[str]] = [path.stem for path in sorted_image_paths]
     for img, name in zip(grayscaled, names):
-        img.save(args.out / f"{name}.png")
+        img.save(str(args.out / f"{name}.png"))
         
     data: Final[DataFrame] = DataFrame(
         {

@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+# 2025 Steven Chiacchira
+from itertools import product
+from glob import iglob
+
+def human_experiment() -> None:
+    diffusion_prompts: list[str] = open("data/prompt/human_prompts.txt").readlines()
+    diffusion_tags: list[str] = ["beach", "forest", "cave", "party", "blizzard", "rainstorm", "car", "canoe", "tophat", "fez", "sweater", "tattoo", "angry", "scared", "happy", "sad"]
+
+    for prompt, tag in zip(diffusion_prompts, diffusion_tags):
+        prompt = f"\"{prompt}\""
+        # control
+        # for subject_type in ["human"]:
+        #     input_directory = f"data/original/{subject_type}/"
+        #     output_directory = f"data/diffused_control/{subject_type}/{tag}/"
+        #
+        #     print(f"input: {input_directory}")
+        #     print(f"output: {output_directory}")
+        #     for subject in iglob(f"{input_directory}*png"):
+        #         !python diffuse.py -c data/model/pix2pix.py --seed 0 {subject} -p {prompt} --out {output_directory}
+
+        for mask_type, objective, subject_type in product(["masked_face"], 
+                                                             ["ce_max", "ce_min", "delta_max", "norm_min"], 
+                                                             ["human"]):
+            input_directory = f"data/perturbed/{mask_type}/{objective}/{subject_type}/"
+            output_directory = f"data/diffused/{mask_type}/{objective}/{subject_type}/{tag}/"
+
+            print(f"input: {input_directory}")
+            print(f"output: {output_directory}")
+            for subject in iglob(f"{input_directory}*png"):
+                !python diffuse.py -c data/model/pix2pix.py --seed 0 {subject} -p {prompt} --out {output_directory}
+
+def nonhuman_experiment() -> None:
+    diffusion_prompts: list[str] = open("data/prompt/non_human_prompts.txt").readlines()
+    diffusion_tags: list[str] = ["beach", "forest", "cave", "minecraft", "painting", "videogame", "sharper", "cartoon", "armadillo", "duck", "explosion", "snow", "remove", "upside_down", "fire", "ice"]
+
+    for prompt, tag in zip(diffusion_prompts, diffusion_tags):
+        prompt = f"\"{prompt}\""
+        # control
+        # for subject_type in ["animal", "object"]:
+        #     input_directory = f"data/original/{subject_type}/"
+        #     output_directory = f"data/diffused_control/{subject_type}/{tag}/"
+        #
+        #     print(f"input: {input_directory}")
+        #     print(f"output: {output_directory}")
+        #     for subject in iglob(f"{input_directory}*png"):
+        #         !python diffuse.py -c data/model/pix2pix.py --seed 0 {subject} -p {prompt} --out {output_directory}
+
+        # perturbed
+        for mask_type, objective, subject_type in product(["masked_segmentation"], 
+                                                             ["ce_max", "ce_min", "delta_max", "norm_min"], 
+                                                             ["animal", "object"]):
+            input_directory = f"data/perturbed/{mask_type}/{objective}/{subject_type}/"
+            output_directory = f"data/diffused/{mask_type}/{objective}/{subject_type}/{tag}/"
+
+            print(f"input: {input_directory}")
+            print(f"output: {output_directory}")
+            for subject in iglob(f"{input_directory}*png"):
+                !python diffuse.py -c data/model/pix2pix.py --seed 0 {subject} -p {prompt} --out {output_directory}
+
+if __name__ == "__main__":
+    human_experiment()
+    # nonhuman_experiment()
+

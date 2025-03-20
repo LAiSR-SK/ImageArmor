@@ -19,6 +19,7 @@ asset/example
 asset/figure
 
 # data files
+data/*
 data/**/*.bmp
 data/**/*.jpeg
 data/**/*.jpg

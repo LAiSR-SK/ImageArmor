@@ -4,7 +4,9 @@
 
 from typing import Final
 
+import lpips
 import numpy as np
+import torch
 from pandas import DataFrame
 from torch import Tensor
 
@@ -33,12 +35,18 @@ def all_similarity_metrics(
     """
     _x: Final[Tensor] = as_tensor(x)
     _y: Final[Tensor] = as_tensor(y)
+    default_device = torch.get_default_device()
+    torch.set_default_device("cpu")
+    lpips_metric = lpips.LPIPS(net="alex")
+    torch.set_default_device(default_device)
+
     return DataFrame(
         {
             "dss": np.asarray(dss(_x, _y).cpu()),
             # 'fid': np.asarray(fid(_x, _y).cpu()),
-            "gsmd": np.asarray(gsmd(_x, _y).cpu()),
+            "gmsd": np.asarray(gsmd(_x, _y).cpu()),
             "haarpsi": np.asarray(haarpsi(_x, _y).cpu()),
+            "lpips": np.squeeze(np.asarray(lpips_metric(_x, _y).detach().cpu())),
             "psnr": np.asarray(psnr(_x, _y).cpu()),
             "srsim": np.asarray(srsim(_x, _y).cpu()),
             "vifs": np.asarray(vifs(_x, _y).cpu()),

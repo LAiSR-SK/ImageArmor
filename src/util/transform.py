@@ -59,7 +59,7 @@ def diffuse(
                 as_pillow(
                     model(  # type: ignore
                         _prompts[first:last],
-                        _images[first:last],
+                        image=_images[first:last],
                         strength=strength,
                         guidance_scale=guidance,
                         num_inference_steps=steps,
@@ -67,6 +67,8 @@ def diffuse(
                     )[0]
                 )
             )
+
+    print(result[0])
 
     return result
 

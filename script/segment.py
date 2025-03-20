@@ -46,6 +46,7 @@ def main() -> None:
 
     for image, name in zip(images, names):
         segments: Final[Dict[str, Tensor]] = segmentation_masks(image, args.threshold)
+        print(segments)
         selected: Final[List[Tensor]] = [img for img, label in zip(segments['masks'], segments['labels']) if label in args.category]
         mask: Final[Tensor] = torch.sum(torch.stack(selected), dim=0).clamp(0, 1)
         
