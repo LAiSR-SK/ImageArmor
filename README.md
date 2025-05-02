@@ -2,7 +2,7 @@
 Hi
 ![License](https://img.shields.io/github/license/LAiSR-SK/ImagePatriot) ![Code Style](https://img.shields.io/badge/code_style-Ruff-orange)
 
-We seek to discover methods for immunizing images as discussed in [photoguard](https://arxiv.org/abs/2302.06588) and [Glaze](https://arxiv.org/pdf/2302.04222).
+This repo contains the source code for ImagePatriot, a novel image immunization framework which immunizes image against latent diffusion model editing. Here, two new distributional attacks are proposed.  
 
 ## Setup
 We recommend running this project in a Linux environment, as all of the dependencies specified in [environment.yml](environment.yml) as well as all the makefile commands are written for a Linux system.
@@ -18,8 +18,7 @@ Additional software dependencies for contributors are listed in [CONTIRIBUTING.m
 To clone the project to your machine run `git clone` in the directory you want to clone the repository to:
 ```bash
 git clone https://github.com/LAiSR-SK/ImagePatriot.git
-```
-
+```discover
 If you want to pull the submodules in this repository, run `git submodule update` from the project root:
 ```bash
 git submodule update --init --recursive
