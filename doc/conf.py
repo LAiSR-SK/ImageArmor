@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.abspath("../src/"))
 
 project: Final[str] = "ImagePatriot"
 copyright: Final[str] = "2024, LAiSR-SK"
-author: Final[str] = "Steven Chiacchira, Aibak Aljadayah"
+author: Final[str] = "Steven Chiacchira, Samer Khamaiseh, Aibak Aljadayah"
 release: Final[str] = "0.1"
 extensions: Final[List[str]] = [
     "sphinx.ext.autodoc",
