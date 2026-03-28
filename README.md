@@ -26,7 +26,7 @@ This is solved using **Projected Gradient Descent (PGD)** following Algorithm 1 
 ```
 ImagePatriot/
 ├── script/
-│   ├── imagearmor_batch.py     ← main experiment script
+│   ├── delat_max_experiment.py     ← main experiment script
 │   ├── images_in/              ← put your input images here
 │   ├── images_out/             ← immunized images saved here
 │   └── masks/                  ← optional: pre-computed binary masks
@@ -63,7 +63,7 @@ pip install diffusers transformers accelerate Pillow tqdm
 2. Run the batch script:
 
 ```bash
-python script/imagearmor_batch.py
+python script/delat_max_experiment.py
 ```
 
 3. Find immunized images in `script/images_out/`
@@ -72,7 +72,7 @@ python script/imagearmor_batch.py
 
 ## Configuration
 
-All settings are at the top of `imagearmor_batch.py`. No command-line arguments needed.
+All settings are at the top of `delat_max_experiment.py`. No command-line arguments needed.
 
 ```python
 # ─── Paths ────────────────────────────────────────────────────────────
@@ -108,7 +108,7 @@ SQUARE_CROP       = True      # paper uses 512×512
 ```
 
 ```bash
-python script/imagearmor_batch.py
+python script/delat_max_experiment.py
 ```
 
 ### Experiment 2 — No mask, ε = 32/255
@@ -128,7 +128,7 @@ SQUARE_CROP       = True
 ```
 
 ```bash
-python script/imagearmor_batch.py
+python script/delat_max_experiment.py
 ```
 
 ### Experiment 4 — With pixel masking
